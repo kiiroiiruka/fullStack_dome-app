@@ -1,0 +1,7 @@
+# 改行コードを常に LF にする（Windows の core.autocrlf で CRLF に変わり、Biome のチェックに落ちるのを防ぐ）
+* text=auto eol=lf
+
+# 画像などは改行変換しない
+*.png binary
+*.jpg binary
+*.ico binary
