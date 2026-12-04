@@ -1,13 +1,26 @@
 //初期設定ページ
+import { IonText } from "@ionic/react";
 import Confirmed from "@/components/button/Confirmed"; //ボタンコンポーネント
+import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 
-const InitialSettings = () => {
+//型
+type Props = {
+	isLoggedIn: boolean; // ログインしているかどうか
+};
+
+const InitialSettings = ({ isLoggedIn }: Props) => {
 	return (
-		<div>
+		<PageLayout title="初期設定">
 			<h1>Initial Settings</h1>
-			<p>Configure your initial settings here.</p>
+			<IonText color="medium">
+				<p>Configure your initial settings here.</p>
+			</IonText>
 			<Confirmed label="アカウントを作成する" onConfirm={() => {}} />
-		</div>
+
+			<IonText>
+				{isLoggedIn ? <p>ログインしています</p> : <p>ログインしていません</p>}
+			</IonText>
+		</PageLayout>
 	);
 };
 

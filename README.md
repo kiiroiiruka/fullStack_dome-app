@@ -13,22 +13,24 @@
 
 ## 使用技術
 
-| 分類                     | 技術                            |
-| ------------------------ | ------------------------------- |
-| 言語                     | TypeScript                      |
-| フレームワーク           | React 19（React Compiler 有効） |
-| ビルドツール             | Vite                            |
-| スタイル                 | Tailwind CSS v4                 |
-| リンター・フォーマッター | Biome                           |
-| Git フック               | Lefthook                        |
-| CI                       | GitHub Actions                  |
-| ホスティング             | Cloudflare                      |
+| 分類                     | 技術                                   |
+| ------------------------ | -------------------------------------- |
+| 言語                     | TypeScript                             |
+| フレームワーク           | React 19（React Compiler 有効）        |
+| ビルドツール             | Vite                                   |
+| UI コンポーネント        | Ionic Framework 9（@ionic/react）      |
+| アイコン                 | Ionicons                               |
+| ルーティング（画面遷移） | @ionic/react-router（React Router v6） |
+| リンター・フォーマッター | Biome                                  |
+| Git フック               | Lefthook                               |
+| CI                       | GitHub Actions                         |
+| ホスティング             | Cloudflare                             |
 
 ## 必要な環境
 
 - Node.js 22 以上
 - npm
-- VS Code（推奨）と拡張機能「Biome」
+- VS Code（推奨）と拡張機能「Biome」「Ionic」
 
 ## セットアップ
 
@@ -62,10 +64,13 @@ npm run dev
 ├── public/             # そのまま配信される静的ファイル（favicon など）
 ├── src/
 │   ├── assets/         # 画像などの素材
-│   ├── pages/          # ページ単位のコンポーネント
-│   ├── App.tsx         # アプリのルートコンポーネント
-│   ├── main.tsx        # エントリーポイント
-│   └── index.css       # 全体のスタイル（Tailwind の読み込み）
+│   ├── components/     # 部品単位のコンポーネント
+│   │   ├── button/     # ボタン
+│   │   └── layout/     # 画面の枠（PageLayout：全ページ共通のヘッダー＋本文）
+│   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
+│   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
+│   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定）
+│   └── index.css       # アプリ独自のテーマ（Ionic の色の上書き）
 ├── biome.json          # Biome の設定
 ├── lefthook.yml        # Git フックの設定
 └── vite.config.ts      # Vite の設定
@@ -76,6 +81,108 @@ npm run dev
 ```ts
 import InitialSettings from "@/pages/InitialSettings.tsx";
 ```
+
+## UI（Ionic）の使い方
+
+画面は [Ionic Framework](https://ionicframework.com/docs/components) のコンポーネントで作ります。
+ボタンや入力欄などは、自分で CSS を書く前に、まず Ionic に同じ部品がないか確認してください。
+
+```tsx
+import { IonButton } from "@ionic/react";
+
+<IonButton color="primary">保存する</IonButton>
+<IonButton color="danger" fill="outline">削除する</IonButton>
+```
+
+### 画面の基本の形
+
+ページは、共通の枠 `PageLayout`（`src/components/layout/PageLayout.tsx`）で囲んで作ります。
+`PageLayout` の中身は Ionic の `IonPage`・`IonHeader`・`IonContent` なので、ヘッダーの見た目や余白はここを直せば全ページに反映されます。
+
+```tsx
+<PageLayout title="画面のタイトル">{/* 画面の中身 */}</PageLayout>;
+
+{
+	/* backHref を付けると、ヘッダーの左に戻るボタンが出る */
+}
+<PageLayout title="詳細" backHref="/home">
+	{/* 画面の中身 */}
+</PageLayout>;
+```
+
+- アプリ全体は `App.tsx` で `<IonApp>` に囲まれています。外さないでください。
+- 余白や文字の配置は、Ionic の便利クラス（`ion-padding`・`ion-text-center` など）を使えます。
+
+### 色（テーマ）
+
+- 色は `color="primary"` のように名前で指定します（`primary`・`secondary`・`success`・`warning`・`danger`・`medium` など）。
+- アプリのメインカラー（`primary`）と危険な操作の色（`danger`）は `src/index.css` で上書きしています。
+- 色を変えるときは、Ionic の [Color Generator](https://ionicframework.com/docs/theming/color-generator) で値をまとめて作り、`src/index.css` に貼り付けてください。
+- ダークモードは OS の設定に合わせて自動で切り替わります。
+
+### アイコン
+
+アイコンは Ionicons を使います。使えるアイコンは [Ionicons の一覧](https://ionic.io/ionicons) で探せます。
+
+```tsx
+import { IonIcon } from "@ionic/react";
+import { trashOutline } from "ionicons/icons";
+
+<IonIcon icon={trashOutline} />;
+```
+
+## ページの追加方法（ルーティング）
+
+画面の切り替えには `@ionic/react-router` を使います。中身は React Router v6 で、そこに Ionic のページ切り替えアニメーションと「戻る」の履歴管理が付いたものです。
+
+> **注意：** Ionic 9 が対応しているのは React Router **v6** だけです。React Router の最新版（v7）にはアップデートしないでください。
+
+### 1. `src/pages/` にページを作る
+
+```tsx
+// src/pages/Home.tsx
+import PageLayout from "@/components/layout/PageLayout";
+
+const Home = () => {
+	return (
+		<PageLayout title="ホーム">
+			<p>ホーム画面です</p>
+		</PageLayout>
+	);
+};
+
+export default Home;
+```
+
+### 2. `App.tsx` の `<IonRouterOutlet>` の中に `<Route>` を追加する
+
+```tsx
+<IonRouterOutlet>
+	<Route
+		path="/initial-settings"
+		element={<InitialSettings isLoggedIn={isLoggedIn} />}
+	/>
+	<Route path="/home" element={<Home />} /> {/* ← 追加 */}
+	<Route path="/" element={<Navigate to="/initial-settings" replace />} />
+</IonRouterOutlet>;
+```
+
+### 3. 別のページへ移動する
+
+```tsx
+// ボタンやリストに routerLink を付ける（一番かんたん）
+<IonButton routerLink="/home">ホームへ</IonButton>;
+
+// 処理のあとに移動したいときは useIonRouter を使う
+import { useIonRouter } from "@ionic/react";
+
+const router = useIonRouter();
+router.push("/home"); // 進む（右からスライド）
+router.goBack(); // 戻る
+```
+
+- 画面の移動には、`<a href>` や React Router の `<Link>`・`useNavigate` ではなく、Ionic の `routerLink`・`useIonRouter` を使ってください。Ionic のアニメーションと履歴管理が正しく動きます。
+- ページは必ず `PageLayout`（＝ `IonPage`）で囲んでください。囲まないとページ切り替えが正しく表示されません。
 
 ## 開発ルール
 

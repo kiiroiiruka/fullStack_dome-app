@@ -1,4 +1,5 @@
 //確定ボタンコンポーネント
+import { IonButton, IonSpinner } from "@ionic/react";
 import { useState } from "react";
 
 //型
@@ -21,14 +22,20 @@ const Confirmed = ({ label, onConfirm }: Props) => {
 	};
 
 	return (
-		<button
-			type="button"
+		<IonButton
+			color="primary" // 色は index.css の --ion-color-primary で決まる
 			onClick={handleClick}
 			disabled={isPending} // 処理中は押せないようにする（二重送信を防ぐ）
-			className="btn btn-primary"
 		>
-			{isPending ? "処理中…" : label}
-		</button>
+			{isPending ? (
+				<>
+					<IonSpinner name="crescent" slot="start" />
+					処理中…
+				</>
+			) : (
+				label
+			)}
+		</IonButton>
 	);
 };
 

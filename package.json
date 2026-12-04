@@ -13,10 +13,13 @@
 		"typecheck": "tsc -b"
 	},
 	"dependencies": {
-		"@tailwindcss/vite": "^4.3.5",
+		"@ionic/react": "^9.0.15",
+		"@ionic/react-router": "^9.0.15",
+		"ionicons": "^8.1.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"tailwindcss": "^4.3.5"
+		"react-router": "^6.30.6",
+		"react-router-dom": "^6.30.6"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.29.13",
