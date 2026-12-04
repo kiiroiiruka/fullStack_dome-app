@@ -1,0 +1,6 @@
+リモート側でCIを設定
+→このフォルダ直下にci.ymlファイルを設定を記入すれば行ける。
+
+ローカル側のCIを設定させる場合
+→「npm install -D lefthook」でCI用にライブラリを導入させる。
+→「lefthook.yml（＋ package.json の scripts）」を設定すればいい。

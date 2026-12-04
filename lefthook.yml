@@ -1,0 +1,15 @@
+# コミット時に、ステージされたファイルを Biome でチェック・自動修正する（Biome が扱えないファイルは無視される）
+pre-commit:
+  commands:
+    biome:
+      run: npx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
+      stage_fixed: true
+
+# push 前に、CI と同じチェック（Biome・型チェック）を実行する。失敗したら push を中止する
+pre-push:
+  parallel: true
+  commands:
+    biome-ci:
+      run: npx biome ci . --colors=off
+    typecheck:
+      run: npm run typecheck
