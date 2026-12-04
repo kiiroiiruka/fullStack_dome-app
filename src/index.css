@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* アプリのメインカラー（bg-primary・text-primary などで使える） */
+@theme {
+	--color-primary: #aa3bff;
+	--color-primary-hover: #9227e6;
+	--color-danger: #dc2626;
+	--color-danger-hover: #b91c1c;
+}
+
+/* ボタンのデザインテンプレート（例：className="btn btn-primary"） */
+@utility btn {
+	@apply cursor-pointer rounded-lg px-4 py-2 font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+	@apply bg-primary hover:bg-primary-hover;
+}
+
+@utility btn-danger {
+	@apply bg-danger hover:bg-danger-hover;
+}
+
 :root {
 	--text: #6b6375;
 	--text-h: #08060d;
@@ -79,20 +100,24 @@ h1 {
 	font-size: 56px;
 	letter-spacing: -1.68px;
 	margin: 32px 0;
+
 	@media (max-width: 1024px) {
 		font-size: 36px;
 		margin: 20px 0;
 	}
 }
+
 h2 {
 	font-size: 24px;
 	line-height: 118%;
 	letter-spacing: -0.24px;
 	margin: 0 0 8px;
+
 	@media (max-width: 1024px) {
 		font-size: 20px;
 	}
 }
+
 p {
 	margin: 0;
 }

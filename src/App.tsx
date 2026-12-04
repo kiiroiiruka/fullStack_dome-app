@@ -12,6 +12,7 @@ function App() {
 	return (
 		<div>
 			<InitialSettings />
+
 			{isLoggedIn ? <p>ログインしています</p> : <p>ログインしていません</p>}
 		</div>
 	);
