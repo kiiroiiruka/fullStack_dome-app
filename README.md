@@ -66,6 +66,8 @@ npm run dev
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
 │   │   ├── button/     # ボタン
+│   │   ├── card/       # カード（SectionCard：見出し付きのカード）
+│   │   ├── duty/       # 担当ページの部品（食等・司会・米茶ポレのカードなど）
 │   │   └── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
@@ -113,10 +115,35 @@ import { IonButton } from "@ionic/react";
 - アプリ全体は `App.tsx` で `<IonApp>` に囲まれています。外さないでください。
 - 余白や文字の配置は、Ionic の便利クラス（`ion-padding`・`ion-text-center` など）を使えます。
 
+### 自分で CSS を書くとき（CSS Modules）
+
+Ionic の部品だけでは足りない見た目は、コンポーネントと同じフォルダに `〇〇.module.css` を作って書きます。
+クラス名はそのファイルの中だけで使われるので、ほかのコンポーネントの CSS とぶつかりません。
+
+```tsx
+// src/components/duty/Assignee.tsx
+import styles from "./Assignee.module.css";
+
+<div className={styles.assignee}>…</div>;
+```
+
+- 全体で使う色は `src/index.css` に `--app-〇〇` という名前でまとめてあります（ヘッダーの黄色など）。CSS からは `var(--app-header-background)` のように使えます。
+- 見出し付きのカードが欲しいときは、`SectionCard`（`src/components/card/SectionCard.tsx`）を使い回してください。
+
+```tsx
+<SectionCard
+	title="今日の食等"
+	icon={restaurant}
+	headerAction={<IonButton size="small">設定する</IonButton>}
+>
+	{/* カードの中身 */}
+</SectionCard>;
+```
+
 ### 色（テーマ）
 
 - 色は `color="primary"` のように名前で指定します（`primary`・`secondary`・`success`・`warning`・`danger`・`medium` など）。
-- アプリのメインカラー（`primary`）と危険な操作の色（`danger`）は `src/index.css` で上書きしています。
+- アプリのメインカラー（`primary`：ボタンの緑）と危険な操作の色（`danger`：赤）は `src/index.css` で上書きしています。
 - 色を変えるときは、Ionic の [Color Generator](https://ionicframework.com/docs/theming/color-generator) で値をまとめて作り、`src/index.css` に貼り付けてください。
 - ダークモードは OS の設定に合わせて自動で切り替わります。
 

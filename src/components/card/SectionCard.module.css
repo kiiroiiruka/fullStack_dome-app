@@ -1,0 +1,33 @@
+.card {
+	margin-inline: 0;
+	margin-block: 0 16px;
+}
+
+/* 見出し：タイトルとボタンを左右に分けて置く */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 64px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--ion-color-step-150, #e0e0e0);
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.icon {
+	font-size: 26px;
+}
+
+.content {
+	padding: 16px;
+}

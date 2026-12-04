@@ -1,0 +1,19 @@
+/* ボタンを横に並べる黄色い枠。入りきらないときは折り返す */
+.box {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px;
+	border: 2px solid var(--app-border-dark);
+	background: var(--app-accent-yellow);
+}
+
+/* 枠の中のボタンは同じ幅で並べる */
+.box > ion-button {
+	flex: 1 1 0;
+	min-width: 88px;
+	margin: 0;
+	--padding-top: 8px;
+	--padding-bottom: 8px;
+	white-space: normal;
+}

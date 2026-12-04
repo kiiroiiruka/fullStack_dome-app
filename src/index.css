@@ -6,19 +6,45 @@
  * 6つの値（本体・rgb・文字色・文字色rgb・濃い色・薄い色）をまとめて作るとよい。
  */
 :root {
-	/* メインカラー（color="primary"） */
-	--ion-color-primary: #aa3bff;
-	--ion-color-primary-rgb: 170, 59, 255;
+	/* メインカラー（color="primary"）。ボタンなどの緑 */
+	--ion-color-primary: #34c759;
+	--ion-color-primary-rgb: 52, 199, 89;
 	--ion-color-primary-contrast: #ffffff;
 	--ion-color-primary-contrast-rgb: 255, 255, 255;
-	--ion-color-primary-shade: #9634e0;
-	--ion-color-primary-tint: #b34fff;
+	--ion-color-primary-shade: #2eaf4e;
+	--ion-color-primary-tint: #48cd6a;
 
-	/* 削除などの危険な操作の色（color="danger"） */
+	/* 削除などの危険な操作や、「未着手」などの注意の色（color="danger"） */
 	--ion-color-danger: #dc2626;
 	--ion-color-danger-rgb: 220, 38, 38;
 	--ion-color-danger-contrast: #ffffff;
 	--ion-color-danger-contrast-rgb: 255, 255, 255;
 	--ion-color-danger-shade: #c22121;
 	--ion-color-danger-tint: #e03c3c;
+
+	/* アプリ独自の色（Ionic の color="..." では使えない。CSS の var(--app-...) で使う） */
+	--app-header-background: #fff3b0; /* ヘッダーの薄い黄色 */
+	--app-accent-yellow: #ffd43b; /* 選択中のタブ・ボタンをまとめる枠の黄色 */
+	--app-border-dark: #333333; /* 黄色い枠の線 */
+}
+
+/* ヘッダー（PageLayout で使う） */
+.app-toolbar {
+	--background: var(--app-header-background);
+	--color: #222222;
+	--border-color: var(--app-border-dark);
+}
+
+/* ページ名を左寄せにする（iPhone では Ionic が中央寄せにするため、上書きする） */
+.app-title-start {
+	text-align: start;
+	padding-inline: 16px;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+/* 選択中のタブを黄色の背景にする */
+ion-tab-button.tab-selected {
+	--color-selected: #222222;
+	background: var(--app-accent-yellow);
 }

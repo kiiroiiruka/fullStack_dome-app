@@ -1,0 +1,30 @@
+.assignee {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+	width: 80px;
+}
+
+/* 青い枠の丸いアイコン */
+.avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border: 3px solid #5b8def;
+	background: #e8eefc;
+}
+
+.placeholder {
+	font-size: 36px;
+	color: #5b8def;
+}
+
+.name {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
