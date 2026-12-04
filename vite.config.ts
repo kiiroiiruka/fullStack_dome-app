@@ -12,4 +12,11 @@ export default defineConfig({
 			"@": fileURLToPath(new URL("./src", import.meta.url)),
 		},
 	},
+	// 同じ Wi-Fi のスマホなどから IP アドレス（例：http://192.168.x.x:5173）で開けるようにする
+	server: {
+		host: true,
+	},
+	preview: {
+		host: true,
+	},
 });
