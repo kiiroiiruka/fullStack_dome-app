@@ -66,7 +66,7 @@ npm run dev
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
 │   │   ├── button/     # ボタン
-│   │   └── layout/     # 画面の枠（PageLayout：全ページ共通のヘッダー＋本文）
+│   │   └── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
 │   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定）
@@ -105,7 +105,7 @@ import { IonButton } from "@ionic/react";
 {
 	/* backHref を付けると、ヘッダーの左に戻るボタンが出る */
 }
-<PageLayout title="詳細" backHref="/home">
+<PageLayout title="残りの在庫・材料" backHref="/tabs/schedule">
 	{/* 画面の中身 */}
 </PageLayout>;
 ```
@@ -140,44 +140,70 @@ import { trashOutline } from "ionicons/icons";
 ### 1. `src/pages/` にページを作る
 
 ```tsx
-// src/pages/Home.tsx
+// src/pages/Stock.tsx
 import PageLayout from "@/components/layout/PageLayout";
 
-const Home = () => {
+const Stock = () => {
 	return (
-		<PageLayout title="ホーム">
-			<p>ホーム画面です</p>
+		<PageLayout title="残りの在庫・材料" backHref="/tabs/schedule">
+			<p>足りないものの一覧</p>
 		</PageLayout>
 	);
 };
 
-export default Home;
+export default Stock;
 ```
 
-### 2. `App.tsx` の `<IonRouterOutlet>` の中に `<Route>` を追加する
+### 2. `<Route>` を追加する
+
+画面には「タブの中の画面」と「タブの外の画面」の2種類があり、追加する場所が違います。
+
+| 種類           | 例                                             | 追加する場所                         | URL          |
+| -------------- | ---------------------------------------------- | ------------------------------------ | ------------ |
+| タブの中の画面 | 担当・スケホ・設定と、そこから開くサブ画面     | `src/components/layout/MainTabs.tsx` | `/tabs/〇〇` |
+| タブの外の画面 | アカウント作成など、下のタブを出したくない画面 | `src/App.tsx`                        | `/〇〇`      |
+
+**タブの中に追加する場合**（`MainTabs.tsx`）：`path` は `/tabs/` より後ろだけを書きます。サブ画面は、タブ名から始めて並べて書きます。
 
 ```tsx
 <IonRouterOutlet>
+	<Route path="duty" element={<Duty />} />
+	<Route path="schedule" element={<Schedule />} />
+	<Route path="schedule/stock" element={<Stock />} />{" "}
+	{/* ← スケホから開くサブ画面（/tabs/schedule/stock） */}
+	<Route path="settings" element={<Settings />} />
+	<Route index element={<Navigate to="duty" replace />} />
+</IonRouterOutlet>;
+```
+
+**タブの外に追加する場合**（`App.tsx`）：`path` は `/` から書きます。
+
+```tsx
+<IonRouterOutlet>
+	<Route path="/tabs/*" element={<MainTabs />} />
 	<Route
 		path="/initial-settings"
 		element={<InitialSettings isLoggedIn={isLoggedIn} />}
 	/>
-	<Route path="/home" element={<Home />} /> {/* ← 追加 */}
-	<Route path="/" element={<Navigate to="/initial-settings" replace />} />
+	<Route path="/sign-up" element={<SignUp />} /> {/* ← 追加 */}
+	<Route path="/" element={<Navigate to="/tabs" replace />} />
 </IonRouterOutlet>;
 ```
+
+- タブを増やすときは、`MainTabs.tsx` の `<IonTabBar>` に `<IonTabButton>` も追加してください。
+- タブの切り替えは、ユーザーが下のタブを押したときだけにしてください（Ionic のルール）。コードから別のタブの画面へ移動させると、戻るボタンの履歴がおかしくなります。
 
 ### 3. 別のページへ移動する
 
 ```tsx
 // ボタンやリストに routerLink を付ける（一番かんたん）
-<IonButton routerLink="/home">ホームへ</IonButton>;
+<IonButton routerLink="/tabs/schedule/stock">在庫を見る</IonButton>;
 
 // 処理のあとに移動したいときは useIonRouter を使う
 import { useIonRouter } from "@ionic/react";
 
 const router = useIonRouter();
-router.push("/home"); // 進む（右からスライド）
+router.push("/tabs/schedule/stock"); // 進む（右からスライド）
 router.goBack(); // 戻る
 ```
 

@@ -2,6 +2,7 @@ import { IonApp, IonRouterOutlet } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { useEffect, useState } from "react";
 import { Navigate, Route } from "react-router-dom";
+import MainTabs from "@/components/layout/MainTabs"; //画面下のタブ
 import InitialSettings from "@/pages/InitialSettings.tsx"; //初期設定ページ
 
 function App() {
@@ -19,17 +20,17 @@ function App() {
 			<IonReactRouter>
 				{/* IonRouterOutlet：URL に合ったページを表示する場所。切り替え時にアニメーションが付く */}
 				<IonRouterOutlet>
-					{/* ページを増やすときは、ここに <Route> を1行追加する */}
+					{/* タブのある画面（担当・スケホ・設定）。/tabs/ から始まる URL はすべて MainTabs に任せる */}
+					<Route path="/tabs/*" element={<MainTabs />} />
+
+					{/* タブの外に出す画面（アカウント作成など）は、ここに <Route> を1行追加する */}
 					<Route
 						path="/initial-settings"
 						element={<InitialSettings isLoggedIn={isLoggedIn} />}
 					/>
 
-					{/* トップ（/）を開いたら初期設定ページへ移動する */}
-					<Route
-						path="/"
-						element={<Navigate to="/initial-settings" replace />}
-					/>
+					{/* トップ（/）を開いたらタブの画面へ移動する */}
+					<Route path="/" element={<Navigate to="/tabs" replace />} />
 				</IonRouterOutlet>
 			</IonReactRouter>
 		</IonApp>
