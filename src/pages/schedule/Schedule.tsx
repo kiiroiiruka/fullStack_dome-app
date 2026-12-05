@@ -10,6 +10,7 @@ import {
 import { chatbubbleEllipses } from "ionicons/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+	deleteNotice,
 	deleteNoticeReply,
 	fetchScheduleMenuBadges,
 	fetchTodayNotices,
@@ -179,6 +180,48 @@ const Schedule = () => {
 		});
 	};
 
+	// 自分の連絡の「削除する」を押したとき：画面の下で消していいか聞き、「連絡を削除する」が押されたら消す
+	const confirmDeleteNotice = (notice: Notice) => {
+		presentActionSheet({
+			header: `「${notice.message}」`,
+			subHeader: "この連絡を削除しますか？（みんなの画面からも消えます）",
+			buttons: [
+				{
+					text: "連絡を削除する",
+					role: "destructive",
+					handler: () => {
+						deleteNotice(notice.id)
+							.then(() => {
+								setData(
+									(prev) =>
+										prev && {
+											...prev,
+											notices: prev.notices.filter((n) => n.id !== notice.id),
+										},
+								);
+								presentToast({
+									message: "連絡を削除しました",
+									duration: 2000,
+									color: "success",
+								});
+							})
+							.catch((e) =>
+								presentToast({
+									message:
+										e instanceof Error
+											? e.message
+											: "連絡を削除できませんでした",
+									duration: 2500,
+									color: "danger",
+								}),
+							);
+					},
+				},
+				{ text: "やめる", role: "cancel" },
+			],
+		});
+	};
+
 	if (data === null) {
 		return (
 			<PageLayout title="スケホ">
@@ -247,6 +290,7 @@ const Schedule = () => {
 						notice={notice}
 						onReact={setReplyTarget}
 						onRemoveReact={confirmDeleteReply}
+						onDelete={confirmDeleteNotice}
 					/>
 				))}
 				{data.notices.length === 0 && (

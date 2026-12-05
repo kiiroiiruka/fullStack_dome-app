@@ -112,6 +112,19 @@ export const fetchMemberNotices = async (
 };
 
 /**
+ * 自分が全員に送った連絡を消す（その連絡への返答も一緒に消える）
+ * DELETE /api/notices/{noticeId}
+ * 自分の連絡でなければ 404
+ */
+export const deleteNotice = async (noticeId: string): Promise<void> =>
+	sendJson(
+		"DELETE",
+		`/api/notices/${encodeURIComponent(noticeId)}`,
+		undefined,
+		"連絡を削除できませんでした",
+	);
+
+/**
  * ほかの人の連絡に返答する（一言や絵文字）。返答を足したあとの連絡を返す
  * POST /api/notices/{noticeId}/replies　本文：{ message: "了解です👍" }
  * 1〜15文字（絵文字は1つで1文字）。自分の連絡には返答できない（400）。返答は1つの連絡に1人1回（2回目は 409）

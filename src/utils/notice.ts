@@ -15,3 +15,7 @@ export const newestFirst = (notices: Notice[]): Notice[] =>
  */
 export const oldestFirst = (notices: Notice[]): Notice[] =>
 	[...notices].sort((a, b) => a.postedAt.localeCompare(b.postedAt));
+
+/** 全員に連絡を送った直後に出す文（消し方も知らせる） */
+export const SENT_MESSAGE =
+	"全員に送りました。消したいときは、スケホの「今日の追加の連絡集」で、自分の連絡の「削除する」を押してください";

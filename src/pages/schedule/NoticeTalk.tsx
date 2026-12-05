@@ -30,7 +30,7 @@ import NoticeTimeline from "@/components/schedule/common/NoticeTimeline"; //連�
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
-import { oldestFirst } from "@/utils/notice"; //連絡を古い順に並べる
+import { oldestFirst, SENT_MESSAGE } from "@/utils/notice"; //連絡を古い順に並べる・連絡を送った直後に出す文
 import styles from "./NoticeTalk.module.css";
 
 //型
@@ -117,6 +117,12 @@ const NoticeTalk = ({ mine = false }: Props) => {
 			setData(
 				(prev) => prev && { ...prev, notices: [...prev.notices, notice] },
 			);
+			// 送った直後に、消し方も知らせる（読めるよう、少し長めに出す）
+			presentToast({
+				message: SENT_MESSAGE,
+				duration: 4500,
+				color: "success",
+			});
 			return true;
 		} catch (e) {
 			presentToast({

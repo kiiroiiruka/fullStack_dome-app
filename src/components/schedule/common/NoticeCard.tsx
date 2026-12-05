@@ -2,8 +2,9 @@
 // まだ読んでいない連絡には、右上に「新着」の印を付ける
 // 「反応する」ボタンは、押しやすいよう右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
 // 反応は1つの連絡に1人1回。自分がもう反応した連絡では、同じ場所のボタンが「反応を消す」に変わる
+// 自分の連絡には「反応する」の代わりに「削除する」を出す（onDelete を渡したとき）
 import { IonIcon } from "@ionic/react";
-import { closeCircle, happy, returnDownForward } from "ionicons/icons";
+import { closeCircle, happy, returnDownForward, trash } from "ionicons/icons";
 import type { Notice, NoticeReply } from "@/api/schedule"; //連絡1つ分の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import SquareButton from "@/components/button/SquareButton"; //大きめの正方形のボタン
@@ -18,10 +19,11 @@ type Props = {
 	notice: Notice; // 連絡1つ分
 	onReact?: (notice: Notice) => void; // 「反応する」を押したとき（省略するとボタンを出さない。自分の連絡にも出さない）
 	onRemoveReact?: (notice: Notice, reply: NoticeReply) => void; // 「反応を消す」を押したとき（自分の反応を渡す）
+	onDelete?: (notice: Notice) => void; // 自分の連絡の「削除する」を押したとき（省略するとボタンを出さない）
 };
 
 //関数
-const NoticeCard = ({ notice, onReact, onRemoveReact }: Props) => {
+const NoticeCard = ({ notice, onReact, onRemoveReact, onDelete }: Props) => {
 	// 自分がこの連絡にした反応（まだなら undefined）
 	const myReply = notice.replies.find((reply) => reply.isMine);
 	return (
@@ -45,6 +47,15 @@ const NoticeCard = ({ notice, onReact, onRemoveReact }: Props) => {
 						</div>
 						<p className={styles.message}>{notice.message}</p>
 					</div>
+					{/* 自分の連絡には「削除する」 */}
+					{onDelete && notice.isMine && (
+						<SquareButton
+							icon={trash}
+							label="削除する"
+							color="danger"
+							onClick={() => onDelete(notice)}
+						/>
+					)}
 					{/* 自分がもう反応していたら「反応を消す」、まだなら「反応する」 */}
 					{onReact &&
 						!notice.isMine &&

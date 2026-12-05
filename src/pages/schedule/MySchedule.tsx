@@ -15,6 +15,7 @@ import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; 
 import MyDayCard from "@/components/schedule/mine/MyDayCard"; //自分の今日／明日のスケホの箱
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
+import { SENT_MESSAGE } from "@/utils/notice"; //連絡を送った直後に出す文
 
 // 画面に出すデータ
 type MyScheduleData = {
@@ -56,9 +57,10 @@ const MySchedule = () => {
 			setData(
 				(prev) => prev && { ...prev, notices: [...prev.notices, notice] },
 			);
+			// 送った直後に、消し方も知らせる（読めるよう、少し長めに出す）
 			presentToast({
-				message: "全員に送りました",
-				duration: 2000,
+				message: SENT_MESSAGE,
+				duration: 4500,
 				color: "success",
 			});
 			return true;

@@ -319,6 +319,22 @@ export const scheduleHandlers = [
 		return new HttpResponse(null, { status: 204 });
 	}),
 
+	// 自分が送った連絡を消す（自分の連絡でなければ 404）
+	http.delete("/api/notices/:noticeId", async ({ params }) => {
+		await delay(300);
+		const db = readDb();
+		const index = db.myNotices.findIndex((n) => n.id === params.noticeId);
+		if (index === -1) {
+			return HttpResponse.json(
+				{ message: "自分の連絡が見つかりません" },
+				{ status: 404 },
+			);
+		}
+		db.myNotices.splice(index, 1);
+		writeDb(db);
+		return new HttpResponse(null, { status: 204 });
+	}),
+
 	// 全員に追加の連絡を送る（本文：{ message: "…" }）
 	http.post("/api/notices", async ({ request }) => {
 		await delay(400);
