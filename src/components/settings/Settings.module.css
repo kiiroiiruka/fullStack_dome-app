@@ -1,0 +1,210 @@
+/* 設定ページの部品で共通の見た目 */
+
+/* 小見出し（「メンバー」「代表権限」など） */
+.subTitle {
+	margin: 20px 0 8px;
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.subTitle:first-child {
+	margin-top: 4px;
+}
+
+/* 小見出しの下の注意書き（赤い小さな文字） */
+.notice {
+	margin: 0 0 8px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--ion-color-danger, #c5000f);
+}
+
+/* 小見出しの下の説明（灰色の小さな文字） */
+.hint {
+	margin: 0 0 8px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--ion-color-medium, #666666);
+}
+
+/* 1行：左に名前、右にスイッチやボタン */
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 48px;
+}
+
+.rowLabel {
+	flex: 1;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.rowNote {
+	display: block;
+	margin-top: 2px;
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--ion-color-medium, #666666);
+}
+
+/* 入力欄の枠（Ionic の入力欄は中の余白が効かないので、外側の箱に余白を付ける） */
+.inputBox {
+	flex: 1;
+	min-width: 0;
+	padding: 0 12px;
+	border: 1px solid var(--ion-color-medium, #999999);
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+/* 入力欄の上の名前 */
+.fieldLabel {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 入力欄と右のボタンを横に並べる */
+.inputRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.inputRow ion-button {
+	flex-shrink: 0;
+	margin: 0;
+	min-height: 40px;
+}
+
+.field {
+	margin-bottom: 14px;
+}
+
+/* 個人アカウント：アイコンと名前 */
+.profileTop {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.profileName {
+	flex: 1;
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.profileList {
+	margin: 12px 0 0;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 12px;
+	font-size: 15px;
+}
+
+.profileList dt {
+	font-weight: 700;
+	color: var(--ion-color-medium, #666666);
+}
+
+.profileList dd {
+	margin: 0;
+	color: var(--ion-text-color, #222222);
+	overflow-wrap: anywhere;
+}
+
+/* メンバーのアイコンを横に並べる（多ければ折り返す） */
+.members {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.member {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	width: 64px;
+	font-size: 12px;
+	text-align: center;
+	color: var(--ion-text-color, #222222);
+	overflow-wrap: anywhere;
+}
+
+.memberTag {
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--ion-color-primary, #3880ff);
+}
+
+.memberTagTemporary {
+	color: var(--ion-color-medium, #666666);
+}
+
+/* テンプレの1行（名前・編集・削除） */
+.template {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 48px;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.templateTitle {
+	flex: 1;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 担当テンプレの箱（黄色。名前の下に「共有の有無」） */
+.dutyTemplate {
+	margin-bottom: 8px;
+	padding: 4px 12px;
+	border: 2px solid var(--app-border-dark, #333333);
+	border-radius: 8px;
+	background: var(--app-header-background, #fff3b0);
+}
+
+.dutyTemplate .template {
+	border-bottom: none;
+}
+
+/* 「＋ 作る」のボタン */
+.addButton {
+	margin: 8px 0 0;
+}
+
+/* 赤い大きなボタン（代表者の交代・ホームを抜ける・ホームの削除） */
+.dangerButton {
+	margin: 8px 0 0;
+}
+
+/* ラジオボタンの1行 */
+.radio {
+	--padding-start: 0;
+	--inner-padding-end: 0;
+	--background: transparent;
+	font-size: 15px;
+}
+
+.radio ion-radio {
+	width: 100%;
+}
+
+/* 区切り（大きなまとまりの間） */
+.divider {
+	margin: 20px 0 0;
+	border: none;
+	border-top: 1px solid #e0e0e0;
+}

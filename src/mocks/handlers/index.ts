@@ -5,6 +5,7 @@ import { dutyHandlers } from "./duty"; //担当
 import { goingOutHandlers } from "./goingOut"; //行ってきます・ただいまの人
 import { publicScheduleHandlers } from "./publicSchedule"; //公的な予定表
 import { scheduleHandlers } from "./schedule"; //スケホ（みんなの予定・連絡・自分のスケホ）
+import { settingsHandlers } from "./settings"; //設定ページ
 import { stockHandlers } from "./stock"; //残りの在庫・材料
 
 export const handlers = [
@@ -13,4 +14,5 @@ export const handlers = [
 	...goingOutHandlers,
 	...stockHandlers,
 	...publicScheduleHandlers,
+	...settingsHandlers,
 ];

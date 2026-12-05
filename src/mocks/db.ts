@@ -9,6 +9,7 @@
 import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
 import type { GoingOutKind } from "@/api/goingOut";
 import type { ScheduleEvent } from "@/api/schedule";
+import type { Settings } from "@/api/settings";
 import { toDateKey } from "@/utils/time";
 import { dateKeyFromToday, MY_ID } from "./utils";
 
@@ -71,6 +72,11 @@ export type MockDb = {
 	publicScheduleEditor: string | null; // 公的な予定表を今編集している人の名前（いなければ null）
 	// 自分がもう見たもの（「新着」の印を付けないもの）の ID
 	seenIds: { goingOut: string[]; stock: string[]; publicSchedule: string[] };
+	// 設定ページの中身（canEditHome・isRepresentative は representativeId から作るので持たない）
+	settings: Omit<Settings, "canEditHome" | "isRepresentative" | "members"> & {
+		representativeId: string; // 代表者のメンバー ID（自分は "me"）
+		members: Omit<Settings["members"][number], "isRepresentative">[];
+	};
 };
 
 // 何時間前の日時（ISO 形式）。足りないものの最初のデータに使う
@@ -232,6 +238,82 @@ const initialDb: MockDb = {
 		goingOut: ["g2", "g4", "g5"],
 		stock: ["s2", "s3"],
 		publicSchedule: ["p1", "p3", "p4"],
+	},
+	settings: {
+		profile: {
+			name: "あなた",
+			userId: "anata",
+			iconUrl: null,
+			role: "大宮ホーム（代表）",
+			gender: "男性",
+			age: 25,
+			bio: "よろしくお願いします！",
+		},
+		// 試しやすいように、自分を代表者にしておく（ホームの設定を変えられる）
+		// 代表者ではないときの表示を試すときは、"pen" などにする
+		representativeId: MY_ID,
+		home: {
+			name: "大宮ホーム",
+			homeId: "omiya-home",
+			contactEmail: "omiya@example.com",
+			shareMeal: true,
+			shareHost: true,
+			authority: "representativeOnly",
+		},
+		members: [
+			{
+				memberId: MY_ID,
+				name: "あなた",
+				iconUrl: null,
+				isTemporary: false,
+				canEditPublic: true,
+			},
+			{
+				memberId: "neko",
+				name: "猫さん",
+				iconUrl: null,
+				isTemporary: false,
+				canEditPublic: true,
+			},
+			{
+				memberId: "shirokuma",
+				name: "白熊君",
+				iconUrl: null,
+				isTemporary: false,
+				canEditPublic: false,
+			},
+			{
+				memberId: "tanuki",
+				name: "たぬき君",
+				iconUrl: null,
+				isTemporary: false,
+				canEditPublic: false,
+			},
+			{
+				memberId: "pen",
+				name: "ペン君",
+				iconUrl: null,
+				isTemporary: false,
+				canEditPublic: true,
+			},
+			{
+				memberId: "takatsuka",
+				name: "高塚",
+				iconUrl: null,
+				isTemporary: true,
+				canEditPublic: false,
+			},
+		],
+		hostTemplates: [{ id: "ht1", title: "朝の集い" }],
+		// 米茶ポレは最初から入っている担当テンプレ（削除もできる）
+		dutyTemplates: [{ id: "tea", title: "米茶ポレ", shared: true }],
+		notification: {
+			enabled: true,
+			perDuty: true,
+			timing: "fixedTime",
+			time: "07:00",
+			minutesBefore: 30,
+		},
 	},
 };
 
