@@ -1,0 +1,51 @@
+//仮のバックエンドの返事を作るときに、どの返事でも使うもの
+import { HttpResponse } from "msw";
+import type { Member } from "@/api/member";
+import { toDateKey } from "@/utils/time";
+import type { MockDb } from "./db";
+import { memberSchedules } from "./scheduleData";
+
+// 自分のメンバー ID（ログインができるまでの仮）
+export const MY_ID = "me";
+
+// 失敗の返事（{ message: "…" } と、400・404・409 などの番号）
+export const errorJson = (message: string, status: number) =>
+	HttpResponse.json({ message }, { status });
+
+// 送られてきた本文を読む（JSON でなければ null）
+export const readBody = async <T>(request: Request): Promise<Partial<T>> =>
+	((await request.json().catch(() => null)) as Partial<T> | null) ?? {};
+
+// 送られてきた本文の { ids: [...] } を読む（文字の一覧でなければ null）
+export const readIds = async (request: Request): Promise<string[] | null> => {
+	const { ids } = await readBody<{ ids: unknown }>(request);
+	return Array.isArray(ids) && ids.every((id) => typeof id === "string")
+		? ids
+		: null;
+};
+
+// 「2026-12-05」の形の日付かどうか
+export const isDateKey = (value: unknown): value is string =>
+	typeof value === "string" &&
+	/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+	!Number.isNaN(new Date(value).getTime());
+
+// 今日から days 日後の日付（「2026-12-05」。マイナスなら前の日）
+export const dateKeyFromToday = (days: number): string => {
+	const date = new Date();
+	date.setDate(date.getDate() + days);
+	return toDateKey(date);
+};
+
+// メンバー ID → 名前とアイコン（自分は db.myName）
+export const memberOf = (db: MockDb, memberId: string): Member => {
+	if (memberId === MY_ID) {
+		return { memberId, name: db.myName, iconUrl: null };
+	}
+	const member = memberSchedules.find((m) => m.memberId === memberId);
+	return {
+		memberId,
+		name: member?.name ?? "不明",
+		iconUrl: member?.iconUrl ?? null,
+	};
+};

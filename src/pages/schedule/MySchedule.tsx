@@ -9,9 +9,9 @@ import {
 	type Notice,
 	postNotice,
 } from "@/api/schedule"; //スケホに関する API
+import MessageForm from "@/components/form/MessageForm"; //全員への連絡を送る入力欄
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //追加の連絡履歴
-import MessageForm from "@/components/schedule/mine/MessageForm"; //全員への連絡を送る入力欄
 import MyDayCard from "@/components/schedule/mine/MyDayCard"; //自分の今日／明日のスケホの箱
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -77,7 +77,16 @@ const MySchedule = () => {
 		<PageLayout
 			title=""
 			backHref="/tabs/schedule"
-			footer={data && <MessageForm onSend={sendNotice} />}
+			footer={
+				data && (
+					<MessageForm
+						placeholder="全体に追加でメッセージを送る"
+						label="全体に送るメッセージ"
+						maxLength={200}
+						onSend={sendNotice}
+					/>
+				)
+			}
 		>
 			{data === null ? (
 				<LoadStatus error={error} onRetry={load} />

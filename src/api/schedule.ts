@@ -2,6 +2,8 @@
 //
 // 担当の API（duty.ts）と同じく、本物のバックエンドと同じように fetch で通信する。
 // バックエンドができるまでは、MSW（src/mocks/）が仮の返事を返している。
+// fetch と失敗したときのメッセージの取り出しは、client.ts にまとめてある。
+import { getJson, sendJson } from "./client";
 
 // 予定1つ分（時刻は「06:30」の形）
 // 終わる時刻は任意。入力の手間を減らすため、書かなければ次の予定が始まるまで続く（最後の予定は 24:00 まで）
@@ -52,21 +54,19 @@ export type ScheduleMenuBadges = {
  * スケホの上のメニューの、右上の印（自分のスケホを入力したか・新着の件数）を取得する
  * GET /api/schedules/menu-badges
  */
-export const fetchScheduleMenuBadges =
-	async (): Promise<ScheduleMenuBadges> => {
-		const response = await fetch("/api/schedules/menu-badges");
-		if (!response.ok) throw new Error("新着の件数の取得に失敗しました");
-		return (await response.json()) as ScheduleMenuBadges;
-	};
+export const fetchScheduleMenuBadges = async (): Promise<ScheduleMenuBadges> =>
+	getJson("/api/schedules/menu-badges", "新着の件数の取得に失敗しました");
 
 /**
  * 今日のみんなの予定を取得する
  * GET /api/schedules/today
  */
 export const fetchTodaySchedules = async (): Promise<MemberSchedule[]> => {
-	const response = await fetch("/api/schedules/today");
-	if (!response.ok) throw new Error("今日の予定の取得に失敗しました");
-	return ((await response.json()) as { members: MemberSchedule[] }).members;
+	const { members } = await getJson<{ members: MemberSchedule[] }>(
+		"/api/schedules/today",
+		"今日の予定の取得に失敗しました",
+	);
+	return members;
 };
 
 /**
@@ -74,9 +74,11 @@ export const fetchTodaySchedules = async (): Promise<MemberSchedule[]> => {
  * GET /api/notices/today
  */
 export const fetchTodayNotices = async (): Promise<Notice[]> => {
-	const response = await fetch("/api/notices/today");
-	if (!response.ok) throw new Error("連絡の取得に失敗しました");
-	return ((await response.json()) as { notices: Notice[] }).notices;
+	const { notices } = await getJson<{ notices: Notice[] }>(
+		"/api/notices/today",
+		"連絡の取得に失敗しました",
+	);
+	return notices;
 };
 
 /**
@@ -85,13 +87,11 @@ export const fetchTodayNotices = async (): Promise<Notice[]> => {
  */
 export const fetchMemberSchedule = async (
 	memberId: string,
-): Promise<MemberSchedule> => {
-	const response = await fetch(
+): Promise<MemberSchedule> =>
+	getJson(
 		`/api/members/${encodeURIComponent(memberId)}/schedule/today`,
+		"予定の取得に失敗しました",
 	);
-	if (!response.ok) throw new Error("予定の取得に失敗しました");
-	return (await response.json()) as MemberSchedule;
-};
 
 /**
  * 1人分の、これまでの追加の連絡を取得する（その人の画面の「追加の連絡履歴」）
@@ -100,39 +100,37 @@ export const fetchMemberSchedule = async (
 export const fetchMemberNotices = async (
 	memberId: string,
 ): Promise<Notice[]> => {
-	const response = await fetch(
+	const { notices } = await getJson<{ notices: Notice[] }>(
 		`/api/members/${encodeURIComponent(memberId)}/notices`,
+		"連絡の取得に失敗しました",
 	);
-	if (!response.ok) throw new Error("連絡の取得に失敗しました");
-	return ((await response.json()) as { notices: Notice[] }).notices;
+	return notices;
 };
 
 /**
  * 連絡を読んだことをバックエンドに知らせる（次からは「新着」の印が付かなくなる）
  * POST /api/notices/read　本文：{ noticeIds: ["n5", "n6"] }
  */
-export const markNoticesRead = async (noticeIds: string[]): Promise<void> => {
-	const response = await fetch("/api/notices/read", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ noticeIds }),
-	});
-	if (!response.ok) throw new Error("既読にできませんでした");
-};
+export const markNoticesRead = async (noticeIds: string[]): Promise<void> =>
+	sendJson(
+		"POST",
+		"/api/notices/read",
+		{ noticeIds },
+		"既読にできませんでした",
+	);
 
 /**
  * 予定を見たことをバックエンドに知らせる（その人の今日の予定に、次からは「新着」の印が付かなくなる）
  * POST /api/schedules/seen　本文：{ memberIds: ["neko"] }
  * 本物のバックエンドでは、その予定がまた登録・変更されたら、もう一度「新着」にする
  */
-export const markSchedulesSeen = async (memberIds: string[]): Promise<void> => {
-	const response = await fetch("/api/schedules/seen", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ memberIds }),
-	});
-	if (!response.ok) throw new Error("予定を見たことにできませんでした");
-};
+export const markSchedulesSeen = async (memberIds: string[]): Promise<void> =>
+	sendJson(
+		"POST",
+		"/api/schedules/seen",
+		{ memberIds },
+		"予定を見たことにできませんでした",
+	);
 
 // ---------------- 自分のスケホ ----------------
 
@@ -153,11 +151,8 @@ export type MyDaySchedule = {
  */
 export const fetchMySchedule = async (
 	day: ScheduleDay,
-): Promise<MyDaySchedule> => {
-	const response = await fetch(`/api/me/schedule/${day}`);
-	if (!response.ok) throw new Error("自分のスケホの取得に失敗しました");
-	return (await response.json()) as MyDaySchedule;
-};
+): Promise<MyDaySchedule> =>
+	getJson(`/api/me/schedule/${day}`, "自分のスケホの取得に失敗しました");
 
 /**
  * 自分の今日／明日のスケホを保存する（その日の予定と夕飯の有り／無しを、まるごと置き換える）
@@ -168,29 +163,24 @@ export const saveMySchedule = async (
 	day: ScheduleDay,
 	events: ScheduleEvent[],
 	hasDinner: boolean,
-): Promise<MyDaySchedule> => {
-	const response = await fetch(`/api/me/schedule/${day}`, {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ hasDinner, events }),
-	});
-	if (!response.ok) {
-		const body = (await response.json().catch(() => null)) as {
-			message?: string;
-		} | null;
-		throw new Error(body?.message ?? "保存に失敗しました");
-	}
-	return (await response.json()) as MyDaySchedule;
-};
+): Promise<MyDaySchedule> =>
+	sendJson(
+		"PUT",
+		`/api/me/schedule/${day}`,
+		{ hasDinner, events },
+		"保存に失敗しました",
+	);
 
 /**
  * よく使う予定名（入力するときに、タップで入れられる候補）を取得する
  * GET /api/me/schedule/title-suggestions
  */
 export const fetchTitleSuggestions = async (): Promise<string[]> => {
-	const response = await fetch("/api/me/schedule/title-suggestions");
-	if (!response.ok) throw new Error("予定名の候補の取得に失敗しました");
-	return ((await response.json()) as { titles: string[] }).titles;
+	const { titles } = await getJson<{ titles: string[] }>(
+		"/api/me/schedule/title-suggestions",
+		"予定名の候補の取得に失敗しました",
+	);
+	return titles;
 };
 
 /**
@@ -198,26 +188,16 @@ export const fetchTitleSuggestions = async (): Promise<string[]> => {
  * GET /api/me/notices
  */
 export const fetchMyNotices = async (): Promise<Notice[]> => {
-	const response = await fetch("/api/me/notices");
-	if (!response.ok) throw new Error("連絡の取得に失敗しました");
-	return ((await response.json()) as { notices: Notice[] }).notices;
+	const { notices } = await getJson<{ notices: Notice[] }>(
+		"/api/me/notices",
+		"連絡の取得に失敗しました",
+	);
+	return notices;
 };
 
 /**
  * 全員に追加の連絡を送る（「今日の追加の連絡集」に出る）
  * POST /api/notices　本文：{ message: "今日は夕飯いりません！" }
  */
-export const postNotice = async (message: string): Promise<Notice> => {
-	const response = await fetch("/api/notices", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ message }),
-	});
-	if (!response.ok) {
-		const body = (await response.json().catch(() => null)) as {
-			message?: string;
-		} | null;
-		throw new Error(body?.message ?? "送信に失敗しました");
-	}
-	return (await response.json()) as Notice;
-};
+export const postNotice = async (message: string): Promise<Notice> =>
+	sendJson("POST", "/api/notices", { message }, "送信に失敗しました");

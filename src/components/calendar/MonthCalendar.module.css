@@ -1,0 +1,120 @@
+/* カレンダー全体（白い角丸の箱） */
+.calendar {
+	padding: 8px;
+	border: 1px solid var(--ion-color-step-150, #e0e0e0);
+	border-radius: 16px;
+	background: var(--ion-background-color, #ffffff);
+}
+
+/* 上：前の月・年月・次の月 */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 4px;
+}
+
+.monthLabel {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.spinner {
+	width: 20px;
+	height: 20px;
+}
+
+/* 7列のマス目 */
+.grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+}
+
+/* 曜日の見出し */
+.weekday {
+	padding: 4px 0;
+	text-align: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ion-color-medium);
+}
+
+/* 1日分のマス */
+.day {
+	position: relative; /* マスの角に印を出すときの基準 */
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	min-width: 0; /* 中身が長くても、マスからはみ出さないようにする */
+	min-height: 52px;
+	padding: 4px 2px;
+	border: 2px solid transparent;
+	border-radius: 8px;
+}
+
+.dayNumber {
+	font-size: 15px;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 今日：枠で囲む */
+.today {
+	border-color: var(--ion-color-primary);
+}
+
+/* 日を選べるとき：マスのボタン（ボタンの見た目を消して、ふつうのマスと同じにする） */
+.button {
+	font: inherit;
+	background-color: transparent;
+	cursor: pointer;
+}
+
+/* 選んでいる日：外側に黒い線（今日の緑の枠と重なっても、どちらも見える） */
+.selected {
+	box-shadow: 0 0 0 2px var(--app-border-dark);
+}
+
+/* 日曜は赤、土曜は青 */
+.sunday {
+	color: var(--ion-color-danger);
+}
+
+.saturday {
+	color: #2563eb;
+}
+
+/* 色の説明 */
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px 12px;
+	margin-top: 6px;
+	font-size: 12px;
+	color: var(--ion-color-medium);
+}
+
+.legendItem {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* 色見本（色は、使う側が渡したクラスで付ける） */
+.swatch {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+}
+
+.todaySwatch {
+	border: 2px solid var(--ion-color-primary);
+}

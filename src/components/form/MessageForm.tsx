@@ -1,18 +1,25 @@
-//全員に追加の連絡を送る入力欄と送信ボタン（自分のスケホの画面の下に固定）
+//1行の入力欄と送信ボタン（画面の下に固定して使う。自分のスケホの「全員に連絡」・在庫の「足りないものを書く」）
 import { IonButton, IonInput } from "@ionic/react";
 import { useState } from "react";
 import styles from "./MessageForm.module.css";
 
-// 連絡の最大の長さ（バックエンドと同じ）
-const MAX_LENGTH = 200;
-
 //型
 type Props = {
+	placeholder: string; // 入力欄に薄く出す説明
+	label: string; // 読み上げ用の、入力欄の名前
+	maxLength: number; // 最大の長さ（バックエンドと同じにする）
+	sendText?: string; // ボタンの文字（省略すると「送信」）
 	onSend: (message: string) => Promise<boolean>; // 送る（送れたら true。true なら入力欄を空にする）
 };
 
 //関数
-const MessageForm = ({ onSend }: Props) => {
+const MessageForm = ({
+	placeholder,
+	label,
+	maxLength,
+	sendText = "送信",
+	onSend,
+}: Props) => {
 	const [message, setMessage] = useState("");
 	const [isSending, setIsSending] = useState(false);
 	const trimmed = message.trim();
@@ -35,9 +42,9 @@ const MessageForm = ({ onSend }: Props) => {
 		>
 			<IonInput
 				className={styles.input}
-				placeholder="全体に追加でメッセージを送る"
-				aria-label="全体に送るメッセージ"
-				maxlength={MAX_LENGTH}
+				placeholder={placeholder}
+				aria-label={label}
+				maxlength={maxLength}
 				value={message}
 				onIonInput={(event) => setMessage(event.detail.value ?? "")}
 			/>
@@ -46,7 +53,7 @@ const MessageForm = ({ onSend }: Props) => {
 				className={styles.send}
 				disabled={trimmed === "" || isSending}
 			>
-				{isSending ? "送信中…" : "送信"}
+				{isSending ? `${sendText}中…` : sendText}
 			</IonButton>
 		</form>
 	);

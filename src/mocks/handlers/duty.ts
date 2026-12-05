@@ -1,4 +1,4 @@
-//仮のバックエンドの返事（MSW のハンドラー）
+//担当の仮のバックエンドの返事（MSW のハンドラー）
 //
 // 「この URL にこう聞かれたら、こう返す」を並べる。
 // 本物のバックエンド（Java）を作るときも、この URL と返事の形に合わせて作る。
@@ -14,8 +14,8 @@ import type {
 // 米茶ポレの作業内容の仮の画像（本物のバックエンドでは、サーバーにある画像の URL を返す）
 import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
 import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
-import { type MockDb, readDb, writeDb } from "./db";
-import { countDinner } from "./scheduleHandlers";
+import { type MockDb, readDb, writeDb } from "../db";
+import { countDinner } from "./schedule";
 
 // 担当の種類として正しい値かどうか
 const isDutyKind = (value: unknown): value is DutyKind =>
@@ -62,7 +62,7 @@ const setChangeRequested = async (kind: unknown, requested: boolean) => {
 	return HttpResponse.json<DutyAssignment>(toAssignment(db, kind));
 };
 
-export const handlers = [
+export const dutyHandlers = [
 	// 今日の担当を返す
 	http.get("/api/duties/today", async () => {
 		await delay(500); // 通信している感じを出すために少し待つ

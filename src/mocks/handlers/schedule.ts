@@ -1,5 +1,5 @@
 //スケホの仮のバックエンドの返事（MSW のハンドラー）
-// 担当の返事は handlers.ts にある。どちらも browser.ts でまとめて使う
+// 担当の返事は duty.ts にある。どれも index.ts でまとめて使う
 import { delay, HttpResponse, http } from "msw";
 import type {
 	MemberSchedule,
@@ -8,11 +8,10 @@ import type {
 	ScheduleEvent,
 } from "@/api/schedule";
 import { toDateKey } from "@/utils/time";
-import { type MockDb, readDb, writeDb } from "./db";
-import { buildNotices, memberSchedules } from "./scheduleData";
+import { type MockDb, readDb, writeDb } from "../db";
+import { buildNotices, memberSchedules } from "../scheduleData";
+import { MY_ID } from "../utils";
 
-// 自分のメンバー ID（ログインができるまでの仮）
-const MY_ID = "me";
 // 予定名・連絡の最大の長さ
 const MAX_TITLE_LENGTH = 20;
 const MAX_MESSAGE_LENGTH = 200;
@@ -66,7 +65,7 @@ const todayMembers = (db: MockDb): MemberSchedule[] => {
 	];
 };
 
-// 今日寮で夕飯を食べる人数（担当の返事 handlers.ts で使う）
+// 今日寮で夕飯を食べる人数（担当の返事 duty.ts で使う）
 // ホームの全員から、今日のスケホで「夕飯を食べない」にした人を引いた数。スケホを入力していない人は、食べる扱いにする
 export const countDinner = (db: MockDb): number => {
 	const others = memberSchedules.filter((m) => m.hasDinner).length;
@@ -126,7 +125,7 @@ const checkEvents = (
 
 export const scheduleHandlers = [
 	// スケホの上のメニューの、右上の印
-	// 自分のスケホは、今日と明日の両方を入力していなければ「未」
+	// 自分のスケホは、今日と明日の両方を入力していなければ「未」。ほかは仮の件数（それぞれの画面を作ったら、まだ見ていないものの件数にする）
 	http.get("/api/schedules/menu-badges", async () => {
 		await delay(200);
 		const db = readDb();
