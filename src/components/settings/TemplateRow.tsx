@@ -7,7 +7,7 @@ import styles from "./Settings.module.css";
 //型
 type Props = {
 	title: string; // テンプレの名前
-	disabled?: boolean; // true なら押せない（代表者ではないとき）
+	disabled?: boolean; // true なら削除を押せない（代表者ではないとき。編集の画面は、見るだけならできる）
 	onEdit: () => void; // 「編集」を押したとき
 	onDelete?: () => void; // 「削除」を押したとき（省略すると削除ボタンを出さない）
 };
@@ -20,7 +20,6 @@ const TemplateRow = ({ title, disabled, onEdit, onDelete }: Props) => {
 			<IonButton
 				fill="clear"
 				color="success"
-				disabled={disabled}
 				aria-label={`${title}を編集する`}
 				onClick={onEdit}
 			>

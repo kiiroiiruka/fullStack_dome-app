@@ -8,6 +8,7 @@
 
 import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
 import type { GoingOutKind } from "@/api/goingOut";
+import type { HostTemplate } from "@/api/hostTemplate";
 import type { ScheduleEvent } from "@/api/schedule";
 import type { Settings } from "@/api/settings";
 import { toDateKey } from "@/utils/time";
@@ -77,7 +78,30 @@ export type MockDb = {
 		representativeId: string; // 代表者のメンバー ID（自分は "me"）
 		members: Omit<Settings["members"][number], "isRepresentative">[];
 	};
+	// 司会テンプレの中身（ID ごと。kundoku・prayer は最初からあるもの）
+	hostTemplateDetails: Record<string, HostTemplate>;
 };
+
+// 司会テンプレの最初の担当順序（曜日ごと。月〜日）
+const defaultRule = (): HostTemplate["rule"] => ({
+	mode: "weekday",
+	weekdays: [
+		["neko"],
+		["shirokuma"],
+		["tanuki"],
+		["pen"],
+		[MY_ID],
+		["neko", "pen"],
+		[],
+	],
+	rotation: [MY_ID, "neko", "shirokuma", "tanuki", "pen", "takatsuka"],
+});
+
+// 黙祷の原稿（訓読会・祈祷会で同じ。仮の文）
+const silentPrayer = (meeting: string) => ({
+	title: "黙祷",
+	body: `ただいまより${meeting}を始めます。敬拝をお捧げ致しますので、ご起立ください。\n\nハヌルブモニムグァ チョンジイン チャンブモニムッケ キョンベ パロ\n하늘부모님과 천지인 참부모님께 경배 바로`,
+});
 
 // 何時間前の日時（ISO 形式）。足りないものの最初のデータに使う
 const hoursAgo = (hours: number): string =>
@@ -313,6 +337,45 @@ const initialDb: MockDb = {
 			timing: "fixedTime",
 			time: "07:00",
 			minutesBefore: 30,
+		},
+	},
+	// 原稿の文は仮のもの
+	hostTemplateDetails: {
+		kundoku: {
+			id: "kundoku",
+			title: "訓読会",
+			isBuiltIn: true,
+			rule: defaultRule(),
+			sections: [
+				{ id: "k1", ...silentPrayer("訓読会") },
+				{ id: "k2", title: "家庭盟誓", body: "家庭盟誓を唱和します。（仮）" },
+				{ id: "k3", title: "訓読", body: "本日の訓読箇所を読みます。（仮）" },
+				{ id: "k4", title: "祈祷", body: "代表祈祷をお願いします。（仮）" },
+			],
+			shareManuscript: false,
+		},
+		prayer: {
+			id: "prayer",
+			title: "祈祷会",
+			isBuiltIn: true,
+			rule: defaultRule(),
+			sections: [
+				{ id: "p1", ...silentPrayer("祈祷会") },
+				{ id: "p2", title: "家庭盟誓", body: "家庭盟誓を唱和します。（仮）" },
+				{ id: "p3", title: "代表報告", body: "代表報告をお願いします。（仮）" },
+				{ id: "p4", title: "祈祷", body: "代表祈祷をお願いします。（仮）" },
+			],
+			shareManuscript: true,
+		},
+		ht1: {
+			id: "ht1",
+			title: "朝の集い",
+			isBuiltIn: false,
+			rule: { ...defaultRule(), mode: "rotation" },
+			sections: [
+				{ id: "a1", title: "あいさつ", body: "おはようございます。（仮）" },
+			],
+			shareManuscript: false,
 		},
 	},
 };

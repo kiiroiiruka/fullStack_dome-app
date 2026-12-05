@@ -1,0 +1,60 @@
+/* 司会テンプレの編集ページ */
+
+.section {
+	margin-bottom: 28px;
+}
+
+.heading {
+	margin: 0 0 8px;
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 原稿の見出しと「原稿の共有」のスイッチを横に並べる */
+.headingRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.shareToggle {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ion-color-primary, #3880ff);
+}
+
+.shareNote {
+	margin: 4px 0 12px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--ion-color-medium, #666666);
+}
+
+.notice {
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: var(--ion-color-danger, #c5000f);
+}
+
+.inputBox {
+	padding: 0 12px;
+	border: 1px solid var(--ion-color-medium, #999999);
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+/* 下の「確定する」ボタン */
+.footer {
+	padding: 8px 16px calc(var(--ion-safe-area-bottom, 0px) + 8px);
+	background: #ffffff;
+}
+
+.footer ion-button {
+	margin: 0;
+	min-height: 48px;
+	font-size: 17px;
+	font-weight: 700;
+}

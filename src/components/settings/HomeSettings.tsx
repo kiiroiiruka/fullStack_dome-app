@@ -1,6 +1,6 @@
 //ホームの設定（ホーム名・メンバー・担当の共有・テンプレ・公的予定の編集権限・代表権限・代表者の交代・ホームを抜ける・ホームの削除）
 // ホームの設定は代表者だけが変えられる。代表者ではない人には、見るだけにする（ホームを抜けるだけはできる）
-// テンプレの編集画面はまだない（押すと「準備中」と出す）
+// 司会テンプレの編集は別のページで行う。担当テンプレの編集画面はまだない（押すと「準備中」と出す）
 import {
 	IonButton,
 	IonIcon,
@@ -8,6 +8,7 @@ import {
 	IonRadio,
 	IonRadioGroup,
 	useIonActionSheet,
+	useIonRouter,
 } from "@ionic/react";
 import { add } from "ionicons/icons";
 import { useState } from "react";
@@ -51,6 +52,10 @@ type Props = {
 //関数
 const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
 	const [presentActionSheet] = useIonActionSheet();
+	const router = useIonRouter();
+	// 司会テンプレの編集ページを開く
+	const openHostTemplate = (id: string) =>
+		router.push(`/tabs/settings/host-template/${encodeURIComponent(id)}`);
 	// 一時メンバーの滞在期間（最初は今日から今日まで）
 	const today = toDateKey(new Date());
 	const [stay, setStay] = useState({ startDate: today, endDate: today });
@@ -187,20 +192,18 @@ const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
 			<h3 className={styles.subTitle}>司会テンプレ</h3>
 			<TemplateRow
 				title="訓読会テンプレ"
-				disabled={locked}
-				onEdit={onNotReady}
+				onEdit={() => openHostTemplate("kundoku")}
 			/>
 			<TemplateRow
 				title="祈祷会テンプレ"
-				disabled={locked}
-				onEdit={onNotReady}
+				onEdit={() => openHostTemplate("prayer")}
 			/>
 			{settings.hostTemplates.map((template) => (
 				<TemplateRow
 					key={template.id}
 					title={template.title}
 					disabled={locked}
-					onEdit={onNotReady}
+					onEdit={() => openHostTemplate(template.id)}
 					onDelete={() =>
 						confirm(`「${template.title}」を削除しますか？`, "削除する", () =>
 							run(async () => {

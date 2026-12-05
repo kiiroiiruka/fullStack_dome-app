@@ -23,7 +23,8 @@ const AUTHORITIES: HomeAuthority[] = [
 ];
 
 // 自分が代表者かどうか
-const isRepresentative = (db: MockDb) => db.settings.representativeId === MY_ID;
+export const isRepresentative = (db: MockDb) =>
+	db.settings.representativeId === MY_ID;
 
 // メンバー1人分を返事の形にする（代表者はいつも公的予定を編集できる）
 const toMember = (
@@ -53,7 +54,7 @@ const toSettings = (db: MockDb): Settings => {
 };
 
 // 代表者でなければ 403 を返す（代表者なら null）
-const forbidUnlessRepresentative = (db: MockDb) =>
+export const forbidUnlessRepresentative = (db: MockDb) =>
 	isRepresentative(db)
 		? null
 		: errorJson("ホームの設定は代表者だけが変更できます", 403);
@@ -78,6 +79,7 @@ const deleteTemplate = async (
 		db.settings.hostTemplates = db.settings.hostTemplates.filter(
 			(t) => t.id !== id,
 		);
+		delete db.hostTemplateDetails[String(id)]; // テンプレの中身も消す
 	} else {
 		db.settings.dutyTemplates = db.settings.dutyTemplates.filter(
 			(t) => t.id !== id,

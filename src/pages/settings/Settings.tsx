@@ -1,8 +1,8 @@
 //設定ページ（個人アカウント設定・ホームの設定・通知設定）
 // 3つのまとまりは開いたり閉じたりできる（開け閉めは端末に覚えておく）
 // ホームの設定は代表者だけが変えられる（代表者ではない人には、見るだけにする）
-import { useIonToast } from "@ionic/react";
-import { useCallback, useEffect, useState } from "react";
+import { useIonToast, useIonViewWillEnter } from "@ionic/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSettings, type Settings as SettingsData } from "@/api/settings"; //設定ページの API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる見出し付きの枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
@@ -34,10 +34,22 @@ const Settings = () => {
 		}
 	}, []);
 
-	// 画面を開いたときに1回だけ読み込む
+	// 画面を開いたときに読み込む
 	useEffect(() => {
 		load();
 	}, [load]);
+
+	// テンプレの編集ページなどから戻ってきたときは、読み込み直す（名前が変わっているかもしれないため）
+	// 失敗しても、前の中身を出したままにする
+	const hasEntered = useRef(false);
+	useIonViewWillEnter(() => {
+		if (hasEntered.current) {
+			fetchSettings()
+				.then(setSettings)
+				.catch(() => {});
+		}
+		hasEntered.current = true;
+	});
 
 	// API を呼んで、成功・失敗のメッセージを下に出す（成功したら true）
 	const run = useCallback(

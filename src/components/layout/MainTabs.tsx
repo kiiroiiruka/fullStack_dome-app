@@ -23,6 +23,7 @@ import NoticeTalk from "@/pages/schedule/NoticeTalk"; //全体の連絡履歴の
 import PublicSchedule from "@/pages/schedule/PublicSchedule"; //公的な予定表のページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ
+import HostTemplateEdit from "@/pages/settings/HostTemplateEdit"; //司会テンプレの編集ページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
 import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
 
@@ -74,6 +75,10 @@ const MainTabs = () => {
 				<Route path="schedule/going-out" element={<GoingOut />} />
 				<Route path="schedule/stock" element={<Stock />} />
 				<Route path="schedule/public" element={<PublicSchedule />} />
+				<Route
+					path="settings/host-template/:templateId"
+					element={<HostTemplateEdit />}
+				/>
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />

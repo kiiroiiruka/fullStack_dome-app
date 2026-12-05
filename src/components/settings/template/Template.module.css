@@ -1,0 +1,240 @@
+/* 司会テンプレの編集画面の部品 */
+
+.hint {
+	margin: 8px 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--ion-color-medium, #666666);
+}
+
+.undecided {
+	color: var(--ion-color-medium, #888888);
+}
+
+/* 決め方の切り替え（曜日・順番・カレンダー） */
+.segment {
+	margin-top: 4px;
+}
+
+/* 曜日ごとの行（押すとメンバーを選ぶシートが出る） */
+.weekdays {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid #dddddd;
+	border-radius: 8px;
+	background: #ffffff;
+	overflow: hidden;
+}
+
+.weekdayRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	padding: 0 12px;
+	border: none;
+	border-bottom: 1px solid #eeeeee;
+	background: none;
+	font: inherit;
+	text-align: left;
+	color: var(--ion-text-color, #222222);
+}
+
+.weekdayRow:last-child {
+	border-bottom: none;
+}
+
+.weekdayRow:disabled {
+	opacity: 0.6;
+}
+
+.weekdayName {
+	width: 24px;
+	font-size: 17px;
+	font-weight: 700;
+	text-align: center;
+}
+
+.saturday {
+	color: #2f6fd6;
+}
+
+.sunday {
+	color: #d63a2f;
+}
+
+.weekdayMembers {
+	flex: 1;
+	font-size: 15px;
+	overflow-wrap: anywhere;
+}
+
+/* 順番の行 */
+.orderItem {
+	--padding-start: 4px;
+	--background: #ffffff;
+}
+
+.orderNumber {
+	width: 24px;
+	margin-inline-end: 8px;
+	font-size: 16px;
+	font-weight: 700;
+	text-align: center;
+	color: var(--ion-color-medium, #666666);
+}
+
+.pickButton {
+	margin: 12px 0 0;
+}
+
+.calendarHint {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 12px 0 0;
+	padding: 12px;
+	border-radius: 8px;
+	background: #ffffff;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--ion-text-color, #222222);
+}
+
+.calendarHint ion-icon {
+	flex-shrink: 0;
+	font-size: 20px;
+	color: var(--ion-color-primary, #3880ff);
+}
+
+/* メンバーを選ぶシートの一覧 */
+.pickList {
+	display: flex;
+	flex-direction: column;
+}
+
+.pickItem {
+	width: 100%;
+	min-height: 48px;
+	border-bottom: 1px solid #eeeeee;
+}
+
+.pickName {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 16px;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 原稿：黄色い丸を縦の線でつなぐ */
+.timeline {
+	position: relative;
+	margin: 0;
+	padding: 0 0 0 28px;
+	list-style: none;
+}
+
+/* 縦の線 */
+.timeline::before {
+	content: "";
+	position: absolute;
+	top: 14px;
+	bottom: 14px;
+	left: 9px;
+	width: 2px;
+	background: var(--app-border-dark, #333333);
+}
+
+.step {
+	position: relative;
+	padding: 4px 0;
+}
+
+/* 黄色い丸 */
+.dot {
+	position: absolute;
+	top: 12px;
+	left: -28px;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--app-border-dark, #333333);
+	border-radius: 50%;
+	background: #ffd43b;
+}
+
+.stepTitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 司会が読む文（黄色い箱） */
+.stepBody {
+	margin: 4px 0 0;
+	padding: 10px 12px;
+	border: 2px solid var(--app-border-dark, #333333);
+	background: var(--app-header-background, #fff3b0);
+	font-size: 14px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--ion-text-color, #222222);
+}
+
+.stepActions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.addStep {
+	display: block;
+	margin: 8px auto 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+/* 原稿の共有の説明 */
+.shareNote {
+	margin: 0 0 8px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: #ffffff;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 項目を編集するシートの入力欄 */
+.sheetFields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.fieldLabel {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.inputBox {
+	padding: 0 12px;
+	border: 1px solid var(--ion-color-medium, #999999);
+	border-radius: 8px;
+	background: #ffffff;
+}
