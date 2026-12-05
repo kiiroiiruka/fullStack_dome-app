@@ -23,6 +23,8 @@ import "@ionic/react/css/palettes/dark.system.css";
 import "./index.css";
 import App from "./App.tsx";
 import { hasSafariSwipe } from "./utils/safariSwipe";
+// シートやダイアログを開いたときに、画面の上の帯も暗くする
+import "./utils/themeColor";
 
 // Ionic の初期設定（アプリ起動時に1回だけ呼ぶ）
 // iPhone / iPad では iOS 自身のスワイプと重なるので、Ionic のスワイプで戻るは止める（utils/safariSwipe.ts）
