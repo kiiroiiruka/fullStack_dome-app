@@ -28,3 +28,17 @@
 	font-weight: 700;
 	color: var(--ion-text-color, #222222);
 }
+
+/* 未定のとき：灰色の枠と「？」 */
+.undecided {
+	border-color: #9e9e9e;
+	background: #f0f0f0;
+}
+
+.undecided .placeholder {
+	color: #9e9e9e;
+}
+
+.undecidedName {
+	color: #757575;
+}

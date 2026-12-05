@@ -20,7 +20,7 @@ const SEARCH_SECONDS = 5 * 60;
 
 //型
 type Props = {
-	assigneeName: string; // 今日の司会の担当者
+	assigneeName: string | null; // 今日の司会の担当者（null：未定）
 	homeName: string; // ホーム名（司会テンプレの見出しに使う）
 	isMine: boolean; // 自分が今日の司会かどうか
 	onTakeOver: (meeting: HostMeeting) => Promise<boolean>; // 代わりに司会を引き受けて、選んだ会を始める（成功したら true）

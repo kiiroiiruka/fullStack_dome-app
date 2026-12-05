@@ -1,4 +1,5 @@
 //今日の食当カード
+// まだ誰も担当していない日は、担当者のところに「未定」、右側に「今日の食当は未定です」と「食当をやる」を出す
 import { IonButton, IonIcon } from "@ionic/react";
 import { calendar, people, restaurant } from "ionicons/icons";
 import type { MealStatus } from "@/api/duty"; //料理状況の種類
@@ -15,7 +16,7 @@ import styles from "./MealDutyCard.module.css";
 
 //型
 type Props = {
-	assigneeName: string; // 今日の食当の担当者
+	assigneeName: string | null; // 今日の食当の担当者（null：未定）
 	status: MealStatus; // 料理状況
 	dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの）
 	dinnerCount: number; // 今日寮で夕飯を食べる人数
@@ -109,12 +110,20 @@ const MealDutyCard = ({
 						// 担当ではない人だけ：代わりにやるボタンと、その下に食事の状況
 						// 完成したら、代わりにやる必要はないのでボタンを押せなくする
 						<ActionBox direction="column">
+							{/* 未定のとき：「今日の食当は未定です」 */}
+							{assigneeName === null && (
+								<WantedNotice parts={["今日の食当は", "未定です"]} />
+							)}
 							{/* 担当の人が代わりの人を募集しているとき（完成前だけ） */}
 							{changeRequested && status === "notStarted" && <WantedNotice />}
 							<TakeOverButton
 								dutyName="食当"
 								assigneeName={assigneeName}
-								parts={["代わりに", "食当をやる"]}
+								parts={
+									assigneeName === null
+										? ["食当をやる"]
+										: ["代わりに", "食当をやる"]
+								}
 								disabled={status === "done"}
 								onTakeOver={onTakeOver}
 							/>

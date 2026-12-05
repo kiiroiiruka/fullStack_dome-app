@@ -15,7 +15,7 @@ export type TeaStatus = "notStarted" | "done";
 
 // 1つの担当の情報
 export type DutyAssignment = {
-	assigneeName: string; // 担当者の名前
+	assigneeName: string | null; // 担当者の名前（まだ誰も担当していない日は null。画面では「未定」と出す）
 	isMine: boolean; // 自分が担当かどうか
 	changeRequested: boolean; // 担当の人が「担当変更を求む」で、代わりの人を募集しているかどうか
 };

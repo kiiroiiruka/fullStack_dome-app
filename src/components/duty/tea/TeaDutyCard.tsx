@@ -12,7 +12,7 @@ import TeaCompleteButton from "@/components/duty/tea/TeaCompleteButton"; //「�
 
 //型
 type Props = {
-	assigneeName: string; // 今日の米茶ポレの担当者
+	assigneeName: string | null; // 今日の米茶ポレの担当者（null：未定）
 	status: TeaStatus; // 作業状況
 	onComplete: () => Promise<boolean>; // 完了にする（成功したら true）
 	onUndo: () => Promise<boolean>; // 完了を取り消す（成功したら true）

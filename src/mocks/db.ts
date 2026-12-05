@@ -19,7 +19,7 @@ const STORAGE_KEY = "dormapp-mock-db";
 export type MockDb = {
 	homeName: string; // ホーム名
 	myName: string; // ログインしている自分の名前（ログインができるまでの仮）
-	assigneeNames: Record<DutyKind, string>; // それぞれの担当者の名前
+	assigneeNames: Record<DutyKind, string | null>; // それぞれの担当者の名前（null：未定）
 	changeRequested: Record<DutyKind, boolean>; // それぞれの担当で、担当変更を求めているかどうか
 	mealStatus: MealStatus; // 今日の食当の料理状況
 	dishName: string | null; // 今日の料理名（入れていなければ null）
@@ -82,7 +82,7 @@ const initialDb: MockDb = {
 	homeName: "大宮ホーム",
 	myName: "あなた",
 	assigneeNames: {
-		meal: "ペン君", // 食当の担当
+		meal: null, // 食当の担当（試しやすいように、最初は未定にしておく。担当がいるときを試すときは名前を入れる）
 		host: "ペン君", // 司会の担当
 		tea: "ペン君", // 米茶ポレの担当
 	},

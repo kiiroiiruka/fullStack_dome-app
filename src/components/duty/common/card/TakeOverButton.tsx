@@ -1,4 +1,5 @@
 //「代わりにやる」ボタンと、押したときの確認シート（今は食当で使っている。ほかの担当でも使い回せる）
+// 担当が未定のとき（assigneeName が null）は、「代わりに」ではなく「〇〇をやる」の文にする
 import { IonButton } from "@ionic/react";
 import { handRight } from "ionicons/icons";
 import { useState } from "react";
@@ -10,7 +11,7 @@ import Phrases from "@/components/text/Phrases"; //かたまりごとに改行�
 //型
 type Props = {
 	dutyName: string; // 担当の名前（例：食当）。シートの文に使う
-	assigneeName: string; // 今の担当者の名前（シートの文に使う）
+	assigneeName: string | null; // 今の担当者の名前（シートの文に使う。null：未定）
 	parts: string[]; // ボタンの文字。改行してもいい位置で区切る（例：["代わりに", "食当をやる"]）
 	disabled?: boolean; // true なら押せない（料理が完成したあとなど）
 	onTakeOver: () => Promise<boolean>; // 代わりに引き受ける（成功したら true）
@@ -46,17 +47,30 @@ const TakeOverButton = ({
 			<BottomSheet
 				isOpen={isSheetOpen}
 				onClose={() => setIsSheetOpen(false)}
-				title={`代わりに${dutyName}をやる`}
+				title={
+					assigneeName === null
+						? `${dutyName}をやる`
+						: `代わりに${dutyName}をやる`
+				}
 				icon={handRight}
 				message={
 					<Phrases
-						parts={[
-							`今日の${dutyName}の担当が、`,
-							`${assigneeName}から`,
-							"あなたに",
-							"変わります。",
-							"よろしいですか？",
-						]}
+						parts={
+							assigneeName === null
+								? [
+										`今日の${dutyName}を、`,
+										"あなたが",
+										"担当します。",
+										"よろしいですか？",
+									]
+								: [
+										`今日の${dutyName}の担当が、`,
+										`${assigneeName}から`,
+										"あなたに",
+										"変わります。",
+										"よろしいですか？",
+									]
+						}
 					/>
 				}
 				notice={
