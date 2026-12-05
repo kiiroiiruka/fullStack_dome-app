@@ -1,4 +1,4 @@
-//過去の連絡の検索（全体の連絡履歴のページの上）
+//過去の予定変更連絡の検索（予定変更連絡の履歴のページの上）
 // 文字と、カレンダーで選んだ日付で絞り込む。絞り込みそのものは filterNotices で行う
 import {
 	IonButton,
@@ -55,7 +55,7 @@ const NoticeSearch = ({ filter, onChange, now }: Props) => {
 			<div className={styles.searchRow}>
 				<IonSearchbar
 					className={styles.search}
-					placeholder="過去の連絡の検索"
+					placeholder="過去の予定変更連絡を検索"
 					value={query}
 					onIonInput={(event) =>
 						onChange({ ...filter, query: event.detail.value ?? "" })

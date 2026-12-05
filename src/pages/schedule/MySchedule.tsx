@@ -11,7 +11,7 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import MessageForm from "@/components/form/MessageForm"; //全員への連絡を送る入力欄
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「全体に送った連絡履歴を見る」のボタン
+import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「予定変更連絡の履歴を見る」のボタン
 import MyDayCard from "@/components/schedule/mine/MyDayCard"; //自分の今日／明日のスケホの箱
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -81,8 +81,8 @@ const MySchedule = () => {
 			footer={
 				data && (
 					<MessageForm
-						placeholder="全体に追加で連絡を送る"
-						label="全体に送る連絡"
+						placeholder="例：今日は参加できません！"
+						label="全員に送る予定変更連絡"
 						maxLength={200}
 						onSend={sendNotice}
 					/>

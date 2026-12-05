@@ -34,7 +34,7 @@ import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たこと
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
 import { useStoredOpen } from "@/hooks/useStoredOpen"; //見出しが開いているかを端末に覚える
 import { newestFirst } from "@/utils/notice"; //連絡を新しい順に並べる
-import { minutesOfDay } from "@/utils/time"; //時刻の計算
+import { formatShortDate, minutesOfDay, toDateKey } from "@/utils/time"; //時刻・日付の計算
 import styles from "./Schedule.module.css";
 
 // スケホの画面に出すデータ
@@ -52,6 +52,13 @@ const Schedule = () => {
 	// 人を検索の文字
 	const [query, setQuery] = useState("");
 	const now = useNow();
+	// 見出しの先頭に出す今日の日付（例：12/5(今日)）。日付と「今日」の両方で、今日の分だとわかるようにする
+	// 日付は見出しの中で少し小さく出す（見出しが長くても1行に収まるように）
+	const today = (
+		<span className={styles.headingDate}>
+			{formatShortDate(toDateKey(now))}(今日)
+		</span>
+	);
 	const [presentToast] = useIonToast();
 
 	// メニューの件数・みんなの予定・連絡を、まとめて取ってくる
@@ -249,10 +256,10 @@ const Schedule = () => {
 				onIonInput={(event) => setQuery(event.detail.value ?? "")}
 			/>
 
-			{/* 今日のみんなの予定 */}
+			{/* 今日のみんなの予定（見出しは「12/5(今日)のみんなの予定」） */}
 			{/* 検索で絞り込んでいるときは「3人 / 8人」、いないときは「8人」 */}
 			<FoldSection
-				title="今日のみんなの予定"
+				title={<>{today}のみんなの予定</>}
 				newCount={data.members.filter((m) => m.isNew).length}
 				isOpen={isMembersOpen}
 				onOpenChange={setIsMembersOpen}
@@ -276,9 +283,9 @@ const Schedule = () => {
 				)}
 			</FoldSection>
 
-			{/* 今日の追加の連絡集（今日の、全員への連絡。まだ読んでいないものには「新着」の印） */}
+			{/* 今日のみんなの予定変更連絡（見出しは「12/5(今日)のみんなの予定変更連絡」。今日の、全員への連絡。まだ読んでいないものには「新着」の印） */}
 			<FoldSection
-				title="今日の追加の連絡集"
+				title={<>{today}のみんなの予定変更連絡</>}
 				newCount={data.notices.filter((n) => !n.isRead).length}
 				isOpen={isNoticesOpen}
 				onOpenChange={setIsNoticesOpen}
@@ -294,7 +301,7 @@ const Schedule = () => {
 					/>
 				))}
 				{data.notices.length === 0 && (
-					<p className={styles.empty}>今日の連絡はまだありません</p>
+					<p className={styles.empty}>今日の予定変更連絡はまだありません</p>
 				)}
 			</FoldSection>
 

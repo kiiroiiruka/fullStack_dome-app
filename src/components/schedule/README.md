@@ -29,12 +29,12 @@
 | `eventColors.ts`    | 予定の色（始まる順に6色を順番に使う）                                                            | 時間の帯・予定の一覧                             |
 | `DinnerBadge`       | 夕飯の有り／無し                                                                                 | みんなの予定のカード・1日のスケジュール          |
 | `NewBadge`          | 「新着」の赤い丸（カードの右上に少しはみ出して出す）                                             | スケホの、新着の印を出すカードすべて             |
-| `NoticeCard`        | 追加の連絡1つ分のカード（連絡した人・時刻・内容・返答）                                          | 今日の追加の連絡集・全体に送った連絡の履歴       |
+| `NoticeCard`        | 追加の連絡1つ分のカード（連絡した人・時刻・内容・返答）                                          | みんなの予定変更・全体に送った連絡の履歴         |
 | `DaySchedule`       | 1日のスケジュール（午前と午後の帯＋予定の一覧。`showList={false}` で帯だけにできる）             | メンバーの画面・自分のスケホ・自分のスケホの編集 |
 | `EventList`         | 予定の一覧（色の点・時刻・予定の名前）                                                           | 1日のスケジュール                                |
-| `NoticeHistoryLink` | 「全体に送った連絡履歴を見る」のボタン（件数と、まだ読んでいない数の赤い丸）                     | メンバーの画面・自分のスケホ                     |
-| `NoticeSearch`      | 過去の連絡の検索（文字とカレンダーの日付で絞り込む）                                             | 全体の連絡履歴のページ                           |
-| `NoticeTimeline`    | 連絡を LINE のトーク画面のように並べる（古い順で一番下が最新。日付ごとにまとめ、日付は上に残る） | 全体の連絡履歴のページ                           |
+| `NoticeHistoryLink` | 「予定変更連絡の履歴を見る」のボタン（件数と、まだ読んでいない数の赤い丸）                       | メンバーの画面・自分のスケホ                     |
+| `NoticeSearch`      | 過去の予定変更連絡の検索（文字とカレンダーの日付で絞り込む）                                     | 予定変更連絡の履歴のページ                       |
+| `NoticeTimeline`    | 連絡を LINE のトーク画面のように並べる（古い順で一番下が最新。日付ごとにまとめ、日付は上に残る） | 予定変更連絡の履歴のページ                       |
 
 ## top/：スケホのトップ画面の部品
 
@@ -87,13 +87,13 @@
 
 画面そのものは `src/pages/schedule/` にあります。`<Route>` は `src/components/layout/MainTabs.tsx` に書きます（サブ画面では、下のタブバーは自動で隠れます）。
 
-| 押すところ                                     | URL                                        | ページ                                 |
-| ---------------------------------------------- | ------------------------------------------ | -------------------------------------- |
-| 今日のみんなの予定の1人分のカード              | `/tabs/schedule/member/{memberId}`         | `MemberDetail.tsx`                     |
-| メンバーの画面の「全体に送った連絡履歴を見る」 | `/tabs/schedule/member/{memberId}/notices` | `NoticeTalk.tsx`                       |
-| 上のメニューの「自分の明日/今日のスケホ」      | `/tabs/schedule/mine`                      | `MySchedule.tsx`                       |
-| 自分のスケホの「全体に送った連絡履歴を見る」   | `/tabs/schedule/mine/notices`              | `NoticeTalk.tsx`（下から連絡も送れる） |
-| 自分のスケホの「編集する」（「入力する」）     | `/tabs/schedule/mine/{today\|tomorrow}`    | `MyScheduleEdit.tsx`                   |
-| 上のメニューの「行ってきます・ただいまの人」   | `/tabs/schedule/going-out`                 | `GoingOut.tsx`                         |
-| 上のメニューの「残りの在庫・材料」             | `/tabs/schedule/stock`                     | `Stock.tsx`                            |
-| 上のメニューの「公的な予定表」                 | `/tabs/schedule/public`                    | `PublicSchedule.tsx`                   |
+| 押すところ                                   | URL                                        | ページ                                 |
+| -------------------------------------------- | ------------------------------------------ | -------------------------------------- |
+| 今日のみんなの予定の1人分のカード            | `/tabs/schedule/member/{memberId}`         | `MemberDetail.tsx`                     |
+| メンバーの画面の「予定変更連絡の履歴を見る」 | `/tabs/schedule/member/{memberId}/notices` | `NoticeTalk.tsx`                       |
+| 上のメニューの「自分の明日/今日のスケホ」    | `/tabs/schedule/mine`                      | `MySchedule.tsx`                       |
+| 自分のスケホの「予定変更連絡の履歴を見る」   | `/tabs/schedule/mine/notices`              | `NoticeTalk.tsx`（下から連絡も送れる） |
+| 自分のスケホの「編集する」（「入力する」）   | `/tabs/schedule/mine/{today\|tomorrow}`    | `MyScheduleEdit.tsx`                   |
+| 上のメニューの「行ってきます・ただいまの人」 | `/tabs/schedule/going-out`                 | `GoingOut.tsx`                         |
+| 上のメニューの「残りの在庫・材料」           | `/tabs/schedule/stock`                     | `Stock.tsx`                            |
+| 上のメニューの「公的な予定表」               | `/tabs/schedule/public`                    | `PublicSchedule.tsx`                   |

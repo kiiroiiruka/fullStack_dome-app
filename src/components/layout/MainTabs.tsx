@@ -19,7 +19,7 @@ import GoingOut from "@/pages/schedule/GoingOut"; //行ってきます・ただ�
 import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
 import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
 import MyScheduleEdit from "@/pages/schedule/MyScheduleEdit"; //自分のスケホを入力・編集するページ
-import NoticeTalk from "@/pages/schedule/NoticeTalk"; //全体の連絡履歴のページ
+import NoticeTalk from "@/pages/schedule/NoticeTalk"; //予定変更連絡の履歴のページ
 import PublicSchedule from "@/pages/schedule/PublicSchedule"; //公的な予定表のページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ

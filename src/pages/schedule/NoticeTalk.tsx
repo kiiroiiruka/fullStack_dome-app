@@ -1,4 +1,4 @@
-//全体の連絡履歴のページ（メンバーの画面・自分のスケホの画面の「全体に送った連絡履歴を見る」を押すと開く）
+//予定変更連絡の履歴のページ（メンバーの画面・自分のスケホの画面の「予定変更連絡の履歴を見る」を押すと開く）
 // その人が全体に送った連絡を、LINE のトーク画面のように出す
 //   ・上が古く、一番下が最新。開いたときは一番下（最新）から見える
 //   ・上へスクロールすると、前の連絡が見える
@@ -25,7 +25,7 @@ import NoticeSearch, {
 	filterNotices,
 	isFiltering,
 	type NoticeFilter,
-} from "@/components/schedule/common/NoticeSearch"; //過去の連絡の検索
+} from "@/components/schedule/common/NoticeSearch"; //過去の予定変更連絡の検索
 import NoticeTimeline from "@/components/schedule/common/NoticeTimeline"; //連絡をトーク画面のように並べる
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
@@ -140,7 +140,7 @@ const NoticeTalk = ({ mine = false }: Props) => {
 
 	return (
 		<PageLayout
-			title={data ? `${data.name}の連絡履歴` : ""}
+			title={data ? `${data.name}の予定変更連絡の履歴` : ""}
 			backHref={backHref}
 			contentClassName={styles.talk}
 			contentRef={contentRef}
@@ -151,8 +151,8 @@ const NoticeTalk = ({ mine = false }: Props) => {
 				mine &&
 				data && (
 					<MessageForm
-						placeholder="全体に追加で連絡を送る"
-						label="全体に送る連絡"
+						placeholder="例：今日は参加できません！"
+						label="全員に送る予定変更連絡"
 						maxLength={200}
 						onSend={sendNotice}
 					/>
@@ -174,7 +174,7 @@ const NoticeTalk = ({ mine = false }: Props) => {
 						now={now}
 						emptyText={
 							data.notices.length === 0
-								? "連絡はまだありません"
+								? "予定変更連絡はまだありません"
 								: "見つかりませんでした"
 						}
 					/>

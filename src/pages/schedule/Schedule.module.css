@@ -10,3 +10,9 @@
 	text-align: center;
 	color: var(--ion-color-medium);
 }
+
+/* 見出しの先頭の日付（例：12/5(今日)）。見出しより少し小さくする */
+.headingDate {
+	font-size: 12px;
+	letter-spacing: -0.02em;
+}

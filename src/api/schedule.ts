@@ -245,7 +245,7 @@ export const fetchMyNotices = async (): Promise<Notice[]> => {
 };
 
 /**
- * 全員に追加の連絡を送る（「今日の追加の連絡集」に出る）
+ * 全員に追加の連絡を送る（「今日のみんなの予定変更連絡」に出る）
  * POST /api/notices　本文：{ message: "今日は夕飯いりません！" }
  */
 export const postNotice = async (message: string): Promise<Notice> =>

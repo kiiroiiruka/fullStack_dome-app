@@ -45,7 +45,7 @@
 	background: var(--ion-background-color, #ffffff);
 }
 
-/* ヘッダーのすぐ下に固定して出す段（全体の連絡履歴の検索欄など） */
+/* ヘッダーのすぐ下に固定して出す段（予定変更連絡の履歴の検索欄など） */
 .app-subheader {
 	--background: var(--ion-background-color, #ffffff);
 	--padding-start: 8px;

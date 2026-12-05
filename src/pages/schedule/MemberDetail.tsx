@@ -14,7 +14,7 @@ import {
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import DaySchedule from "@/components/schedule/common/DaySchedule"; //1日のスケジュール
-import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「全体に送った連絡履歴を見る」のボタン
+import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「予定変更連絡の履歴を見る」のボタン
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）

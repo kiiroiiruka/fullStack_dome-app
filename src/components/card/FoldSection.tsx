@@ -14,7 +14,7 @@ import styles from "./FoldSection.module.css";
 
 //型
 type Props = {
-	title: string; // 見出しの文字
+	title: ReactNode; // 見出しの文字（日付だけ小さくするときなどは、部品で渡せる）
 	count?: string; // 見出しの右に出す件数（「8人」「3人 / 8人」など。なければ出さない）
 	newCount?: number; // 見出しの右上の赤い丸に出す、新着の件数（0 や省略なら出さない）
 	isOpen?: boolean; // 開いているか（省略すると開いた状態。開け閉めを覚えておくときに渡す）

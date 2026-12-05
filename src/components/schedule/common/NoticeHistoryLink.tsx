@@ -1,4 +1,4 @@
-//「全体に送った連絡履歴を見る」のボタン（メンバーの画面・自分のスケホの画面の下）
+//「予定変更連絡の履歴を見る」のボタン（メンバーの画面・自分のスケホの画面の下）
 // 押すと、全体に送った連絡を LINE のトーク画面のように見るページ（pages/schedule/NoticeTalk.tsx）を開く
 // 右に件数、右上にまだ読んでいない連絡の数を赤い丸で出す
 import { IonItem, IonLabel } from "@ionic/react";
@@ -22,7 +22,7 @@ const NoticeHistoryLink = ({ href, count, newCount = 0 }: Props) => {
 				lines="none"
 				className={styles.link}
 			>
-				<IonLabel className={styles.title}>全体に送った連絡履歴を見る</IonLabel>
+				<IonLabel className={styles.title}>予定変更連絡の履歴を見る</IonLabel>
 				<span slot="end" className={styles.count}>
 					{count}件
 				</span>
