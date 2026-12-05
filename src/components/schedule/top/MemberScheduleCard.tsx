@@ -42,7 +42,10 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 				routerLink={`/tabs/schedule/member/${member.memberId}`}
 				className={styles.card}
 			>
-				<div className={styles.inner}>
+				{/* 新着の赤い線は、IonCard そのものに付けると中の背景に隠れるので、中身の箱に付ける */}
+				<div
+					className={`${styles.inner} ${member.isNew ? newBadgeStyles.newCard : ""}`}
+				>
 					<MemberAvatar name={member.name} iconUrl={member.iconUrl} />
 					<div className={styles.body}>
 						<div

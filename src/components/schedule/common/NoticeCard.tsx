@@ -23,7 +23,9 @@ const NoticeCard = ({ notice, onReact }: Props) => {
 		<div className={styles.notice}>
 			{/* 「新着」の印はカードの右上に少しはみ出して出す */}
 			<div className={newBadgeStyles.wrapper}>
-				<div className={styles.card}>
+				<div
+					className={`${styles.card} ${notice.isRead ? "" : newBadgeStyles.newCard}`}
+				>
 					<MemberAvatar
 						name={notice.memberName}
 						iconUrl={notice.iconUrl}
@@ -41,7 +43,8 @@ const NoticeCard = ({ notice, onReact }: Props) => {
 					{onReact && (
 						<IonButton
 							size="small"
-							className={styles.react}
+							// 新着のときは、右上の「新着」の印と重ならないよう、カードの下側に寄せる
+							className={`${styles.react} ${notice.isRead ? "" : styles.reactBelowBadge}`}
 							onClick={() => onReact(notice)}
 						>
 							反応する

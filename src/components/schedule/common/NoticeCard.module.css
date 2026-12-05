@@ -54,6 +54,11 @@
 	font-weight: 700;
 }
 
+/* 新着のとき：右上の「新着」の印（脈打つと少し大きくなる）と重ならないよう、下側に寄せる */
+.reactBelowBadge {
+	align-self: flex-end;
+}
+
 /* 返答：右に寄せた小さい枠 */
 .reply {
 	display: flex;
