@@ -12,7 +12,7 @@ import {
 	MAX_TEMPLATE_TITLE_LENGTH,
 } from "@/api/hostTemplate";
 import type { Member } from "@/api/member";
-import { readDb, writeDb } from "../db";
+import { type MockDb, readDb, writeDb } from "../db";
 import { errorJson, readBody } from "../utils";
 import { forbidUnlessRepresentative, isRepresentative } from "./settings";
 
@@ -49,6 +49,55 @@ const isSections = (value: unknown): value is HostTemplate["sections"] =>
 			section.body.length <= MAX_SECTION_BODY_LENGTH,
 	);
 
+// 送られてきた中身を確かめる（正しくなければ 400・409 の返事、正しければ整えた中身）
+// template は今のテンプレ（新しく作るときは null）。最初からあるテンプレのときは、名前（title）は null にする
+const checkChanges = (
+	db: MockDb,
+	body: Partial<HostTemplateChanges>,
+	template: HostTemplate | null,
+) => {
+	const memberIds = db.settings.members.map((m) => m.memberId);
+	if (!isRule(body.rule, memberIds)) {
+		return errorJson("担当順序が正しくありません", 400);
+	}
+	if (!isSections(body.sections)) {
+		return errorJson(
+			`原稿の項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字までにしてください`,
+			400,
+		);
+	}
+	if (typeof body.shareManuscript !== "boolean") {
+		return errorJson("原稿の共有は true か false にしてください", 400);
+	}
+	let title: string | null = null;
+	if (!template?.isBuiltIn) {
+		title = typeof body.title === "string" ? body.title.trim() : "";
+		if (title === "" || title.length > MAX_TEMPLATE_TITLE_LENGTH) {
+			return errorJson(
+				`テンプレの名前は1〜${MAX_TEMPLATE_TITLE_LENGTH}文字にしてください`,
+				400,
+			);
+		}
+		// ほかのテンプレと同じ名前にはできない（今日の司会で見分けがつかなくなるため）
+		const sameName = Object.values(db.hostTemplateDetails).some(
+			(t) => t.title === title && t.id !== template?.id,
+		);
+		if (sameName) {
+			return errorJson(`「${title}」という名前のテンプレはもうあります`, 409);
+		}
+	}
+	return {
+		title,
+		rule: body.rule,
+		sections: body.sections.map(({ id, title, body }) => ({
+			id,
+			title: title.trim(),
+			body,
+		})),
+		shareManuscript: body.shareManuscript,
+	};
+};
+
 export const hostTemplateHandlers = [
 	// 司会テンプレ1つ分と、担当にできるメンバー
 	http.get("/api/settings/host-templates/:id", async ({ params }) => {
@@ -66,6 +115,30 @@ export const hostTemplateHandlers = [
 		});
 	}),
 
+	// 司会テンプレを新しく作る（「その他の司会テンプレを作る」）
+	http.post("/api/settings/host-templates", async ({ request }) => {
+		await delay(400);
+		const db = readDb();
+		const forbidden = forbidUnlessRepresentative(db);
+		if (forbidden) return forbidden;
+		const checked = checkChanges(
+			db,
+			await readBody<HostTemplateChanges>(request),
+			null,
+		);
+		if (checked instanceof Response) return checked;
+		const template: HostTemplate = {
+			id: `ht-${Date.now()}`,
+			isBuiltIn: false,
+			...checked,
+			title: checked.title ?? "",
+		};
+		db.hostTemplateDetails[template.id] = template;
+		db.settings.hostTemplates.push({ id: template.id, title: template.title });
+		writeDb(db);
+		return HttpResponse.json<HostTemplate>(template, { status: 201 });
+	}),
+
 	// 司会テンプレを保存する
 	http.put("/api/settings/host-templates/:id", async ({ params, request }) => {
 		await delay(400);
@@ -75,41 +148,21 @@ export const hostTemplateHandlers = [
 		const id = String(params.id);
 		const template = db.hostTemplateDetails[id];
 		if (!template) return errorJson("テンプレが見つかりません", 404);
-		const body = await readBody<HostTemplateChanges>(request);
-		const memberIds = db.settings.members.map((m) => m.memberId);
-		if (!isRule(body.rule, memberIds)) {
-			return errorJson("担当順序が正しくありません", 400);
-		}
-		if (!isSections(body.sections)) {
-			return errorJson(
-				`原稿の項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字までにしてください`,
-				400,
-			);
-		}
-		if (typeof body.shareManuscript !== "boolean") {
-			return errorJson("原稿の共有は true か false にしてください", 400);
-		}
-		// 自分で作ったテンプレだけ、名前を変えられる
-		if (!template.isBuiltIn) {
-			const title = typeof body.title === "string" ? body.title.trim() : "";
-			if (title === "" || title.length > MAX_TEMPLATE_TITLE_LENGTH) {
-				return errorJson(
-					`テンプレの名前は1〜${MAX_TEMPLATE_TITLE_LENGTH}文字にしてください`,
-					400,
-				);
-			}
-			template.title = title;
-			// 設定ページの一覧の名前もそろえる
+		const checked = checkChanges(
+			db,
+			await readBody<HostTemplateChanges>(request),
+			template,
+		);
+		if (checked instanceof Response) return checked;
+		// 自分で作ったテンプレだけ、名前を変えられる（設定ページの一覧の名前もそろえる）
+		if (checked.title !== null) {
+			template.title = checked.title;
 			const summary = db.settings.hostTemplates.find((t) => t.id === id);
-			if (summary) summary.title = title;
+			if (summary) summary.title = checked.title;
 		}
-		template.rule = body.rule;
-		template.sections = body.sections.map(({ id, title, body }) => ({
-			id,
-			title: title.trim(),
-			body,
-		}));
-		template.shareManuscript = body.shareManuscript;
+		template.rule = checked.rule;
+		template.sections = checked.sections;
+		template.shareManuscript = checked.shareManuscript;
 		writeDb(db);
 		return HttpResponse.json<HostTemplate>(template);
 	}),

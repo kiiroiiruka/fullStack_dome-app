@@ -231,7 +231,7 @@ const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
 					fill="outline"
 					className={styles.addButton}
 					disabled={locked}
-					onClick={onNotReady}
+					onClick={() => openHostTemplate("new")}
 				>
 					<IonIcon slot="start" icon={add} aria-hidden="true" />
 					その他の司会テンプレを作る

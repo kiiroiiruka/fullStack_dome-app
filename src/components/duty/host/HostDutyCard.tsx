@@ -1,9 +1,7 @@
 //今日の司会カード
 import { IonButton, useIonRouter } from "@ionic/react";
-import { book, documentAttach, handRight, mic } from "ionicons/icons";
+import { documentAttach, handRight, mic } from "ionicons/icons";
 import { useState } from "react";
-// 祈る手のアイコン（Ionicons にないため Google の Material Symbols から追加。ライセンスは同じフォルダの LICENSE-material-symbols.txt）
-import foldedHands from "@/assets/icons/folded-hands.svg";
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
 import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
@@ -13,7 +11,7 @@ import BottomSheet from "@/components/modal/BottomSheet"; //下から出てく�
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
 import { formatCountdown, useCountdown } from "@/hooks/useCountdown"; //カウントダウン
 import styles from "./HostDutyCard.module.css";
-import { type HostMeeting, meetingPath } from "./meeting"; //会の種類と、会の画面の URL
+import { type HostMeeting, meetingIcon, meetingPath } from "./meeting"; //会の種類と、会の画面の URL・アイコン
 
 // 原稿を共有してくれる司会を探す時間（秒）
 const SEARCH_SECONDS = 5 * 60;
@@ -23,6 +21,7 @@ type Props = {
 	assigneeName: string | null; // 今日の司会の担当者（null：未定）
 	homeName: string; // ホーム名（司会テンプレの見出しに使う）
 	isMine: boolean; // 自分が今日の司会かどうか
+	meetings: HostMeeting[]; // 始められる会（訓読会・祈祷会と、設定ページで作った司会テンプレ）
 	onTakeOver: (meeting: HostMeeting) => Promise<boolean>; // 代わりに司会を引き受けて、選んだ会を始める（成功したら true）
 };
 
@@ -31,6 +30,7 @@ const HostDutyCard = ({
 	assigneeName,
 	homeName,
 	isMine,
+	meetings,
 	onTakeOver,
 }: Props) => {
 	// 「代わりに司会をやる」のシートを出しているかどうか
@@ -47,7 +47,7 @@ const HostDutyCard = ({
 		try {
 			if (await onTakeOver(meeting)) {
 				setIsSheetOpen(false);
-				router.push(meetingPath(meeting));
+				router.push(meetingPath(meeting.id));
 			}
 		} finally {
 			setIsPending(false);
@@ -67,18 +67,15 @@ const HostDutyCard = ({
 								<Phrases parts={[homeName, "司会テンプレ"]} />
 							</h3>
 							<ActionBox direction="column">
-								<ActionButton
-									kind="start"
-									icon={book}
-									parts={["訓読会を", "始める"]}
-									routerLink={meetingPath("訓読会")}
-								/>
-								<ActionButton
-									kind="start"
-									icon={foldedHands}
-									parts={["祈祷会を", "始める"]}
-									routerLink={meetingPath("祈祷会")}
-								/>
+								{meetings.map((meeting) => (
+									<ActionButton
+										key={meeting.id}
+										kind="start"
+										icon={meetingIcon(meeting.id)}
+										parts={[`${meeting.title}を`, "始める"]}
+										routerLink={meetingPath(meeting.id)}
+									/>
+								))}
 							</ActionBox>
 						</>
 					) : (
@@ -138,9 +135,7 @@ const HostDutyCard = ({
 				onClose={() => setIsSheetOpen(false)}
 				title="代わりに司会をやる"
 				icon={handRight}
-				message={
-					<Phrases parts={["どちらを行いますか？", "選んでください。"]} />
-				}
+				message={<Phrases parts={["どれを行いますか？", "選んでください。"]} />}
 				notice={
 					<Phrases
 						parts={[
@@ -152,22 +147,17 @@ const HostDutyCard = ({
 					/>
 				}
 			>
-				<ActionButton
-					kind="start"
-					icon={book}
-					parts={["訓読会を", "始める"]}
-					onClick={() => handleStart("訓読会")}
-					disabled={isPending}
-					size="default"
-				/>
-				<ActionButton
-					kind="start"
-					icon={foldedHands}
-					parts={["祈祷会を", "始める"]}
-					onClick={() => handleStart("祈祷会")}
-					disabled={isPending}
-					size="default"
-				/>
+				{meetings.map((meeting) => (
+					<ActionButton
+						key={meeting.id}
+						kind="start"
+						icon={meetingIcon(meeting.id)}
+						parts={[`${meeting.title}を`, "始める"]}
+						onClick={() => handleStart(meeting)}
+						disabled={isPending}
+						size="default"
+					/>
+				))}
 				<IonButton
 					fill="outline"
 					color="medium"

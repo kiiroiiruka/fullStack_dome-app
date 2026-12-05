@@ -6,7 +6,7 @@
 | --------- | ----------------------------------------------------------------------------------- |
 | `common/` | 2つ以上の担当で使う部品（`card/`：担当カードの中、`page/`：担当ページから開く画面） |
 | `meal/`   | 今日の食当カードと、料理完成の報告                                                  |
-| `host/`   | 今日の司会カードと、訓読会・祈祷会の種類                                            |
+| `host/`   | 今日の司会カードと、司会がする会（訓読会・祈祷会・作った司会テンプレ）              |
 | `tea/`    | 今日の米茶ポレカードと、完了ボタン                                                  |
 
 ## 新しい部品をどこに置くか
@@ -53,4 +53,5 @@
 | 食当担当日の設定 | `/tabs/duty/meal-schedule` | `MealSchedule.tsx` |
 | 訓読会を始める   | `/tabs/duty/host/kundoku`  | `HostMeeting.tsx`  |
 | 祈祷会を始める   | `/tabs/duty/host/prayer`   | `HostMeeting.tsx`  |
+| 〇〇を始める     | `/tabs/duty/host/{ID}`     | `HostMeeting.tsx`  |
 | 作業内容を見る   | `/tabs/duty/tea-work`      | `TeaWork.tsx`      |

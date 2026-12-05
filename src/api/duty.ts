@@ -29,6 +29,8 @@ export type TodayDuty = {
 		dinnerCount: number; // 今日寮で夕飯を食べる人数（ホームの全員から、今日のスケホで「夕飯を食べない」にした人を引いた数。入力していない人は食べる扱い）
 	}; // 食当
 	host: DutyAssignment; // 司会
+	// 司会がする会の一覧（訓読会・祈祷会と、設定ページで作った司会テンプレ。今日の司会のボタンに出す）
+	hostMeetings: { id: string; title: string }[];
 	tea: DutyAssignment & { status: TeaStatus }; // 米茶ポレ（作業状況つき）
 };
 

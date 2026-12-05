@@ -2,6 +2,7 @@
 // 上に「担当順序」（誰がいつ司会をするか）、下に「原稿」（会の進め方の項目）を並べる
 // 自分で作ったテンプレだけ、名前も変えられる（訓読会・祈祷会は名前を変えられない）
 // 変えた内容は、下の「確定する」を押すまで保存しない
+// URL が /tabs/settings/host-template/new のときは、新しいテンプレを作る（名前も自分で付ける）
 import {
 	IonButton,
 	IonInput,
@@ -12,21 +13,41 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+	createHostTemplate,
 	fetchHostTemplate,
 	type HostTemplate,
 	MAX_TEMPLATE_TITLE_LENGTH,
 	saveHostTemplate,
 } from "@/api/hostTemplate"; //司会テンプレの API
 import type { Member } from "@/api/member"; //メンバーの型
+import { fetchSettings } from "@/api/settings"; //設定ページの API（新しく作るときに、メンバーを取るのに使う）
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import AssignmentRuleEditor from "@/components/settings/template/AssignmentRuleEditor"; //担当順序の設定
 import ManuscriptEditor from "@/components/settings/template/ManuscriptEditor"; //原稿の設定
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import styles from "./HostTemplateEdit.module.css";
 
+// 新しく作るときの URL の ID
+const NEW_ID = "new";
+
+// 新しく作るときの、空のテンプレ（順番で回すときは、ホームのメンバー全員を並べておく）
+const emptyTemplate = (members: Member[]): HostTemplate => ({
+	id: NEW_ID,
+	title: "",
+	isBuiltIn: false,
+	rule: {
+		mode: "weekday",
+		weekdays: [[], [], [], [], [], [], []],
+		rotation: members.map((m) => m.memberId),
+	},
+	sections: [],
+	shareManuscript: false,
+});
+
 const HostTemplateEdit = () => {
 	// URL（/tabs/settings/host-template/prayer など）から、どのテンプレかを読み取る
 	const { templateId = "" } = useParams();
+	const isNew = templateId === NEW_ID; // 新しく作るとき
 	// 保存されているテンプレ（変えたかどうかを比べるのに使う）
 	const [saved, setSaved] = useState<HostTemplate | null>(null);
 	// 画面で編集している中身
@@ -42,6 +63,18 @@ const HostTemplateEdit = () => {
 	const load = useCallback(async () => {
 		setError(null);
 		try {
+			if (isNew) {
+				// 新しく作るとき：空のテンプレから始める（担当順序は曜日で、まだ誰もいない）
+				const settings = await fetchSettings();
+				const memberList = settings.members.map(
+					({ memberId, name, iconUrl }) => ({ memberId, name, iconUrl }),
+				);
+				setSaved(null);
+				setDraft(emptyTemplate(memberList));
+				setMembers(memberList);
+				setCanEdit(settings.canEditHome);
+				return;
+			}
 			const result = await fetchHostTemplate(templateId);
 			setSaved(result.template);
 			setDraft(result.template);
@@ -52,7 +85,7 @@ const HostTemplateEdit = () => {
 				e instanceof Error ? e.message : "テンプレの読み込みに失敗しました",
 			);
 		}
-	}, [templateId]);
+	}, [templateId, isNew]);
 
 	useEffect(() => {
 		load();
@@ -67,16 +100,21 @@ const HostTemplateEdit = () => {
 		if (!draft) return;
 		setIsSaving(true);
 		try {
-			const updated = await saveHostTemplate(draft.id, {
+			const changes = {
 				title: draft.title,
 				rule: draft.rule,
 				sections: draft.sections,
 				shareManuscript: draft.shareManuscript,
-			});
+			};
+			const updated = isNew
+				? await createHostTemplate(changes)
+				: await saveHostTemplate(draft.id, changes);
 			setSaved(updated);
 			setDraft(updated);
 			presentToast({
-				message: `${updated.title}テンプレを保存しました`,
+				message: isNew
+					? `「${updated.title}」を作りました。今日の司会から始められます`
+					: `${updated.title}テンプレを保存しました`,
 				duration: 2000,
 				color: "success",
 			});
@@ -97,7 +135,13 @@ const HostTemplateEdit = () => {
 
 	return (
 		<PageLayout
-			title={saved ? `${saved.title}テンプレ` : "テンプレ"}
+			title={
+				isNew
+					? "司会テンプレを作る"
+					: saved
+						? `${saved.title}テンプレ`
+						: "テンプレ"
+			}
 			backHref="/tabs/settings"
 			footer={
 				draft && (
@@ -108,7 +152,7 @@ const HostTemplateEdit = () => {
 							disabled={locked || !isChanged || !titleOk || isSaving}
 							onClick={handleSave}
 						>
-							確定する
+							{isNew ? "作成する" : "確定する"}
 						</IonButton>
 					</div>
 				)

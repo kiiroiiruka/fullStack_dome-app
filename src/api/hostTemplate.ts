@@ -72,3 +72,18 @@ export const saveHostTemplate = async (
 		changes,
 		"テンプレの保存に失敗しました",
 	);
+
+/**
+ * 司会テンプレを新しく作る（代表者だけ。「その他の司会テンプレを作る」）
+ * POST /api/settings/host-templates
+ * 同じ名前のテンプレがもうあるときは 409 が返る
+ */
+export const createHostTemplate = async (
+	changes: HostTemplateChanges,
+): Promise<HostTemplate> =>
+	sendJson(
+		"POST",
+		"/api/settings/host-templates",
+		changes,
+		"テンプレの作成に失敗しました",
+	);

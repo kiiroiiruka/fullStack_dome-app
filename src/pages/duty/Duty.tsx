@@ -248,10 +248,11 @@ const Duty = () => {
 						assigneeName={todayDuty.host.assigneeName}
 						homeName={todayDuty.homeName}
 						isMine={todayDuty.host.isMine}
+						meetings={todayDuty.hostMeetings}
 						onTakeOver={(meeting: HostMeeting) =>
 							handleTakeOver(
 								"host",
-								`司会を引き受けました。${meeting}を始めます（仮）`,
+								`司会を引き受けました。${meeting.title}を始めます（仮）`,
 							)
 						}
 					/>

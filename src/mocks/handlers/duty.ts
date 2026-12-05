@@ -77,6 +77,13 @@ export const dutyHandlers = [
 				dinnerCount: countDinner(db),
 			},
 			host: toAssignment(db, "host"),
+			// 司会テンプレ（最初からある訓読会・祈祷会と、作ったもの）
+			hostMeetings: Object.values(db.hostTemplateDetails).map(
+				({ id, title }) => ({
+					id,
+					title,
+				}),
+			),
 			tea: {
 				...toAssignment(db, "tea"),
 				status: db.teaStatus,

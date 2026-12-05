@@ -1,20 +1,15 @@
-//司会がする会（訓読会・祈祷会）の種類と、会の画面の URL
+//司会がする会（訓読会・祈祷会・自分で作った司会テンプレ）と、会の画面の URL・アイコン
+import { book, documentText } from "ionicons/icons";
+// 祈る手のアイコン（Ionicons にないため Google の Material Symbols から追加。ライセンスは同じフォルダの LICENSE-material-symbols.txt）
+import foldedHands from "@/assets/icons/folded-hands.svg";
 
-// 司会がする会の種類
-export type HostMeeting = "訓読会" | "祈祷会";
-
-// 会ごとの URL の名前（URL に日本語を入れないため）
-const MEETING_SLUGS: Record<HostMeeting, string> = {
-	訓読会: "kundoku",
-	祈祷会: "prayer",
-};
+// 司会がする会1つ分（id は司会テンプレの ID。訓読会は kundoku、祈祷会は prayer）
+export type HostMeeting = { id: string; title: string };
 
 // 会の画面の URL（例：祈祷会 → /tabs/duty/host/prayer）
-export const meetingPath = (meeting: HostMeeting) =>
-	`/tabs/duty/host/${MEETING_SLUGS[meeting]}`;
+export const meetingPath = (id: string) =>
+	`/tabs/duty/host/${encodeURIComponent(id)}`;
 
-// URL の名前から会の種類に戻す（知らない名前なら null）
-export const meetingFromSlug = (slug: string | undefined): HostMeeting | null =>
-	(Object.keys(MEETING_SLUGS) as HostMeeting[]).find(
-		(meeting) => MEETING_SLUGS[meeting] === slug,
-	) ?? null;
+// 会のボタンのアイコン（訓読会は本、祈祷会は祈る手、自分で作った会は書類）
+export const meetingIcon = (id: string) =>
+	id === "kundoku" ? book : id === "prayer" ? foldedHands : documentText;
