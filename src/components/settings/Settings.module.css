@@ -8,7 +8,7 @@
 	color: var(--ion-text-color, #222222);
 }
 
-.subTitle:first-child {
+.group:first-child > .subTitle {
 	margin-top: 4px;
 }
 
@@ -207,4 +207,44 @@
 	margin: 20px 0 0;
 	border: none;
 	border-top: 1px solid #e0e0e0;
+}
+
+/* 小見出しと中身のまとまり。中身は少し右から始めて、左に縦線を引く（親と子の関係がわかるように） */
+.group {
+	margin-bottom: 4px;
+}
+
+.groupBody {
+	margin-left: 4px;
+	padding-left: 14px;
+	border-left: 3px solid #dcdcdc;
+}
+
+/* 「毎日 [07:00] に通知」の1行 */
+.timeRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 時刻の入力欄（中身の幅に合わせて小さくする） */
+.timeBox {
+	width: 112px;
+	padding: 0 8px;
+	border: 1px solid var(--ion-color-medium, #999999);
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+.timeBox ion-input {
+	--padding-top: 6px;
+	--padding-bottom: 6px;
+	min-height: 40px;
+	font-size: 17px;
+	font-weight: 700;
 }

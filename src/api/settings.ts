@@ -11,9 +11,6 @@ export type HomeAuthority =
 	| "membersAll"
 	| "temporaryAll";
 
-// 通知のタイミング（fixedTime：毎日同じ時刻 / beforeMinutes：担当の何分前）
-export type NotificationTiming = "fixedTime" | "beforeMinutes";
-
 // 自分のアカウント
 export type Profile = {
 	name: string; // 名前
@@ -48,10 +45,8 @@ export type DutyTemplateSummary = {
 // 通知設定
 export type NotificationSettings = {
 	enabled: boolean; // 通知の ON/OFF
-	perDuty: boolean; // 食当や司会の日は、個別に通知が来るようにする
-	timing: NotificationTiming;
-	time: string; // 毎日同じ時刻に通知するときの時刻（例：07:00）
-	minutesBefore: number; // 何分前に通知するか
+	perDuty: boolean; // 食当や司会の担当の日は、個別に通知が来るようにする
+	time: string; // 担当の日に通知する時刻（毎日同じ時刻。例：07:00）
 };
 
 // 設定ページの中身（GET /api/settings の返事）

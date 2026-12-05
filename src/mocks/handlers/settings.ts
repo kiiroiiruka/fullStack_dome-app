@@ -256,21 +256,11 @@ export const settingsHandlers = [
 		const notification = db.settings.notification;
 		if (typeof body.enabled === "boolean") notification.enabled = body.enabled;
 		if (typeof body.perDuty === "boolean") notification.perDuty = body.perDuty;
-		if (body.timing === "fixedTime" || body.timing === "beforeMinutes") {
-			notification.timing = body.timing;
-		}
 		if (body.time !== undefined) {
 			if (typeof body.time !== "string" || !/^\d{2}:\d{2}$/.test(body.time)) {
 				return errorJson("時刻が正しくありません", 400);
 			}
 			notification.time = body.time;
-		}
-		if (body.minutesBefore !== undefined) {
-			const minutes = body.minutesBefore;
-			if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
-				return errorJson("何分前は1〜180にしてください", 400);
-			}
-			notification.minutesBefore = minutes;
 		}
 		writeDb(db);
 		return HttpResponse.json<NotificationSettings>(notification);

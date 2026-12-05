@@ -334,9 +334,7 @@ const initialDb: MockDb = {
 		notification: {
 			enabled: true,
 			perDuty: true,
-			timing: "fixedTime",
 			time: "07:00",
-			minutesBefore: 30,
 		},
 	},
 	// 原稿の文は仮のもの
