@@ -26,6 +26,7 @@ export type TodayDuty = {
 	meal: DutyAssignment & {
 		status: MealStatus; // 料理状況
 		dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの。入れていなければ null）
+		dinnerCount: number; // 今日寮で夕飯を食べる人数（ホームの全員から、今日のスケホで「夕飯を食べない」にした人を引いた数。入力していない人は食べる扱い）
 	}; // 食当
 	host: DutyAssignment; // 司会
 	tea: DutyAssignment & { status: TeaStatus }; // 米茶ポレ（作業状況つき）

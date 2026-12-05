@@ -47,7 +47,8 @@ const initialDb: MockDb = {
 	dishName: null,
 	recentDishes: ["カレー", "親子丼", "野菜炒め"], // 試しやすいように、最初から少し入れておく（仮）
 	teaStatus: "notStarted",
-	members: ["ペン君", "高塚", "猫さん", "山田", "あなた"],
+	// スケホの仮のデータ（scheduleData.ts）のメンバーと同じ人たち（前に保存したデータがあると、そちらが使われる）
+	members: ["猫さん", "白熊君", "たぬき君", "ペン君", "高塚", "あなた"],
 	// 試しやすいように、食当の担当表は「猫さん」が編集中にしておく（仮）
 	// 誰も編集していないときの表示を試すときは、meal を null にする
 	scheduleEditors: { meal: "猫さん", host: null, tea: null },

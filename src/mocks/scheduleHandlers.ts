@@ -66,6 +66,14 @@ const todayMembers = (db: MockDb): MemberSchedule[] => {
 	];
 };
 
+// 今日寮で夕飯を食べる人数（担当の返事 handlers.ts で使う）
+// ホームの全員から、今日のスケホで「夕飯を食べない」にした人を引いた数。スケホを入力していない人は、食べる扱いにする
+export const countDinner = (db: MockDb): number => {
+	const others = memberSchedules.filter((m) => m.hasDinner).length;
+	const me = db.mySchedules[toDateKey(new Date())]?.hasDinner ?? true;
+	return others + (me ? 1 : 0);
+};
+
 // 自分が送った連絡を、返事の形にする（自分の連絡は、自分にとっては読んだもの）
 const myNoticesOf = (db: MockDb): Notice[] =>
 	db.myNotices.map((notice) => ({

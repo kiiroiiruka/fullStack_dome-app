@@ -1,6 +1,6 @@
 //今日の食当カード
 import { IonButton, IonIcon } from "@ionic/react";
-import { calendar, restaurant } from "ionicons/icons";
+import { calendar, people, restaurant } from "ionicons/icons";
 import type { MealStatus } from "@/api/duty"; //料理状況の種類
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
 import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
@@ -11,12 +11,14 @@ import StatusLine from "@/components/duty/common/card/StatusLine"; //作業の�
 import TakeOverButton from "@/components/duty/common/card/TakeOverButton"; //「代わりにやる」ボタンと確認シート
 import WantedNotice from "@/components/duty/common/card/WantedNotice"; //「代わりの人を募集中」の表示
 import MealReportButton from "@/components/duty/meal/MealReportButton"; //「料理完成を報告」ボタンと報告シート
+import styles from "./MealDutyCard.module.css";
 
 //型
 type Props = {
 	assigneeName: string; // 今日の食当の担当者
 	status: MealStatus; // 料理状況
 	dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの）
+	dinnerCount: number; // 今日寮で夕飯を食べる人数
 	isMine: boolean; // 自分が今日の食当の担当かどうか
 	changeRequested: boolean; // 担当の人が担当変更を求めているかどうか
 	onReportDone: (dishName: string | null) => Promise<boolean>; // 料理完成を報告する（成功したら true）
@@ -31,6 +33,7 @@ const MealDutyCard = ({
 	assigneeName,
 	status,
 	dishName,
+	dinnerCount,
 	isMine,
 	changeRequested,
 	onReportDone,
@@ -63,6 +66,12 @@ const MealDutyCard = ({
 				</IonButton>
 			}
 		>
+			{/* 今日夕飯を食べる人数（みんなのスケホの夕飯「有り」の数。食当が作る量を決めるのに使う） */}
+			<p className={styles.dinner}>
+				<IonIcon icon={people} aria-hidden="true" />
+				今日夕飯を食べる人数
+				<strong className={styles.dinnerCount}>{dinnerCount}人</strong>
+			</p>
 			<div className={cardStyles.row}>
 				<Assignee name={assigneeName} />
 				{/* アイコンの右側：自分が担当かどうかで中身を切り替える */}

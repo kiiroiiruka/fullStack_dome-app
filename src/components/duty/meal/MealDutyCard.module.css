@@ -1,0 +1,20 @@
+/* 今日夕飯を食べる人数：カードの上に、白い札で出す */
+.dinner {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 10px;
+	padding: 6px 12px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 999px;
+	background: var(--ion-background-color, #ffffff);
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 人数：大きく、少し右に離す */
+.dinnerCount {
+	margin-left: auto;
+	font-size: 20px;
+}

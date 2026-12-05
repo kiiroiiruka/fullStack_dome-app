@@ -15,6 +15,7 @@ import type {
 import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
 import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
 import { type MockDb, readDb, writeDb } from "./db";
+import { countDinner } from "./scheduleHandlers";
 
 // 担当の種類として正しい値かどうか
 const isDutyKind = (value: unknown): value is DutyKind =>
@@ -72,6 +73,8 @@ export const handlers = [
 				...toAssignment(db, "meal"),
 				status: db.mealStatus,
 				dishName: db.dishName,
+				// ホームの全員から、今日「夕飯を食べない」にした人を引いた数（スケホを入力していない人は食べる扱い）
+				dinnerCount: countDinner(db),
 			},
 			host: toAssignment(db, "host"),
 			tea: {

@@ -117,7 +117,7 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 
 | メソッド | URL                                         | 内容                                                                                                                        |
 | -------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| GET      | `/api/duties/today`                         | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                                    |
+| GET      | `/api/duties/today`                         | 今日の担当（担当者の名前・自分が担当かどうか・料理状況・今日夕飯を食べる人数 `dinnerCount`）                                |
 | POST     | `/api/duties/today/{kind}/take-over`        | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                                       |
 | POST     | `/api/duties/today/{kind}/change-request`   | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                              |
 | DELETE   | `/api/duties/today/{kind}/change-request`   | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                                        |

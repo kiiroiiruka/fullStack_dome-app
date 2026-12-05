@@ -1,6 +1,12 @@
 //担当ページ（今日の食当・司会・米茶ポレ）
-import { IonButton, IonSpinner, IonText, useIonToast } from "@ionic/react";
-import { useEffect, useState } from "react";
+import {
+	IonButton,
+	IonSpinner,
+	IonText,
+	useIonToast,
+	useIonViewWillEnter,
+} from "@ionic/react";
+import { useEffect, useRef, useState } from "react";
 import {
 	cancelDutyChangeRequest,
 	type DutyKind,
@@ -42,6 +48,19 @@ const Duty = () => {
 			ignore = true;
 		};
 	}, []);
+
+	// ほかのタブや画面から戻ってきたときは、裏で取得し直す
+	// （スケホで夕飯の有り／無しを変えたあとに、今日夕飯を食べる人数を新しくするため）
+	// 最初に開いたときは、上の useEffect で取得するので、ここでは取得しない
+	const hasEntered = useRef(false);
+	useIonViewWillEnter(() => {
+		if (hasEntered.current) {
+			fetchTodayDuty()
+				.then(setTodayDuty)
+				.catch(() => {}); // 失敗しても、前の中身を出したままにする
+		}
+		hasEntered.current = true;
+	});
 
 	// 失敗したときに「もう一度読み込む」で取得し直す
 	const handleRetry = async () => {
@@ -211,6 +230,7 @@ const Duty = () => {
 						assigneeName={todayDuty.meal.assigneeName}
 						status={todayDuty.meal.status}
 						dishName={todayDuty.meal.dishName}
+						dinnerCount={todayDuty.meal.dinnerCount}
 						isMine={todayDuty.meal.isMine}
 						changeRequested={todayDuty.meal.changeRequested}
 						onRequestChange={() => handleChangeRequest("meal", true)}
