@@ -1,4 +1,4 @@
-//「担当変更を求む」ボタンと確認シート（食当・米茶ポレで使い回す）
+//「担当変更を求む」ボタンと確認シート（今は食当で使っている。ほかの担当でも使い回せる）
 // 募集中は「代わりの人を募集中です」と「やっぱり自分でやる」ボタンに変わる
 import { IonButton } from "@ionic/react";
 import { arrowUndo, swapHorizontal } from "ionicons/icons";

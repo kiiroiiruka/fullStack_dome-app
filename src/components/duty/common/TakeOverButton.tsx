@@ -1,4 +1,4 @@
-//「代わりにやる」ボタンと、押したときの確認シート（食当・米茶ポレで使い回す）
+//「代わりにやる」ボタンと、押したときの確認シート（今は食当で使っている。ほかの担当でも使い回せる）
 import { IonButton } from "@ionic/react";
 import { handRight } from "ionicons/icons";
 import { useState } from "react";

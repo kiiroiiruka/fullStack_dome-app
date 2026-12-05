@@ -69,7 +69,7 @@ npm run dev
 │   ├── components/     # 部品単位のコンポーネント
 │   │   ├── button/     # ボタン
 │   │   ├── card/       # カード（SectionCard：見出し付きのカード）
-│   │   ├── duty/       # 担当ページの部品
+│   │   ├── duty/       # 担当ページの部品（中身の案内は duty/README.md）
 │   │   │   ├── common/ # 3つのカードで共通の部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト、
 │   │   │   │           # 担当ページから開く画面の部品（DutySubPage：画面の枠、DutyCalendar：担当表のカレンダー、EditLock：今編集している人と編集ボタン、LoadStatus：読み込み中・失敗の表示）
 │   │   │   ├── meal/   # 食当（カード・料理完成の報告）
@@ -78,7 +78,7 @@ npm run dev
 │   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   │   ├── modal/      # 下から出てくるシート（BottomSheet）
 │   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
-│   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース）
+│   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース。使い方は mocks/README.md）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
 │   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定、MSW の起動）
@@ -99,18 +99,7 @@ import InitialSettings from "@/pages/InitialSettings.tsx";
 バックエンドができるまでは、[MSW（Mock Service Worker）](https://mswjs.io/docs) が仮のバックエンドの代わりをします。
 `src/api/` では本物と同じように `fetch` で通信し、その通信を MSW がブラウザの中で受け止めて、仮の返事を返します。
 
-| ファイル                      | 役割                                                                         |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| `src/mocks/handlers.ts`       | 「この URL にこう聞かれたら、こう返す」の一覧。本物の API もこの形に合わせる |
-| `src/mocks/db.ts`             | 仮のデータベース。ローカルストレージに保存するので、読み込み直しても残る     |
-| `src/mocks/browser.ts`        | ブラウザで MSW を動かす準備（`main.tsx` から起動する）                       |
-| `public/mockServiceWorker.js` | MSW が使うファイル（`npx msw init public` で作られる。手で編集しない）       |
-
-- 仮のデータを最初の状態に戻すときは、ブラウザのコンソールで `localStorage.removeItem("dormapp-mock-db")` を実行して、読み込み直します。
-- 自分が担当のときの表示を試すときは、`src/mocks/db.ts` の最初のデータで、担当者の名前を `myName` と同じにします。
-- 担当表を「誰も編集していない（編集ボタンを押せる）」状態で試すときは、`src/mocks/db.ts` の `scheduleEditors.meal` を `null` にしてから、仮のデータを最初の状態に戻します。
-- スマホから IP アドレス（http）で開いたときは Service Worker が使えないため、MSW は自動で fallback mode（`fetch` を直接受け止める方法）で動きます。
-- 本物のバックエンドにつなぐときは、`.env` に `VITE_USE_MOCK_API=false` と書きます。MSW は読み込まれなくなります。
+ファイルの役割・API の追加方法・試すときのコツは、[src/mocks/README.md](src/mocks/README.md) にまとめています。
 
 ### 今ある API
 
