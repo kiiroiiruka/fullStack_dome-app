@@ -1,10 +1,10 @@
 //追加の連絡1つ分のカード（連絡した人・時刻・内容と、その連絡への返答）
 // まだ読んでいない連絡には、右上に「新着」の印を付ける
 // 「反応する」ボタンは、押しやすいよう右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
-// ※「反応する」ボタンを押したあとの処理はまだ作っていない
+// 反応は1つの連絡に1人1回。自分がもう反応した連絡では、同じ場所のボタンが「反応を消す」に変わる
 import { IonButton, IonIcon } from "@ionic/react";
-import { happy, returnDownForward } from "ionicons/icons";
-import type { Notice } from "@/api/schedule"; //連絡1つ分の型
+import { closeCircle, happy, returnDownForward } from "ionicons/icons";
+import type { Notice, NoticeReply } from "@/api/schedule"; //連絡1つ分の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import NewBadge, {
 	newBadgeStyles,
@@ -15,11 +15,14 @@ import styles from "./NoticeCard.module.css";
 //型
 type Props = {
 	notice: Notice; // 連絡1つ分
-	onReact?: (notice: Notice) => void; // 「反応する」を押したとき（省略するとボタンを出さない）
+	onReact?: (notice: Notice) => void; // 「反応する」を押したとき（省略するとボタンを出さない。自分の連絡にも出さない）
+	onRemoveReact?: (notice: Notice, reply: NoticeReply) => void; // 「反応を消す」を押したとき（自分の反応を渡す）
 };
 
 //関数
-const NoticeCard = ({ notice, onReact }: Props) => {
+const NoticeCard = ({ notice, onReact, onRemoveReact }: Props) => {
+	// 自分がこの連絡にした反応（まだなら undefined）
+	const myReply = notice.replies.find((reply) => reply.isMine);
 	return (
 		<div className={styles.notice}>
 			{/* 「新着」の印はカードの右上に少しはみ出して出す */}
@@ -41,25 +44,45 @@ const NoticeCard = ({ notice, onReact }: Props) => {
 						</div>
 						<p className={styles.message}>{notice.message}</p>
 					</div>
-					{onReact && (
-						<IonButton className={styles.react} onClick={() => onReact(notice)}>
-							{/* アイコンの下に文字を置く */}
-							<span className={styles.reactInner}>
-								<IonIcon icon={happy} aria-hidden="true" />
-								<span>反応する</span>
-							</span>
-						</IonButton>
-					)}
+					{/* 自分がもう反応していたら「反応を消す」、まだなら「反応する」 */}
+					{onReact &&
+						!notice.isMine &&
+						(myReply ? (
+							<IonButton
+								color="medium"
+								className={styles.react}
+								onClick={() => onRemoveReact?.(notice, myReply)}
+							>
+								<span className={styles.reactInner}>
+									<IonIcon icon={closeCircle} aria-hidden="true" />
+									<span>反応を消す</span>
+								</span>
+							</IonButton>
+						) : (
+							<IonButton
+								className={styles.react}
+								onClick={() => onReact(notice)}
+							>
+								{/* アイコンの下に文字を置く */}
+								<span className={styles.reactInner}>
+									<IonIcon icon={happy} aria-hidden="true" />
+									<span>反応する</span>
+								</span>
+							</IonButton>
+						))}
 				</div>
 				{!notice.isRead && <NewBadge />}
 			</div>
 
-			{/* この連絡への返答（右に寄せて、矢印で返答だとわかるようにする） */}
+			{/* この連絡への返答（右に寄せて、矢印で返答だとわかるようにする。自分の返答は色を変える） */}
 			{notice.replies.map((reply) => (
-				<div key={reply.memberName} className={styles.reply}>
+				<div
+					key={reply.id}
+					className={`${styles.reply} ${reply.isMine ? styles.replyMine : ""}`}
+				>
 					<IonIcon icon={returnDownForward} aria-hidden="true" />
 					<span>
-						<strong>{reply.memberName}</strong> から返答
+						<strong>{reply.memberName}</strong>：{reply.message}
 					</span>
 				</div>
 			))}

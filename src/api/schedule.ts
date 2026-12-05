@@ -27,7 +27,10 @@ export type MemberSchedule = {
 
 // 連絡への返答1つ分
 export type NoticeReply = {
+	id: string;
 	memberName: string; // 返答した人の名前
+	message: string; // 返答の中身（一言や絵文字）
+	isMine: boolean; // 自分の返答かどうか
 };
 
 // 全員への追加の連絡1つ分
@@ -38,7 +41,8 @@ export type Notice = {
 	iconUrl: string | null; // 連絡した人のアイコン画像の URL
 	postedAt: string; // 連絡した日時（ISO 形式。例：2026-12-05T10:30:00.000Z）
 	message: string; // 連絡の内容
-	replies: NoticeReply[]; // この連絡への返答
+	replies: NoticeReply[]; // この連絡への返答（古い順）
+	isMine: boolean; // 自分が送った連絡かどうか（自分の連絡には返答できない）
 	isRead: boolean; // 自分がもう読んだかどうか（まだなら「新着」の印。読んだかどうかは人ごとにバックエンドが覚える）
 };
 
@@ -106,6 +110,38 @@ export const fetchMemberNotices = async (
 	);
 	return notices;
 };
+
+/**
+ * ほかの人の連絡に返答する（一言や絵文字）。返答を足したあとの連絡を返す
+ * POST /api/notices/{noticeId}/replies　本文：{ message: "了解です👍" }
+ * 1〜15文字（絵文字は1つで1文字）。自分の連絡には返答できない（400）。返答は1つの連絡に1人1回（2回目は 409）
+ */
+export const replyToNotice = async (
+	noticeId: string,
+	message: string,
+): Promise<Notice> =>
+	sendJson(
+		"POST",
+		`/api/notices/${encodeURIComponent(noticeId)}/replies`,
+		{ message },
+		"返答を送れませんでした",
+	);
+
+/**
+ * 自分の返答を消す。返答を消したあとの連絡を返す
+ * DELETE /api/notices/{noticeId}/replies/{replyId}
+ * 自分の返答でなければ 404
+ */
+export const deleteNoticeReply = async (
+	noticeId: string,
+	replyId: string,
+): Promise<Notice> =>
+	sendJson(
+		"DELETE",
+		`/api/notices/${encodeURIComponent(noticeId)}/replies/${encodeURIComponent(replyId)}`,
+		undefined,
+		"返答を消せませんでした",
+	);
 
 /**
  * 連絡を読んだことをバックエンドに知らせる（次からは「新着」の印が付かなくなる）

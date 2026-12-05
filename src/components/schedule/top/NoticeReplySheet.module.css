@@ -1,0 +1,73 @@
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* どの連絡への返答か（連絡のカードと同じ、黄色い箱） */
+.quote {
+	padding: 10px 12px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+}
+
+.quoteName {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.quoteMessage {
+	margin: 4px 0 0;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--ion-text-color, #222222);
+	overflow-wrap: anywhere;
+}
+
+/* よく使う絵文字：6個ずつ2段に並べる */
+.emojis {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 8px;
+}
+
+.emoji {
+	aspect-ratio: 1;
+	padding: 0;
+	border: 1px solid #dddddd;
+	border-radius: 12px;
+	background: #f6f6f6;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.emoji:active {
+	background: #e4e4e4;
+}
+
+.input {
+	--padding-start: 12px;
+	--padding-end: 12px;
+	min-height: 44px;
+	border: 1px solid #cccccc;
+	border-radius: 8px;
+	background: #ffffff;
+	/* 16px より小さいと、iPhone では入力欄を押したときに画面が拡大されてしまうので、16px にする */
+	font-size: 16px;
+}
+
+/* 今の文字数 */
+.counter {
+	margin: -6px 0 0;
+	text-align: right;
+	font-size: 12px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.counterOver {
+	font-weight: 700;
+	color: var(--ion-color-danger);
+}

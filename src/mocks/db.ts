@@ -33,6 +33,13 @@ export type MockDb = {
 	mySchedules: Record<string, { hasDinner: boolean; events: ScheduleEvent[] }>;
 	// 自分が送った追加の連絡
 	myNotices: { id: string; postedAt: string; message: string }[];
+	// 自分が、ほかの人の連絡にした返答
+	myReplies: {
+		id: string;
+		noticeId: string;
+		message: string;
+		repliedAt: string;
+	}[];
 	// 行ってきます・おかえりなさい（memberId は書いた人。自分は "me"）
 	goingOut: {
 		id: string;
@@ -106,6 +113,7 @@ const initialDb: MockDb = {
 		},
 	},
 	myNotices: [],
+	myReplies: [],
 	// 行ってきます・おかえりなさい（日付は今日からの日数で書くので、いつ開いても試せる）
 	goingOut: [
 		{

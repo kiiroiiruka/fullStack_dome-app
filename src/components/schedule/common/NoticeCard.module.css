@@ -80,10 +80,17 @@
 	align-items: center;
 	gap: 6px;
 	align-self: flex-end;
+	max-width: 90%;
+	overflow-wrap: anywhere;
 	padding: 4px 10px;
 	border: 1px solid var(--app-border-dark);
 	border-radius: 999px;
 	background: var(--ion-background-color, #ffffff);
 	font-size: 13px;
 	color: var(--ion-text-color, #222222);
+}
+
+/* 自分の返答：薄い緑にして、自分のものだとわかるようにする */
+.replyMine {
+	background: #dff5e7;
 }

@@ -84,7 +84,7 @@ npm run dev
 │   │   ├── modal/      # 下から出てくるシート（BottomSheet）
 │   │   ├── schedule/   # スケホの部品（中身の案内は schedule/README.md）
 │   │   │   ├── common/ # 2つ以上の画面で使う部品（時間の帯・1日のスケジュール・夕飯の有り／無し・新着の印・連絡のカードと履歴）
-│   │   │   ├── top/    # スケホのトップ画面だけで使う部品（上のメニュー4つ・みんなの予定の1人分のカード）
+│   │   │   ├── top/    # スケホのトップ画面だけで使う部品（上のメニュー4つ・みんなの予定の1人分のカード・連絡に返答するシート）
 │   │   │   ├── mine/   # 自分のスケホの画面だけで使う部品（今日／明日の箱・予定を入れる一覧）
 │   │   │   ├── goingOut/ # 行ってきます・ただいまの人の画面の部品
 │   │   │   ├── stock/  # 残りの在庫・材料の画面の部品
@@ -138,6 +138,8 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 | POST     | `/api/schedules/seen`                       | 予定を見たことにする（`{ "memberIds": ["neko"] }`。その人の予定に「新着」の印が付かなくなる。人ごとに覚える）                                                                                                                                            |
 | GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答。自分が読んだかどうか `isRead` 付き。まだなら「新着」の印）                                                                                                                                                   |
 | POST     | `/api/notices/read`                         | 連絡を読んだことにする（`{ "noticeIds": ["n6", "n7"] }`。読んだかどうかは人ごとに覚える）                                                                                                                                                                |
+| POST     | `/api/notices/{noticeId}/replies`           | ほかの人の連絡に返答する（`{ "message": "了解です👍" }`。1〜15文字（絵文字は1つで1文字）。自分の連絡には 400。1つの連絡に1人1回で、2回目は 409。返答を足した連絡を返す）                                                                                 |
+| DELETE   | `/api/notices/{noticeId}/replies/{replyId}` | 自分の返答を消す（自分の返答でなければ 404。返答を消した連絡を返す）                                                                                                                                                                                     |
 | GET      | `/api/members/{memberId}/schedule/today`    | 1人分の今日の予定（知らない ID なら 404）                                                                                                                                                                                                                |
 | GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順。`isRead` 付き）                                                                                                                                                                                                   |
 | POST     | `/api/notices`                              | 全員に追加の連絡を送る（`{ "message": "…" }`。1〜200文字。送った連絡を返す）                                                                                                                                                                             |

@@ -1,13 +1,15 @@
 //スケホページ（寮生みんなの予定と連絡）
-// ※連絡に「反応する」を押したあとの処理はまだ作っていない
+// 連絡の「反応する」を押すと、返答（一言や絵文字）を書くシートが出る。反応したあとは「反応を消す」で消せる
 import {
 	IonSearchbar,
+	useIonActionSheet,
 	useIonToast,
 	useIonViewWillEnter,
 	useIonViewWillLeave,
 } from "@ionic/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+	deleteNoticeReply,
 	fetchScheduleMenuBadges,
 	fetchTodayNotices,
 	fetchTodaySchedules,
@@ -15,12 +17,15 @@ import {
 	markNoticesRead,
 	markSchedulesSeen,
 	type Notice,
+	type NoticeReply,
+	replyToNotice,
 	type ScheduleMenuBadges,
 } from "@/api/schedule"; //スケホに関する API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import NoticeCard from "@/components/schedule/common/NoticeCard"; //連絡1つ分のカード
 import MemberScheduleCard from "@/components/schedule/top/MemberScheduleCard"; //1人分の予定のカード
+import NoticeReplySheet from "@/components/schedule/top/NoticeReplySheet"; //連絡に返答するシート
 import ScheduleMenu from "@/components/schedule/top/ScheduleMenu"; //上のメニュー4つ（押すとそれぞれの画面を開く）
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
@@ -108,12 +113,66 @@ const Schedule = () => {
 		hasEntered.current = true;
 	});
 
-	// まだ作っていない機能を押したとき
-	const showComingSoon = () => {
-		presentToast({
-			message: "この機能はまだ作っていません（仮）",
-			duration: 2000,
-			color: "medium",
+	// 「反応する」を押した連絡（返答のシートを出しているあいだだけ入る）
+	const [replyTarget, setReplyTarget] = useState<Notice | null>(null);
+
+	// 連絡の中身を、バックエンドから返ってきたものに入れ替える（「新着」の印は、画面を離れるまで今のままにする）
+	const replaceNotice = (updated: Notice) =>
+		setData(
+			(prev) =>
+				prev && {
+					...prev,
+					notices: prev.notices.map((n) =>
+						n.id === updated.id ? { ...updated, isRead: n.isRead } : n,
+					),
+				},
+		);
+
+	// 連絡に返答する（送れたら、その連絡のカードの下に返答を出す）
+	const sendReply = async (notice: Notice, message: string) => {
+		try {
+			replaceNotice(await replyToNotice(notice.id, message));
+			presentToast({
+				message: `${notice.memberName}に返答しました`,
+				duration: 2000,
+				color: "success",
+			});
+			return true;
+		} catch (e) {
+			presentToast({
+				message: e instanceof Error ? e.message : "返答を送れませんでした",
+				duration: 2500,
+				color: "danger",
+			});
+			return false;
+		}
+	};
+
+	// 「反応を消す」を押したとき：画面の下で消していいか聞き、「反応を消す」が押されたら消す
+	const [presentActionSheet] = useIonActionSheet();
+	const confirmDeleteReply = (notice: Notice, reply: NoticeReply) => {
+		presentActionSheet({
+			header: `「${reply.message}」`,
+			subHeader: "この反応を消しますか？",
+			buttons: [
+				{
+					text: "反応を消す",
+					role: "destructive",
+					handler: () => {
+						deleteNoticeReply(notice.id, reply.id)
+							.then(replaceNotice)
+							.catch((e) =>
+								presentToast({
+									message:
+										e instanceof Error ? e.message : "反応を消せませんでした",
+									duration: 2500,
+									color: "danger",
+								}),
+							);
+					},
+				},
+				{ text: "やめる", role: "cancel" },
+			],
 		});
 	};
 
@@ -181,13 +240,21 @@ const Schedule = () => {
 					<NoticeCard
 						key={notice.id}
 						notice={notice}
-						onReact={showComingSoon}
+						onReact={setReplyTarget}
+						onRemoveReact={confirmDeleteReply}
 					/>
 				))}
 				{data.notices.length === 0 && (
 					<p className={styles.empty}>今日の連絡はまだありません</p>
 				)}
 			</FoldSection>
+
+			{/* 「反応する」を押したときの、返答を書くシート */}
+			<NoticeReplySheet
+				notice={replyTarget}
+				onClose={() => setReplyTarget(null)}
+				onSend={sendReply}
+			/>
 		</PageLayout>
 	);
 };

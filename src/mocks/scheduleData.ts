@@ -92,7 +92,7 @@ export const memberSchedules: MemberSchedule[] = [
 // 追加の連絡のもと（日時は「何日前の何時」で書き、返すときに本当の日時にする）
 type NoticeSeed = Omit<
 	Notice,
-	"postedAt" | "memberName" | "iconUrl" | "isRead"
+	"postedAt" | "memberName" | "iconUrl" | "isRead" | "isMine"
 > & {
 	daysAgo: number; // 何日前か（0：今日）
 	time: string; // 何時か（「10:30」）
@@ -105,7 +105,9 @@ const noticeSeeds: NoticeSeed[] = [
 		daysAgo: 7,
 		time: "21:00",
 		message: "来週の祈祷会、司会を代わってもらえる人いますか？",
-		replies: [{ memberName: "ペン君" }],
+		replies: [
+			{ id: "r1", memberName: "ペン君", message: "やります！", isMine: false },
+		],
 	},
 	{
 		id: "n2",
@@ -145,7 +147,9 @@ const noticeSeeds: NoticeSeed[] = [
 		daysAgo: 0,
 		time: "09:45",
 		message: "大学の用事があるので、夕方の新歓会に参加できません！",
-		replies: [{ memberName: "白熊君" }],
+		replies: [
+			{ id: "r2", memberName: "白熊君", message: "了解です👍", isMine: false },
+		],
 	},
 	{
 		id: "n7",
@@ -153,7 +157,15 @@ const noticeSeeds: NoticeSeed[] = [
 		daysAgo: 0,
 		time: "12:05",
 		message: "醤油がなくなりそうです",
-		replies: [{ memberName: "猫さん" }, { memberName: "ペン君" }],
+		replies: [
+			{
+				id: "r3",
+				memberName: "猫さん",
+				message: "買ってきます！",
+				isMine: false,
+			},
+			{ id: "r4", memberName: "ペン君", message: "🙏", isMine: false },
+		],
 	},
 ];
 
@@ -172,6 +184,7 @@ export const buildNotices = (now: Date, readIds: string[]): Notice[] =>
 				iconUrl: member?.iconUrl ?? null,
 				postedAt: postedAt.toISOString(),
 				isRead: readIds.includes(seed.id),
+				isMine: false,
 			};
 		})
 		.sort((a, b) => a.postedAt.localeCompare(b.postedAt));

@@ -7,6 +7,7 @@ import type {
 	Notice,
 	ScheduleEvent,
 } from "@/api/schedule";
+import { countChars } from "@/utils/text";
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
 import { buildNotices, memberSchedules } from "../scheduleData";
@@ -18,6 +19,7 @@ import { countNewStock } from "./stock";
 // 予定名・連絡の最大の長さ
 const MAX_TITLE_LENGTH = 20;
 const MAX_MESSAGE_LENGTH = 200;
+const MAX_REPLY_LENGTH = 15; // 連絡への返答の最大の長さ（絵文字は1つで1文字）
 
 // 自分がもう見た人の予定には、「新着」の印を付けない
 const withSeen = (
@@ -85,13 +87,30 @@ const myNoticesOf = (db: MockDb): Notice[] =>
 		iconUrl: null,
 		replies: [],
 		isRead: true,
+		isMine: true,
 	}));
+
+// 連絡に、自分がした返答を足す
+const withMyReplies = (db: MockDb, notice: Notice): Notice => ({
+	...notice,
+	replies: [
+		...notice.replies,
+		...db.myReplies
+			.filter((reply) => reply.noticeId === notice.id)
+			.map((reply) => ({
+				id: reply.id,
+				memberName: db.myName,
+				message: reply.message,
+				isMine: true,
+			})),
+	],
+});
 
 // みんなの連絡と自分の連絡を合わせて、古い順に並べる
 const allNotices = (db: MockDb): Notice[] =>
-	[...buildNotices(new Date(), db.readNoticeIds), ...myNoticesOf(db)].sort(
-		(a, b) => a.postedAt.localeCompare(b.postedAt),
-	);
+	[...buildNotices(new Date(), db.readNoticeIds), ...myNoticesOf(db)]
+		.map((notice) => withMyReplies(db, notice))
+		.sort((a, b) => a.postedAt.localeCompare(b.postedAt));
 
 // 保存する予定の中身を確かめる（だめなら、その理由を返す）
 const isTime = (value: unknown): value is string =>
@@ -207,6 +226,76 @@ export const scheduleHandlers = [
 		db.readNoticeIds = [...new Set([...db.readNoticeIds, ...ids])];
 		writeDb(db);
 		return new HttpResponse(null, { status: 204 });
+	}),
+
+	// ほかの人の連絡に返答する（本文：{ message: "了解です👍" }）。返答を足したあとの連絡を返す
+	http.post("/api/notices/:noticeId/replies", async ({ params, request }) => {
+		await delay(300);
+		const db = readDb();
+		const notice = allNotices(db).find((n) => n.id === params.noticeId);
+		if (!notice) {
+			return HttpResponse.json(
+				{ message: "連絡が見つかりません" },
+				{ status: 404 },
+			);
+		}
+		if (notice.isMine) {
+			return HttpResponse.json(
+				{ message: "自分の連絡には返答できません" },
+				{ status: 400 },
+			);
+		}
+		// 返答は1つの連絡に1人1回（消してからなら、もう一度できる）
+		if (notice.replies.some((reply) => reply.isMine)) {
+			return HttpResponse.json(
+				{ message: "この連絡には、もう反応しています" },
+				{ status: 409 },
+			);
+		}
+		const body = (await request.json().catch(() => null)) as {
+			message?: unknown;
+		} | null;
+		const message =
+			typeof body?.message === "string" ? body.message.trim() : "";
+		if (message === "" || countChars(message) > MAX_REPLY_LENGTH) {
+			return HttpResponse.json(
+				{ message: `返答は1〜${MAX_REPLY_LENGTH}文字で書いてください` },
+				{ status: 400 },
+			);
+		}
+		db.myReplies.push({
+			id: `my-reply-${Date.now()}`,
+			noticeId: notice.id,
+			message,
+			repliedAt: new Date().toISOString(),
+		});
+		writeDb(db);
+		// 足した返答も入った形で返す
+		return HttpResponse.json(
+			allNotices(db).find((n) => n.id === notice.id),
+			{ status: 201 },
+		);
+	}),
+
+	// 自分の返答を消す。返答を消したあとの連絡を返す
+	http.delete("/api/notices/:noticeId/replies/:replyId", async ({ params }) => {
+		await delay(300);
+		const db = readDb();
+		const index = db.myReplies.findIndex(
+			(reply) =>
+				reply.id === params.replyId && reply.noticeId === params.noticeId,
+		);
+		if (index === -1) {
+			return HttpResponse.json(
+				{ message: "自分の返答が見つかりません" },
+				{ status: 404 },
+			);
+		}
+		db.myReplies.splice(index, 1);
+		writeDb(db);
+		return HttpResponse.json(
+			allNotices(db).find((n) => n.id === params.noticeId),
+		);
 	}),
 
 	// 予定を見たことを覚える（本文：{ memberIds: ["neko"] }）
