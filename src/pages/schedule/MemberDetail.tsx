@@ -22,6 +22,7 @@ import FoldSection from "@/components/card/FoldSection"; //開いたり閉じた
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import DinnerBadge from "@/components/schedule/common/DinnerBadge"; //夕飯の有り／無し
+import EventList from "@/components/schedule/common/EventList"; //予定の一覧
 import TimeBar from "@/components/schedule/common/TimeBar"; //時間の帯
 import NoticeCard from "@/components/schedule/notice/NoticeCard"; //連絡1つ分のカード
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
@@ -125,6 +126,8 @@ const MemberDetail = () => {
 					tickStep={6 * 60}
 					now={minutesOfDay(now)}
 				/>
+				{/* 帯では短い予定の名前が入りきらないので、下に一覧でも出す */}
+				<EventList events={member.events} now={minutesOfDay(now)} />
 			</section>
 
 			{/* 過去の連絡の検索（文字と、カレンダーで日付） */}

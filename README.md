@@ -80,7 +80,7 @@ npm run dev
 │   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   │   ├── modal/      # 下から出てくるシート（BottomSheet）
 │   │   ├── schedule/   # スケホの部品
-│   │   │   ├── common/ # 2か所以上で使う部品（TimeBar：時間の帯、DinnerBadge：夕飯の有り／無し）
+│   │   │   ├── common/ # 2か所以上で使う部品（TimeBar：時間の帯、EventList：予定の一覧、DinnerBadge：夕飯の有り／無し）
 │   │   │   ├── menu/   # 上のメニュー4つ
 │   │   │   ├── member/ # 今日のみんなの予定の、1人分のカード
 │   │   │   └── notice/ # 追加の連絡1つ分のカード

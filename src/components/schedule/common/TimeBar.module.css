@@ -49,6 +49,19 @@
 	background: #dbe6fc;
 }
 
+/* 空き（予定のない時間）：灰色の斜線 */
+.free {
+	position: absolute;
+	top: 3px;
+	bottom: 0;
+	border-radius: 3px;
+	background: repeating-linear-gradient(
+		-45deg,
+		rgba(0, 0, 0, 0.08) 0 3px,
+		transparent 3px 6px
+	);
+}
+
 /* 今の時刻の予定：赤い枠 */
 .current {
 	z-index: 1;
@@ -58,7 +71,7 @@
 .eventTitle {
 	padding: 0 2px;
 	overflow: hidden;
-	text-overflow: clip;
+	text-overflow: ellipsis; /* 入りきらない予定名は「…」で省略する */
 	white-space: nowrap;
 	font-size: 10px;
 	color: #333333;
