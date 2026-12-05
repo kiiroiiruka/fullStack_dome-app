@@ -1,0 +1,32 @@
+/* 報告シートの、料理名の入力欄と候補 */
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* 料理名の入力欄。iPhone の見た目では枠が出ないので、自分で枠を付ける */
+.inputBox {
+	padding-inline: 12px; /* ラベルと入力した文字の両方を、枠の内側に寄せる */
+	border: 1px solid var(--ion-color-step-300, #c8c8c8);
+	border-radius: 10px;
+	background: var(--ion-background-color, #ffffff);
+}
+
+/* 候補の並び（入りきらないときは折り返す） */
+.suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+
+.suggestionLabel {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-medium);
+}
+
+.chip {
+	margin: 2px;
+}

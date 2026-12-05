@@ -2,50 +2,39 @@
 import { IonButton, IonSpinner, IonText, useIonToast } from "@ionic/react";
 import { useEffect, useState } from "react";
 import {
-	fetchMealStatus,
-	fetchMyAssignments,
-	type MealStatus,
-	type MyAssignments,
+	cancelDutyChangeRequest,
+	type DutyKind,
+	fetchTodayDuty,
+	requestDutyChange,
+	type TeaStatus,
+	type TodayDuty,
+	takeOverDuty,
 	updateMealStatus,
+	updateTeaStatus,
 } from "@/api/duty"; //担当に関する API
-import HostDutyCard from "@/components/duty/HostDutyCard"; //今日の司会カード
-import MealDutyCard from "@/components/duty/MealDutyCard"; //今日の食当カード
-import TeaDutyCard from "@/components/duty/TeaDutyCard"; //今日の米茶ポレカード
+import HostDutyCard, {
+	type HostMeeting,
+} from "@/components/duty/host/HostDutyCard"; //今日の司会カード
+import MealDutyCard from "@/components/duty/meal/MealDutyCard"; //今日の食当カード
+import TeaDutyCard from "@/components/duty/tea/TeaDutyCard"; //今日の米茶ポレカード
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-
-// 仮のデータ（バックエンドができたら API から取得する）
-const todayDuty = {
-	homeName: "大宮ホーム",
-	meal: { assigneeName: "ペン君" },
-	host: { assigneeName: "ペン君" },
-	tea: { assigneeName: "ペン君" },
-};
 
 const ERROR_MESSAGE = "担当の確認に失敗しました";
 
-// 自分が担当かどうかと、料理状況を同時に取得する（両方そろってから画面に出す）
-const loadDuty = () => Promise.all([fetchMyAssignments(), fetchMealStatus()]);
-
 const Duty = () => {
-	// 自分が担当かどうか（確認が終わるまでは null）
-	const [assignments, setAssignments] = useState<MyAssignments | null>(null);
-	// 確認に失敗したときのメッセージ
+	// 今日の担当（担当者の名前・自分が担当かどうか・料理状況）。取得が終わるまでは null
+	const [todayDuty, setTodayDuty] = useState<TodayDuty | null>(null);
+	// 取得に失敗したときのメッセージ
 	const [error, setError] = useState<string | null>(null);
-	// 今日の食当の料理状況（取得が終わるまでは null）
-	const [mealStatus, setMealStatus] = useState<MealStatus | null>(null);
-	// 料理状況を更新している途中かどうか
-	const [isUpdatingMeal, setIsUpdatingMeal] = useState(false);
 	// 画面の下に短いメッセージを出す（Ionic の機能）
 	const [presentToast] = useIonToast();
 
-	// 画面を開いたときに1回だけ、自分が担当かどうかと料理状況を確認する
+	// 画面を開いたときに1回だけ、今日の担当を取得する
 	useEffect(() => {
-		let ignore = false; // 確認中に画面を閉じたら、結果を使わない
-		loadDuty()
-			.then(([myAssignments, status]) => {
-				if (ignore) return;
-				setAssignments(myAssignments);
-				setMealStatus(status);
+		let ignore = false; // 取得中に画面を閉じたら、結果を使わない
+		fetchTodayDuty()
+			.then((result) => {
+				if (!ignore) setTodayDuty(result);
 			})
 			.catch(() => {
 				if (!ignore) setError(ERROR_MESSAGE);
@@ -55,32 +44,149 @@ const Duty = () => {
 		};
 	}, []);
 
-	// 失敗したときに「もう一度読み込む」で確認し直す
+	// 失敗したときに「もう一度読み込む」で取得し直す
 	const handleRetry = async () => {
 		setError(null);
 		try {
-			const [myAssignments, status] = await loadDuty();
-			setAssignments(myAssignments);
-			setMealStatus(status);
+			setTodayDuty(await fetchTodayDuty());
 		} catch {
 			setError(ERROR_MESSAGE);
 		}
 	};
 
-	// 「料理完成を報告」を押したとき：料理状況を「完成」にする
-	const handleReportMealDone = async () => {
-		setIsUpdatingMeal(true);
+	// 料理完成を報告したとき：料理状況を「完成」にする。成功したら true を返す（シートを閉じるのに使う）
+	const handleReportMealDone = async (
+		dishName: string | null,
+	): Promise<boolean> => {
 		try {
-			await updateMealStatus("done"); // 先にサーバーへ伝えて、成功したら画面に反映する
-			setMealStatus("done");
+			await updateMealStatus("done", dishName); // 先にサーバーへ伝えて、成功したら画面に反映する
+			setTodayDuty(
+				(prev) =>
+					prev && { ...prev, meal: { ...prev.meal, status: "done", dishName } },
+			);
+			presentToast({
+				message: "料理完成を報告しました。全員に通知しました（仮）",
+				duration: 2000,
+				color: "success",
+			});
+			return true;
 		} catch {
 			presentToast({
 				message: "料理状況の更新に失敗しました",
 				duration: 2000,
 				color: "danger",
 			});
-		} finally {
-			setIsUpdatingMeal(false);
+			return false;
+		}
+	};
+
+	// 報告を取り消したとき：料理状況を「未完成」に戻す。成功したら true を返す
+	const handleUndoMealDone = async (): Promise<boolean> => {
+		try {
+			await updateMealStatus("notStarted");
+			setTodayDuty(
+				(prev) =>
+					prev && {
+						...prev,
+						meal: { ...prev.meal, status: "notStarted", dishName: null },
+					},
+			);
+			presentToast({
+				message: "報告を取り消しました（仮）",
+				duration: 2000,
+				color: "medium",
+			});
+			return true;
+		} catch {
+			presentToast({
+				message: "料理状況の更新に失敗しました",
+				duration: 2000,
+				color: "danger",
+			});
+			return false;
+		}
+	};
+
+	// 「代わりにやる」で引き受けたとき：担当を自分に変える。成功したら true を返す（シートを閉じるのに使う）
+	const handleTakeOver = async (
+		kind: DutyKind,
+		successMessage: string,
+	): Promise<boolean> => {
+		try {
+			// 先にサーバーへ伝えて、返ってきた「変わったあとの担当」を画面に反映する
+			const updated = await takeOverDuty(kind);
+			setTodayDuty(
+				(prev) => prev && { ...prev, [kind]: { ...prev[kind], ...updated } },
+			);
+			presentToast({
+				message: successMessage,
+				duration: 2000,
+				color: "success",
+			});
+			return true;
+		} catch {
+			presentToast({
+				message: "担当の変更に失敗しました",
+				duration: 2000,
+				color: "danger",
+			});
+			return false;
+		}
+	};
+
+	// 担当変更の募集を始める（requested が true）・やめる（false）。成功したら true を返す（シートを閉じるのに使う）
+	const handleChangeRequest = async (
+		kind: DutyKind,
+		requested: boolean,
+	): Promise<boolean> => {
+		try {
+			const updated = requested
+				? await requestDutyChange(kind)
+				: await cancelDutyChangeRequest(kind);
+			setTodayDuty(
+				(prev) => prev && { ...prev, [kind]: { ...prev[kind], ...updated } },
+			);
+			presentToast({
+				message: requested
+					? "担当変更を求めました。全員に通知しました（仮）"
+					: "募集をやめました。あなたが担当のままです（仮）",
+				duration: 2000,
+				color: "success",
+			});
+			return true;
+		} catch {
+			presentToast({
+				message: requested
+					? "担当変更の依頼に失敗しました"
+					: "募集の取り消しに失敗しました",
+				duration: 2000,
+				color: "danger",
+			});
+			return false;
+		}
+	};
+
+	// 米茶ポレを完了にする（"done"）・完了を取り消す（"notStarted"）。成功したら true を返す（シートを閉じるのに使う）
+	const handleTeaStatus = async (status: TeaStatus): Promise<boolean> => {
+		try {
+			await updateTeaStatus(status); // 先にサーバーへ伝えて、成功したら画面に反映する
+			setTodayDuty((prev) => prev && { ...prev, tea: { ...prev.tea, status } });
+			presentToast({
+				message:
+					status === "done"
+						? "米茶ポレを完了にしました。全員に通知しました（仮）"
+						: "完了を取り消しました（仮）",
+				duration: 2000,
+				color: status === "done" ? "success" : "medium",
+			});
+			return true;
+		} catch {
+			presentToast({
+				message: "作業状況の更新に失敗しました",
+				duration: 2000,
+				color: "danger",
+			});
+			return false;
 		}
 	};
 
@@ -94,29 +200,47 @@ const Duty = () => {
 					</IonText>
 					<IonButton onClick={handleRetry}>もう一度読み込む</IonButton>
 				</div>
-			) : assignments === null || mealStatus === null ? (
-				// 確認中：くるくる回る表示
+			) : todayDuty === null ? (
+				// 取得中：くるくる回る表示
 				<div className="ion-text-center ion-padding">
 					<IonSpinner name="crescent" />
 				</div>
 			) : (
-				// 確認できたら：自分が担当かどうかに合わせてカードを表示する
+				// 取得できたら：自分が担当かどうかに合わせてカードを表示する
 				<>
 					<MealDutyCard
 						assigneeName={todayDuty.meal.assigneeName}
-						status={mealStatus}
-						isMine={assignments.meal}
-						isUpdating={isUpdatingMeal}
+						status={todayDuty.meal.status}
+						dishName={todayDuty.meal.dishName}
+						isMine={todayDuty.meal.isMine}
+						changeRequested={todayDuty.meal.changeRequested}
+						onRequestChange={() => handleChangeRequest("meal", true)}
+						onCancelChangeRequest={() => handleChangeRequest("meal", false)}
 						onReportDone={handleReportMealDone}
+						onUndoDone={handleUndoMealDone}
+						onTakeOver={() =>
+							handleTakeOver(
+								"meal",
+								"食当を引き受けました。全員に報告しました（仮）",
+							)
+						}
 					/>
 					<HostDutyCard
 						assigneeName={todayDuty.host.assigneeName}
 						homeName={todayDuty.homeName}
-						isMine={assignments.host}
+						isMine={todayDuty.host.isMine}
+						onTakeOver={(meeting: HostMeeting) =>
+							handleTakeOver(
+								"host",
+								`司会を引き受けました。${meeting}を始めます（仮）`,
+							)
+						}
 					/>
 					<TeaDutyCard
 						assigneeName={todayDuty.tea.assigneeName}
-						isMine={assignments.tea}
+						status={todayDuty.tea.status}
+						onComplete={() => handleTeaStatus("done")}
+						onUndo={() => handleTeaStatus("notStarted")}
 					/>
 				</>
 			)}

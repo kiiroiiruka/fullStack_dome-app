@@ -6,10 +6,11 @@ import { useState } from "react";
 type Props = {
 	label: string;
 	onConfirm: () => Promise<void> | void; // 非同期でも普通の関数でも受け取れる
+	disabled?: boolean; // true なら押せない（入力が足りないときなど）
 };
 
 //関数
-const Confirmed = ({ label, onConfirm }: Props) => {
+const Confirmed = ({ label, onConfirm, disabled = false }: Props) => {
 	const [isPending, setIsPending] = useState(false);
 
 	const handleClick = async () => {
@@ -25,7 +26,7 @@ const Confirmed = ({ label, onConfirm }: Props) => {
 		<IonButton
 			color="primary" // 色は index.css の --ion-color-primary で決まる
 			onClick={handleClick}
-			disabled={isPending} // 処理中は押せないようにする（二重送信を防ぐ）
+			disabled={disabled || isPending} // 処理中は押せないようにする（二重送信を防ぐ）
 		>
 			{isPending ? (
 				<>

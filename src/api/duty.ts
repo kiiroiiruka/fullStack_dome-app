@@ -1,66 +1,130 @@
-//担当に関する API
+//担当に関する API（バックエンドとの通信）
+//
+// ここでは本物のバックエンドと同じように fetch で通信する。
+// バックエンドができるまでは、MSW（src/mocks/）が通信を途中で受け止めて、仮の返事を返している。
+// バックエンドができたら MSW を止めるだけで、このファイルはそのまま使える。
 
 // 担当の種類（食当・司会・米茶ポレ）
 export type DutyKind = "meal" | "host" | "tea";
 
-// 今日、自分がそれぞれの担当かどうか（true なら自分が担当）
-export type MyAssignments = Record<DutyKind, boolean>;
-
 // 料理状況（notStarted：未着手 → done：完成）
 export type MealStatus = "notStarted" | "done";
 
-// 指定したミリ秒だけ待つ（通信にかかる時間の代わり）
-const wait = (ms: number) =>
-	new Promise<void>((resolve) => {
-		setTimeout(resolve, ms);
+// 米茶ポレの作業状況（notStarted：未完了 → done：完了）
+export type TeaStatus = "notStarted" | "done";
+
+// 1つの担当の情報
+export type DutyAssignment = {
+	assigneeName: string; // 担当者の名前
+	isMine: boolean; // 自分が担当かどうか
+	changeRequested: boolean; // 担当の人が「担当変更を求む」で、代わりの人を募集しているかどうか
+};
+
+// 今日の担当の情報（GET /api/duties/today の返事）
+export type TodayDuty = {
+	homeName: string; // ホーム名
+	meal: DutyAssignment & {
+		status: MealStatus; // 料理状況
+		dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの。入れていなければ null）
+	}; // 食当
+	host: DutyAssignment; // 司会
+	tea: DutyAssignment & { status: TeaStatus }; // 米茶ポレ（作業状況つき）
+};
+
+/**
+ * 今日の担当（担当者の名前・自分が担当かどうか・料理状況）を取得する
+ * GET /api/duties/today
+ */
+export const fetchTodayDuty = async (): Promise<TodayDuty> => {
+	const response = await fetch("/api/duties/today");
+	if (!response.ok) throw new Error("担当の確認に失敗しました");
+	return (await response.json()) as TodayDuty;
+};
+
+/**
+ * 今日の担当を、自分が代わりに引き受ける（担当が変わったことは、ホームの全員に報告される）
+ * POST /api/duties/today/{kind}/take-over
+ * 返事は、変わったあとの担当の情報
+ */
+export const takeOverDuty = async (kind: DutyKind): Promise<DutyAssignment> => {
+	const response = await fetch(`/api/duties/today/${kind}/take-over`, {
+		method: "POST",
 	});
-
-/**
- * 今日、自分が食当・司会・米茶ポレの担当かどうかを確認する
- *
- * TODO: バックエンドができたら、仮のデータの代わりに API を呼ぶ
- *   例）const response = await fetch("/api/duties/today/me");
- *       if (!response.ok) throw new Error("担当の確認に失敗しました");
- *       return (await response.json()) as MyAssignments;
- */
-export const fetchMyAssignments = async (): Promise<MyAssignments> => {
-	await wait(500); // 通信している感じを出すために少し待つ
-
-	// 仮のデータ。true / false を変えると、担当ページの表示が切り替わる
-	return {
-		meal: false, // 食当の担当
-		host: false, // 司会の担当
-		tea: false, // 米茶ポレの担当
-	};
+	if (!response.ok) throw new Error("担当の変更に失敗しました");
+	return (await response.json()) as DutyAssignment;
 };
 
 /**
- * 今日の食当の料理状況を取得する（完成していれば、担当ではない人には「料理完成済み」を出す）
- *
- * TODO: バックエンドができたら、仮のデータの代わりに API を呼ぶ
- *   例）const response = await fetch("/api/duties/today/meal/status");
- *       if (!response.ok) throw new Error("料理状況の取得に失敗しました");
- *       return ((await response.json()) as { status: MealStatus }).status;
+ * 担当変更を求める（代わりにやってくれる人を、ホームの全員に募集する）
+ * POST /api/duties/today/{kind}/change-request
+ * 自分が担当のときだけ使える。誰かが引き受けるまでは、自分が担当のまま
+ * 返事は、変わったあとの担当の情報
  */
-export const fetchMealStatus = async (): Promise<MealStatus> => {
-	await wait(500); // 通信している感じを出すために少し待つ
-
-	// 仮のデータ。"notStarted"（未着手）/ "done"（完成）を変えると、食当カードの表示が切り替わる
-	return "notStarted";
+export const requestDutyChange = async (
+	kind: DutyKind,
+): Promise<DutyAssignment> => {
+	const response = await fetch(`/api/duties/today/${kind}/change-request`, {
+		method: "POST",
+	});
+	if (!response.ok) throw new Error("担当変更の依頼に失敗しました");
+	return (await response.json()) as DutyAssignment;
 };
 
 /**
- * 今日の食当の料理状況を更新する（「料理完成を報告」を押したときに呼ぶ）
- *
- * TODO: バックエンドができたら、仮の処理の代わりに API を呼ぶ
- *   例）const response = await fetch("/api/duties/today/meal/status", {
- *         method: "PUT",
- *         headers: { "Content-Type": "application/json" },
- *         body: JSON.stringify({ status }),
- *       });
- *       if (!response.ok) throw new Error("料理状況の更新に失敗しました");
+ * 担当変更の依頼を取り消す（募集をやめて、やっぱり自分でやる）
+ * DELETE /api/duties/today/{kind}/change-request
+ * 返事は、変わったあとの担当の情報
  */
-export const updateMealStatus = async (status: MealStatus): Promise<void> => {
-	await wait(300); // 通信している感じを出すために少し待つ
-	console.info(`料理状況を「${status}」に更新しました（仮）`);
+export const cancelDutyChangeRequest = async (
+	kind: DutyKind,
+): Promise<DutyAssignment> => {
+	const response = await fetch(`/api/duties/today/${kind}/change-request`, {
+		method: "DELETE",
+	});
+	if (!response.ok) throw new Error("担当変更の依頼の取り消しに失敗しました");
+	return (await response.json()) as DutyAssignment;
+};
+
+/**
+ * 今日の食当の料理状況を更新する
+ * PUT /api/duties/today/meal/status
+ * - 料理完成を報告するとき：status は "done"。dishName は料理名（料理名なしで報告するときは null）
+ * - 報告を取り消すとき：status は "notStarted"（料理名も消える）
+ */
+export const updateMealStatus = async (
+	status: MealStatus,
+	dishName: string | null = null,
+): Promise<void> => {
+	const response = await fetch("/api/duties/today/meal/status", {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ status, dishName }),
+	});
+	if (!response.ok) throw new Error("料理状況の更新に失敗しました");
+};
+
+/**
+ * 今日の米茶ポレの作業状況を更新する（担当かどうかに関係なく、誰でも完了にできる）
+ * PUT /api/duties/today/tea/status
+ * - 完了にするとき：status は "done"
+ * - 完了を取り消すとき：status は "notStarted"
+ */
+export const updateTeaStatus = async (status: TeaStatus): Promise<void> => {
+	const response = await fetch("/api/duties/today/tea/status", {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ status }),
+	});
+	if (!response.ok) throw new Error("作業状況の更新に失敗しました");
+};
+
+/**
+ * 最近つくった料理名を取得する（料理完成を報告するときの候補に使う）
+ * GET /api/meals/recent-dishes
+ * 新しい順に並んでいる
+ */
+export const fetchRecentDishes = async (): Promise<string[]> => {
+	const response = await fetch("/api/meals/recent-dishes");
+	if (!response.ok) throw new Error("最近の料理名の取得に失敗しました");
+	return ((await response.json()) as { dishes: string[] }).dishes;
 };

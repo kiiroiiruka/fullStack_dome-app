@@ -1,0 +1,22 @@
+/* 3つの担当カード（食当・司会・米茶ポレ）で共通のレイアウト */
+
+/* 左に担当者、右にボタンを並べる */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* 右側のボタンなどを縦に並べる */
+.actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	flex: 1;
+	min-width: 0; /* 中身が長くても、アイコンの右側からはみ出さないようにする */
+}
+
+.actions > ion-button {
+	margin: 0;
+}

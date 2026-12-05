@@ -1,0 +1,16 @@
+/* 今日の司会カードだけで使うスタイル（共通のレイアウトは common/DutyCard.module.css） */
+
+/* 補足の小さい文字 */
+.note {
+	margin: 0;
+	font-size: 12px;
+	color: var(--ion-color-medium);
+}
+
+/* アイコンの右側の小見出し（大宮ホーム司会テンプレ） */
+.subTitle {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}

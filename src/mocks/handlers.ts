@@ -1,0 +1,180 @@
+//仮のバックエンドの返事（MSW のハンドラー）
+//
+// 「この URL にこう聞かれたら、こう返す」を並べる。
+// 本物のバックエンド（Java）を作るときも、この URL と返事の形に合わせて作る。
+
+import { delay, HttpResponse, http } from "msw";
+import type {
+	DutyAssignment,
+	DutyKind,
+	MealStatus,
+	TodayDuty,
+} from "@/api/duty";
+import { type MockDb, readDb, writeDb } from "./db";
+
+// 担当の種類として正しい値かどうか
+const isDutyKind = (value: unknown): value is DutyKind =>
+	value === "meal" || value === "host" || value === "tea";
+
+// 料理状況として正しい値かどうか
+const isMealStatus = (value: unknown): value is MealStatus =>
+	value === "notStarted" || value === "done";
+
+// 料理名の最大の長さ
+const MAX_DISH_NAME_LENGTH = 30;
+
+// 仮のデータベースの中身から、1つの担当の情報を作る
+const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => ({
+	assigneeName: db.assigneeNames[kind],
+	isMine: db.assigneeNames[kind] === db.myName,
+	changeRequested: db.changeRequested[kind],
+});
+
+// 担当変更の募集を始める（true）・やめる（false）
+const setChangeRequested = async (kind: unknown, requested: boolean) => {
+	await delay(500);
+	if (!isDutyKind(kind)) {
+		return HttpResponse.json(
+			{ message: "担当の種類が正しくありません" },
+			{ status: 404 },
+		);
+	}
+	const db = readDb();
+	// 担当ではない人は、募集を始めることもやめることもできない（403：その操作は許可されていない）
+	if (db.assigneeNames[kind] !== db.myName) {
+		return HttpResponse.json(
+			{ message: "自分が担当のときだけ、担当変更を求められます" },
+			{ status: 403 },
+		);
+	}
+	db.changeRequested[kind] = requested;
+	writeDb(db);
+	console.info(
+		requested
+			? `[仮のバックエンド] ${kind} の代わりの人を、ホームの全員に募集しました`
+			: `[仮のバックエンド] ${kind} の募集を取り消したことを、ホームの全員に通知しました`,
+	);
+	return HttpResponse.json<DutyAssignment>(toAssignment(db, kind));
+};
+
+export const handlers = [
+	// 今日の担当を返す
+	http.get("/api/duties/today", async () => {
+		await delay(500); // 通信している感じを出すために少し待つ
+		const db = readDb();
+		return HttpResponse.json<TodayDuty>({
+			homeName: db.homeName,
+			meal: {
+				...toAssignment(db, "meal"),
+				status: db.mealStatus,
+				dishName: db.dishName,
+			},
+			host: toAssignment(db, "host"),
+			tea: {
+				...toAssignment(db, "tea"),
+				status: db.teaStatus,
+			},
+		});
+	}),
+
+	// 担当を自分に変える
+	http.post("/api/duties/today/:kind/take-over", async ({ params }) => {
+		await delay(500);
+		const { kind } = params;
+		if (!isDutyKind(kind)) {
+			return HttpResponse.json(
+				{ message: "担当の種類が正しくありません" },
+				{ status: 404 },
+			);
+		}
+		const db = readDb();
+		db.assigneeNames[kind] = db.myName;
+		db.changeRequested[kind] = false; // 引き受けたので、募集は終わり
+		writeDb(db);
+		console.info(
+			`[仮のバックエンド] ${kind} の担当を ${db.myName} に変え、全員に報告しました`,
+		);
+		return HttpResponse.json<DutyAssignment>(toAssignment(db, kind));
+	}),
+
+	// 担当変更を求める（代わりの人を募集する）
+	http.post("/api/duties/today/:kind/change-request", ({ params }) =>
+		setChangeRequested(params.kind, true),
+	),
+
+	// 担当変更の依頼を取り消す（募集をやめて、自分でやる）
+	http.delete("/api/duties/today/:kind/change-request", ({ params }) =>
+		setChangeRequested(params.kind, false),
+	),
+
+	// 米茶ポレの作業状況を更新する（誰でも完了にできる）
+	http.put("/api/duties/today/tea/status", async ({ request }) => {
+		await delay(300);
+		const body = (await request.json()) as { status?: unknown };
+		if (body.status !== "notStarted" && body.status !== "done") {
+			return HttpResponse.json(
+				{ message: "作業状況が正しくありません" },
+				{ status: 400 },
+			);
+		}
+		const db = readDb();
+		db.teaStatus = body.status;
+		writeDb(db);
+		console.info(
+			body.status === "done"
+				? "[仮のバックエンド] 米茶ポレの完了を全員に通知しました"
+				: "[仮のバックエンド] 米茶ポレの完了を取り消しました",
+		);
+		return new HttpResponse(null, { status: 204 }); // 204：成功。返す中身はなし
+	}),
+
+	// 最近つくった料理名を返す
+	http.get("/api/meals/recent-dishes", async () => {
+		await delay(200);
+		return HttpResponse.json({ dishes: readDb().recentDishes });
+	}),
+
+	// 料理状況を更新する
+	http.put("/api/duties/today/meal/status", async ({ request }) => {
+		await delay(300);
+		const body = (await request.json()) as {
+			status?: unknown;
+			dishName?: unknown;
+		};
+		if (!isMealStatus(body.status)) {
+			return HttpResponse.json(
+				{ message: "料理状況が正しくありません" },
+				{ status: 400 },
+			);
+		}
+		if (body.dishName != null && typeof body.dishName !== "string") {
+			return HttpResponse.json(
+				{ message: "料理名が正しくありません" },
+				{ status: 400 },
+			);
+		}
+		const db = readDb();
+		db.mealStatus = body.status;
+		if (body.status === "done") {
+			// 料理名は前後の空白を消して、長すぎる分は切る。空なら「料理名なし」
+			const dishName = body.dishName?.trim().slice(0, MAX_DISH_NAME_LENGTH);
+			db.dishName = dishName || null;
+			// 最近つくった料理名の先頭に入れる（同じ名前は前のものを消して、最大5つまで）
+			if (dishName) {
+				db.recentDishes = [
+					dishName,
+					...db.recentDishes.filter((name) => name !== dishName),
+				].slice(0, 5);
+			}
+			console.info(
+				`[仮のバックエンド] 料理完成（${db.dishName ?? "料理名なし"}）を全員に報告しました`,
+			);
+		} else {
+			// 報告の取り消し：料理名も消す
+			db.dishName = null;
+			console.info("[仮のバックエンド] 料理完成の報告を取り消しました");
+		}
+		writeDb(db);
+		return new HttpResponse(null, { status: 204 }); // 204：成功。返す中身はなし
+	}),
+];

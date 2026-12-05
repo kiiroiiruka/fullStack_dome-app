@@ -26,13 +26,21 @@ type Props = {
 	parts: string[]; // ボタンの文字。改行してもいい位置で区切る（例：["料理を", "始める"]）
 	onClick?: () => void; // 押したときの処理
 	disabled?: boolean; // true なら押せない（完成済みのときなど）
+	size?: "small" | "default"; // ボタンの大きさ。省略すると小さめ（シートの中などでは default）
 };
 
 //関数
-const ActionButton = ({ kind, icon, parts, onClick, disabled }: Props) => {
+const ActionButton = ({
+	kind,
+	icon,
+	parts,
+	onClick,
+	disabled,
+	size = "small",
+}: Props) => {
 	return (
 		<IonButton
-			size="small"
+			size={size}
 			color={colorOfKind[kind]}
 			onClick={onClick}
 			disabled={disabled}

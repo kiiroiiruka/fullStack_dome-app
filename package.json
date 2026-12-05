@@ -31,7 +31,13 @@
 		"@vitejs/plugin-react": "^6.3.0",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"lefthook": "^2.2.4",
+		"msw": "^3.0.9",
 		"typescript": "^7.0.2",
 		"vite": "^8.4.0"
+	},
+	"msw": {
+		"workerDirectory": [
+			"public"
+		]
 	}
 }

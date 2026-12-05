@@ -1,0 +1,53 @@
+//仮のデータベース（バックエンドができるまでの代わり）
+//
+// ブラウザのローカルストレージに保存するので、ページを読み込み直してもデータが残る。
+// ただし、その端末のそのブラウザの中だけに保存される（ほかの人のスマホには伝わらない）。
+//
+// 最初の状態に戻したいときは、ブラウザの開発者ツールのコンソールで次を実行して、読み込み直す
+//   localStorage.removeItem("dormapp-mock-db")
+
+import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
+
+// ローカルストレージに保存するときの名前
+const STORAGE_KEY = "dormapp-mock-db";
+
+// 仮のデータベースの中身
+export type MockDb = {
+	homeName: string; // ホーム名
+	myName: string; // ログインしている自分の名前（ログインができるまでの仮）
+	assigneeNames: Record<DutyKind, string>; // それぞれの担当者の名前
+	changeRequested: Record<DutyKind, boolean>; // それぞれの担当で、担当変更を求めているかどうか
+	mealStatus: MealStatus; // 今日の食当の料理状況
+	dishName: string | null; // 今日の料理名（入れていなければ null）
+	recentDishes: string[]; // 最近つくった料理名（新しい順）
+	teaStatus: TeaStatus; // 今日の米茶ポレの作業状況
+};
+
+// 最初のデータ。担当者の名前を myName と同じ「あなた」にすると、自分が担当のときの表示を試せる
+const initialDb: MockDb = {
+	homeName: "大宮ホーム",
+	myName: "あなた",
+	assigneeNames: {
+		meal: "ペン君", // 食当の担当
+		host: "ペン君", // 司会の担当
+		tea: "ペン君", // 米茶ポレの担当
+	},
+	changeRequested: { meal: false, host: false, tea: false },
+	mealStatus: "notStarted",
+	dishName: null,
+	recentDishes: ["カレー", "親子丼", "野菜炒め"], // 試しやすいように、最初から少し入れておく（仮）
+	teaStatus: "notStarted",
+};
+
+// 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）
+// 前に保存したデータに、あとから増やした項目がないときは、最初のデータの値で補う
+export const readDb = (): MockDb => {
+	const saved = localStorage.getItem(STORAGE_KEY);
+	const db = structuredClone(initialDb);
+	return saved ? { ...db, ...(JSON.parse(saved) as Partial<MockDb>) } : db;
+};
+
+// 仮のデータベースに書き込む
+export const writeDb = (db: MockDb): void => {
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+};

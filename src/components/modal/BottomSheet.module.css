@@ -1,0 +1,61 @@
+/* シートの高さを中身に合わせる（Ionic のシートは、そのままだと画面の高さいっぱいになる） */
+.sheet {
+	--height: auto;
+	--border-radius: 20px;
+}
+
+.sheet :global(.ion-page) {
+	position: relative;
+	display: block;
+	contain: none;
+}
+
+/* シートの中身。下は iPhone のホームバーに重ならないように余白を足す */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 24px 20px calc(var(--ion-safe-area-bottom, 0px) + 20px);
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* シートの中のボタンは横幅いっぱいにする */
+.body ion-button {
+	width: 100%;
+	margin: 0;
+}
+
+/* 説明の文 */
+.message {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 注意書き（黄色い枠で目立たせる） */
+.notice {
+	margin: 0;
+	padding: 10px 12px;
+	border: 2px solid var(--app-border-dark);
+	background: var(--app-header-background);
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--app-border-dark);
+}
+
+/* ボタンを縦に並べる */
+.buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}

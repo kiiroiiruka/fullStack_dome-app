@@ -1,0 +1,112 @@
+//米茶ポレの「完了」ボタンと確認シート、完了後の「完了を取り消す」（担当かどうかに関係なく、全員が使える）
+import { IonButton } from "@ionic/react";
+import { checkmarkDone } from "ionicons/icons";
+import { useState } from "react";
+import type { TeaStatus } from "@/api/duty"; //米茶ポレの作業状況の種類
+import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
+import Confirmed from "@/components/button/Confirmed"; //処理中は押せなくなる確定ボタン
+import UndoLink from "@/components/duty/common/UndoLink"; //取り消し用の小さい文字のボタン
+import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
+import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
+
+//型
+type Props = {
+	status: TeaStatus; // 作業状況
+	onComplete: () => Promise<boolean>; // 完了にする（成功したら true）
+	onUndo: () => Promise<boolean>; // 完了を取り消して未完了に戻す（成功したら true）
+};
+
+//関数
+const TeaCompleteButton = ({ status, onComplete, onUndo }: Props) => {
+	// 開いているシート（完了にするシート・取り消すシート・なし）
+	const [openSheet, setOpenSheet] = useState<"complete" | "undo" | null>(null);
+
+	// シートで確定したとき：成功したらシートを閉じる（失敗したら開いたまま）
+	const handleComplete = async () => {
+		if (await onComplete()) setOpenSheet(null);
+	};
+	const handleUndo = async () => {
+		if (await onUndo()) setOpenSheet(null);
+	};
+
+	return (
+		<>
+			{status === "notStarted" ? (
+				<ActionButton
+					kind="report"
+					icon={checkmarkDone}
+					parts={["完了"]}
+					onClick={() => setOpenSheet("complete")}
+				/>
+			) : (
+				<UndoLink label="完了を取り消す" onClick={() => setOpenSheet("undo")} />
+			)}
+
+			{/* 「完了」を押したときの確認シート */}
+			<BottomSheet
+				isOpen={openSheet === "complete"}
+				onClose={() => setOpenSheet(null)}
+				title="米茶ポレを完了にする"
+				icon={checkmarkDone}
+				message={
+					<Phrases
+						parts={[
+							"今日の米茶ポレの",
+							"作業を",
+							"完了にします。",
+							"よろしいですか？",
+						]}
+					/>
+				}
+				notice={
+					<Phrases
+						parts={["※ホームの全員に", "完了したことが", "通知されます"]}
+					/>
+				}
+			>
+				<Confirmed label="完了にする" onConfirm={handleComplete} />
+				<IonButton
+					fill="outline"
+					color="medium"
+					onClick={() => setOpenSheet(null)}
+				>
+					やめる
+				</IonButton>
+			</BottomSheet>
+
+			{/* 「完了を取り消す」を押したときの確認シート */}
+			<BottomSheet
+				isOpen={openSheet === "undo"}
+				onClose={() => setOpenSheet(null)}
+				title="完了を取り消す"
+				icon={checkmarkDone}
+				message={
+					<Phrases
+						parts={[
+							"作業状況を",
+							"「未完了」に",
+							"戻します。",
+							"よろしいですか？",
+						]}
+					/>
+				}
+				notice={
+					<Phrases
+						parts={["※ホームの全員に", "取り消したことが", "通知されます"]}
+					/>
+				}
+			>
+				<Confirmed label="取り消す" onConfirm={handleUndo} />
+				<IonButton
+					fill="outline"
+					color="medium"
+					onClick={() => setOpenSheet(null)}
+				>
+					やめる
+				</IonButton>
+			</BottomSheet>
+		</>
+	);
+};
+
+export default TeaCompleteButton;

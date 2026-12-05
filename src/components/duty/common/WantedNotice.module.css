@@ -1,0 +1,17 @@
+/* 黄色い枠の中、ボタンの上に出す「代わりの人を募集中です」 */
+.wanted {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--app-border-dark);
+}
+
+.wanted > ion-icon {
+	flex: none;
+	font-size: 18px;
+	color: #c2410c; /* 濃いオレンジ（「担当変更を求む」ボタンと同じ系統で、黄色の上でも見やすい色） */
+}

@@ -1,0 +1,11 @@
+/* 取り消し用の小さい文字のボタン：うっかり押さないように、目立たない見た目にする */
+.undoLink {
+	align-self: center;
+	padding: 4px 8px;
+	border: none;
+	background: none;
+	font-size: 13px;
+	color: var(--app-border-dark);
+	text-decoration: underline;
+	cursor: pointer;
+}

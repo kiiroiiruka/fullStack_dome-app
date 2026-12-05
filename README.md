@@ -22,6 +22,7 @@
 | アイコン                 | Ionicons                               |
 | ルーティング（画面遷移） | @ionic/react-router（React Router v6） |
 | リンター・フォーマッター | Biome                                  |
+| 仮のバックエンド         | MSW（Mock Service Worker）             |
 | Git フック               | Lefthook                               |
 | CI                       | GitHub Actions                         |
 | ホスティング             | Cloudflare                             |
@@ -63,16 +64,23 @@ npm run dev
 ├── .github/workflows/  # CI の設定（GitHub Actions）
 ├── public/             # そのまま配信される静的ファイル（favicon など）
 ├── src/
-│   ├── api/            # バックエンドとの通信（今は仮のデータを返す）
+│   ├── api/            # バックエンドとの通信（fetch）
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
 │   │   ├── button/     # ボタン
 │   │   ├── card/       # カード（SectionCard：見出し付きのカード）
-│   │   ├── duty/       # 担当ページの部品（食当・司会・米茶ポレのカードなど）
-│   │   └── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
+│   │   ├── duty/       # 担当ページの部品
+│   │   │   ├── common/ # 3つのカードで共通の部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト
+│   │   │   ├── meal/   # 食当（カード・料理完成の報告）
+│   │   │   ├── host/   # 司会
+│   │   │   └── tea/    # 米茶ポレ
+│   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
+│   │   ├── modal/      # 下から出てくるシート（BottomSheet）
+│   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
+│   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
-│   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定）
+│   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定、MSW の起動）
 │   └── index.css       # アプリ独自のテーマ（Ionic の色の上書き）
 ├── biome.json          # Biome の設定
 ├── lefthook.yml        # Git フックの設定
@@ -84,6 +92,35 @@ npm run dev
 ```ts
 import InitialSettings from "@/pages/InitialSettings.tsx";
 ```
+
+## 仮のバックエンド（MSW）
+
+バックエンドができるまでは、[MSW（Mock Service Worker）](https://mswjs.io/docs) が仮のバックエンドの代わりをします。
+`src/api/` では本物と同じように `fetch` で通信し、その通信を MSW がブラウザの中で受け止めて、仮の返事を返します。
+
+| ファイル                      | 役割                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `src/mocks/handlers.ts`       | 「この URL にこう聞かれたら、こう返す」の一覧。本物の API もこの形に合わせる |
+| `src/mocks/db.ts`             | 仮のデータベース。ローカルストレージに保存するので、読み込み直しても残る     |
+| `src/mocks/browser.ts`        | ブラウザで MSW を動かす準備（`main.tsx` から起動する）                       |
+| `public/mockServiceWorker.js` | MSW が使うファイル（`npx msw init public` で作られる。手で編集しない）       |
+
+- 仮のデータを最初の状態に戻すときは、ブラウザのコンソールで `localStorage.removeItem("dormapp-mock-db")` を実行して、読み込み直します。
+- 自分が担当のときの表示を試すときは、`src/mocks/db.ts` の最初のデータで、担当者の名前を `myName` と同じにします。
+- スマホから IP アドレス（http）で開いたときは Service Worker が使えないため、MSW は自動で fallback mode（`fetch` を直接受け止める方法）で動きます。
+- 本物のバックエンドにつなぐときは、`.env` に `VITE_USE_MOCK_API=false` と書きます。MSW は読み込まれなくなります。
+
+### 今ある API
+
+| メソッド | URL                                       | 内容                                                                                                               |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| GET      | `/api/duties/today`                       | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                           |
+| POST     | `/api/duties/today/{kind}/take-over`      | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                              |
+| POST     | `/api/duties/today/{kind}/change-request` | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                     |
+| DELETE   | `/api/duties/today/{kind}/change-request` | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                               |
+| PUT      | `/api/duties/today/meal/status`           | 料理状況を更新する（`{ "status": "done", "dishName": "カレー" }`。料理名なしは `null`、取り消しは `"notStarted"`） |
+| PUT      | `/api/duties/today/tea/status`            | 米茶ポレの作業状況を更新する（`{ "status": "done" }` で完了、`"notStarted"` で取り消し。誰でもできる）             |
+| GET      | `/api/meals/recent-dishes`                | 最近つくった料理名（報告シートの候補に使う）                                                                       |
 
 ## UI（Ionic）の使い方
 
@@ -122,11 +159,14 @@ Ionic の部品だけでは足りない見た目は、コンポーネントと�
 クラス名はそのファイルの中だけで使われるので、ほかのコンポーネントの CSS とぶつかりません。
 
 ```tsx
-// src/components/duty/Assignee.tsx
+// src/components/duty/common/Assignee.tsx
 import styles from "./Assignee.module.css";
 
 <div className={styles.assignee}>…</div>;
 ```
+
+- 1 つのコンポーネントには、同じ名前の CSS を 1 つ置きます（`Assignee.tsx` のスタイルは `Assignee.module.css`）。
+- いくつかのコンポーネントで共通のスタイルだけは、共通の CSS にまとめます。例：担当カード 3 つで共通のレイアウトは `duty/common/DutyCard.module.css` にあり、`cardStyles` という名前で読み込んでいます。
 
 - 全体で使う色は `src/index.css` に `--app-〇〇` という名前でまとめてあります（ヘッダーの黄色など）。CSS からは `var(--app-header-background)` のように使えます。
 - 見出し付きのカードが欲しいときは、`SectionCard`（`src/components/card/SectionCard.tsx`）を使い回してください。

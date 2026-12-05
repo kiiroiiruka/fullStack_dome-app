@@ -1,0 +1,35 @@
+/* 作業の状況の行（アイコン＋文字） */
+.state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--app-border-dark);
+}
+
+.state > ion-icon {
+	flex: none;
+	font-size: 18px;
+}
+
+/* 終わっていない：アイコンを赤 */
+.notDone > ion-icon {
+	color: var(--ion-color-danger);
+}
+
+/* 終わった：アイコンを濃い緑（黄色の上でも見やすい色） */
+.done > ion-icon {
+	color: #15803d;
+}
+
+/* 下の行の補足（今日の料理：カレー など） */
+.detail {
+	margin: 0;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--app-border-dark);
+}

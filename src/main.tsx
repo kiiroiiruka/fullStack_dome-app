@@ -26,14 +26,29 @@ import App from "./App.tsx";
 // Ionic の初期設定（アプリ起動時に1回だけ呼ぶ）
 setupIonicReact();
 
+// 仮のバックエンド（MSW）を動かす
+// バックエンドができるまでは、開発中も公開したサイトでも動かす。
+// 本物のバックエンドにつなぐときは、.env に VITE_USE_MOCK_API=false と書く（MSW が読み込まれなくなる）
+const enableMocking = async () => {
+	if (import.meta.env.VITE_USE_MOCK_API === "false") return;
+	const { worker } = await import("./mocks/browser");
+	await worker.start({
+		// 仮の返事を決めていない通信（画像や JS ファイルなど）は、そのまま本物に通す
+		onUnhandledFrame: "bypass",
+	});
+};
+
 //htmlのid="root"の要素を取得する
 const rootElement = document.getElementById("root");
 if (!rootElement) {
 	throw new Error('index.html に id="root" の要素が見つかりません');
 }
-//htmlのid="root"の要素の下にreactのAppコンポーネントを入れて画面を描画させる。
-createRoot(rootElement).render(
-	<StrictMode>
-		<App />
-	</StrictMode>,
-);
+//仮のバックエンドの準備ができてから、htmlのid="root"の要素の下にreactのAppコンポーネントを入れて画面を描画させる。
+//（先に描画すると、準備前の通信が本物のサーバーに行って失敗するため）
+enableMocking().then(() => {
+	createRoot(rootElement).render(
+		<StrictMode>
+			<App />
+		</StrictMode>,
+	);
+});
