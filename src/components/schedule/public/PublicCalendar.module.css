@@ -1,0 +1,50 @@
+/* カレンダーの枠・マス目・今日の枠は MonthCalendar.module.css にある。ここは予定表だけの見た目 */
+
+/* 何日も続く予定の、間の日：薄い青 */
+.inRange {
+	background: #93c5fd;
+}
+
+/* 予定の最初と最後の日（1日だけの予定も）：濃い青（色の説明の色見本にも使う） */
+.edge {
+	background: #2563eb;
+}
+
+/* 青いマスの中の日付と予定の名前は白にする */
+.inRange span,
+.edge span {
+	color: #ffffff;
+}
+
+/* その日の予定の名前（入りきらない分は「…」にする） */
+.title {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+/* まだ見ていない予定：マスの右上の赤い点 */
+.newDot {
+	position: absolute;
+	top: -4px;
+	right: -4px;
+	width: 14px;
+	height: 14px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: var(--ion-color-danger);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* 読み上げ用（画面には出さない） */
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

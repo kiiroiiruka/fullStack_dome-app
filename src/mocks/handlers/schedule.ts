@@ -12,6 +12,7 @@ import { type MockDb, readDb, writeDb } from "../db";
 import { buildNotices, memberSchedules } from "../scheduleData";
 import { MY_ID, memberOf } from "../utils";
 import { countNewGoingOut } from "./goingOut";
+import { countNewPublicEvents } from "./publicSchedule";
 import { countNewStock } from "./stock";
 
 // 予定名・連絡の最大の長さ
@@ -133,7 +134,7 @@ export const scheduleHandlers = [
 	}),
 
 	// スケホの上のメニューの、右上の印
-	// 自分のスケホは、今日と明日の両方を入力していなければ「未」。ほかは、まだ見ていないものの件数（まだ作っていない画面は仮の件数）
+	// 自分のスケホは、今日と明日の両方を入力していなければ「未」。ほかは、まだ見ていないものの件数
 	http.get("/api/schedules/menu-badges", async () => {
 		await delay(200);
 		const db = readDb();
@@ -145,7 +146,7 @@ export const scheduleHandlers = [
 				db.mySchedules[tomorrow] !== undefined,
 			goingOut: countNewGoingOut(db),
 			stock: countNewStock(db),
-			publicSchedule: 1,
+			publicSchedule: countNewPublicEvents(db),
 		});
 	}),
 

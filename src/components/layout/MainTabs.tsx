@@ -19,6 +19,7 @@ import GoingOut from "@/pages/schedule/GoingOut"; //行ってきます・ただ�
 import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
 import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
 import MyScheduleEdit from "@/pages/schedule/MyScheduleEdit"; //自分のスケホを入力・編集するページ
+import PublicSchedule from "@/pages/schedule/PublicSchedule"; //公的な予定表のページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
@@ -66,6 +67,7 @@ const MainTabs = () => {
 				<Route path="schedule/mine/:day" element={<MyScheduleEdit />} />
 				<Route path="schedule/going-out" element={<GoingOut />} />
 				<Route path="schedule/stock" element={<Stock />} />
+				<Route path="schedule/public" element={<PublicSchedule />} />
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />

@@ -1,0 +1,78 @@
+/* 編集中だとわかるよう、緑の線で囲む */
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border: 2px solid var(--ion-color-primary);
+	border-radius: 12px;
+	background: #f2fbf4;
+}
+
+.title {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.input {
+	--padding-start: 12px;
+	--padding-end: 12px;
+	min-height: 44px;
+	border: 1px solid #cccccc;
+	border-radius: 8px;
+	background: #ffffff;
+	/* 16px より小さいと、iPhone では入力欄を押したときに画面が拡大されてしまうので、16px にする */
+	font-size: 16px;
+}
+
+.add {
+	margin: 0;
+	font-weight: 700;
+}
+
+/* 「終日」のスイッチ */
+.allDay {
+	padding: 4px 2px;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+/* 終わりが始まりより前のときの注意 */
+.error {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-danger);
+}
+
+/* ほかの予定と時間が重なるときの注意（入れることはできるので、赤ではなく黄色） */
+.warning {
+	margin: 0;
+	padding: 8px 10px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--app-border-dark);
+}
+
+/* 何時から 〜 何時まで を横に並べる */
+.times {
+	display: flex;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.time {
+	flex: 1;
+	min-width: 0;
+}
+
+.tilde {
+	padding-bottom: 12px;
+	font-size: 16px;
+	color: var(--ion-color-medium-shade, #555555);
+}

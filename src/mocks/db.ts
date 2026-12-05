@@ -50,6 +50,17 @@ export type MockDb = {
 		reportedAt: string;
 		assigneeId: string | null;
 	}[];
+	// 公的な予定表の予定
+	publicEvents: {
+		id: string;
+		title: string;
+		startDate: string;
+		endDate: string;
+		allDay: boolean;
+		startTime: string | null;
+		endTime: string | null;
+	}[];
+	publicScheduleEditor: string | null; // 公的な予定表を今編集している人の名前（いなければ null）
 	// 自分がもう見たもの（「新着」の印を付けないもの）の ID
 	seenIds: { goingOut: string[]; stock: string[]; publicSchedule: string[] };
 };
@@ -162,6 +173,48 @@ const initialDb: MockDb = {
 			assigneeId: "shirokuma",
 		},
 	],
+	// 公的な予定表（何日も続く予定もある）
+	publicEvents: [
+		{
+			id: "p1",
+			title: "大掃除",
+			startDate: dateKeyFromToday(2),
+			endDate: dateKeyFromToday(2),
+			allDay: false,
+			startTime: "09:00",
+			endTime: "12:00",
+		},
+		{
+			id: "p2",
+			title: "冬の修練会",
+			startDate: dateKeyFromToday(4),
+			endDate: dateKeyFromToday(8),
+			allDay: false,
+			startTime: "13:00", // 何日も続いて、時刻もある予定（最初の日は13時から、最後の日は15時まで）
+			endTime: "15:00",
+		},
+		{
+			id: "p3",
+			title: "ホーム会議",
+			startDate: dateKeyFromToday(-3),
+			endDate: dateKeyFromToday(-3),
+			allDay: false,
+			startTime: "20:00",
+			endTime: "21:30",
+		},
+		{
+			id: "p4",
+			title: "ホームの誕生日会",
+			startDate: dateKeyFromToday(0),
+			endDate: dateKeyFromToday(0),
+			allDay: true, // 終日の予定
+			startTime: null,
+			endTime: null,
+		},
+	],
+	// 試しやすいように、公的な予定表は誰も編集していないことにしておく（編集を試せる）
+	// 誰かが編集中のときの表示を試すときは、"猫さん" などにする
+	publicScheduleEditor: null,
 	// 試しやすいように、メニューの件数がそれぞれ 2・1・1 になるようにしておく
 	// （行ってきます g1・g3、足りないもの s1、予定表 p2 がまだ見ていないもの）
 	seenIds: {
