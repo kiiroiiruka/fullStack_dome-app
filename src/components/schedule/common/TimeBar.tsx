@@ -1,10 +1,14 @@
 //時間の帯（予定を横に並べて、今の時刻に点を出す）
 // スケホのカードでは前後2時間、その人の画面では1日分を表示する
+// 終わる時刻を書いていない予定は次の予定まで続く。予定のない時間（最初の予定より前・終わる時刻を書いた予定のあと）は斜線にする
 // 予定名は、全部入りきるなら全部、入りきらなければ「食事買…」のように「…」で省略する
-// 2文字も入らない短い予定は名前を出さない（途中で欠けた文字を出さないため）。予定のない時間は「空き」の斜線にする
+// 2文字も入らない短い予定は名前を出さない（途中で欠けた文字を出さないため）
+// 予定は並び順で色分けする。onSelect を渡すと予定を押せるようになり、選んだ予定は少し大きくなって光る
 import { useEffect, useRef, useState } from "react";
 import type { ScheduleEvent } from "@/api/schedule"; //予定1つ分の型
-import { formatMinutes, toMinutes } from "@/utils/time"; //時刻の計算
+import { isOngoing, toScheduleRanges } from "@/utils/schedule"; //予定の終わる時刻の計算
+import { formatMinutes } from "@/utils/time"; //時刻の計算
+import { eventColorOf } from "./eventColors"; //予定の色
 import styles from "./TimeBar.module.css";
 
 //型
@@ -14,6 +18,9 @@ type Props = {
 	to: number; // 帯の右端の時刻（0時からの分）
 	tickStep: number; // 目盛りの間隔（分）
 	now: number; // 今の時刻（0時からの分）
+	selectedStart?: string | null; // 選んでいる予定の始まる時刻（選んでいなければ null）
+	selectCount?: number; // 選ぶたびに増える数（同じ予定を選び直しても、もう一度大きくなるようにする）
+	onSelect?: (start: string) => void; // 予定を押したとき（渡さなければ押せない）
 };
 
 // 予定名を出すのに最低限いる幅（px）のめやす（文字の大きさ 10px で1文字 10px ＋ 左右の余白 2px ずつ ＋ 枠線）
@@ -22,7 +29,16 @@ const minTitleWidth = (title: string) =>
 	(title.length <= 2 ? title.length * 10 : 2 * 10 + 10) + 6;
 
 //関数
-const TimeBar = ({ events, from, to, tickStep, now }: Props) => {
+const TimeBar = ({
+	events,
+	from,
+	to,
+	tickStep,
+	now,
+	selectedStart = null,
+	selectCount = 0,
+	onSelect,
+}: Props) => {
 	// 帯の横幅（px）。予定名が入りきるかどうかを決めるのに使う。画面の幅が変わったら測り直す
 	const trackRef = useRef<HTMLDivElement>(null);
 	const [trackWidth, setTrackWidth] = useState(0);
@@ -54,17 +70,16 @@ const TimeBar = ({ events, from, to, tickStep, now }: Props) => {
 		percent < 8 ? "0%" : percent > 92 ? "-100%" : "-50%";
 
 	// 帯の中に入る予定だけを、帯からはみ出す分を切って並べる
-	const shownEvents = events
-		.map((event) => ({
-			...event,
-			left: Math.max(toMinutes(event.start), from),
-			right: Math.min(toMinutes(event.end), to),
-			isNow: toMinutes(event.start) <= now && now < toMinutes(event.end),
+	const shownEvents = toScheduleRanges(events)
+		.map((range) => ({
+			...range,
+			left: Math.max(range.startMinutes, from),
+			right: Math.min(range.endMinutes, to),
+			isNow: isOngoing(range, now),
 		}))
-		.filter((event) => event.left < event.right)
-		.sort((a, b) => a.left - b.left);
+		.filter((event) => event.left < event.right);
 
-	// 予定と予定の間の、予定のない時間（空き）
+	// 予定のない時間（1日の最初の予定より前と、終わる時刻を書いた予定のあと）
 	const freeTimes: { left: number; right: number }[] = [];
 	let cursor = from;
 	for (const event of shownEvents) {
@@ -100,12 +115,11 @@ const TimeBar = ({ events, from, to, tickStep, now }: Props) => {
 				))}
 			</div>
 
-			{/* 下：予定の帯 */}
+			{/* 下：予定の帯（押せるときは、予定の1つ1つがボタンになる。押せないときは、帯全体を1つの画像として読み上げる） */}
 			<div
 				ref={trackRef}
 				className={styles.track}
-				role="img"
-				aria-label={description}
+				{...(onSelect ? {} : { role: "img", "aria-label": description })}
 			>
 				{ticks.map((minutes) => (
 					<span
@@ -114,7 +128,7 @@ const TimeBar = ({ events, from, to, tickStep, now }: Props) => {
 						style={{ left: `${toPercent(minutes)}%` }}
 					/>
 				))}
-				{/* 空き（予定のない時間） */}
+				{/* 予定のない時間（斜線） */}
 				{freeTimes.map((free) => (
 					<span
 						key={free.left}
@@ -130,18 +144,39 @@ const TimeBar = ({ events, from, to, tickStep, now }: Props) => {
 					// 最低限の幅があるときだけ、予定名を出す（入りきらない分は CSS で「…」にする）
 					const showsTitle =
 						(trackWidth * widthPercent) / 100 >= minTitleWidth(event.title);
-					return (
-						<div
-							key={`${event.start}-${event.title}`}
-							className={`${styles.event} ${event.isNow ? styles.current : ""}`}
-							style={{
-								left: `${toPercent(event.left)}%`,
-								width: `${widthPercent}%`,
-							}}
+					const isSelected = event.start === selectedStart;
+					const color = eventColorOf(event.index);
+					const className = [
+						styles.event,
+						event.isNow ? styles.current : "",
+						isSelected ? styles.selected : "",
+					].join(" ");
+					const style = {
+						left: `${toPercent(event.left)}%`,
+						width: `${widthPercent}%`,
+						background: color.background,
+						borderColor: event.isNow ? undefined : color.border,
+					};
+					const title = showsTitle && (
+						<span className={styles.eventTitle}>{event.title}</span>
+					);
+					// 選んだ予定は key を変えて作り直し、大きくなる動きを最初からもう一度動かす
+					const key = `${event.start}-${isSelected ? selectCount : "off"}`;
+					return onSelect ? (
+						<button
+							key={key}
+							type="button"
+							className={`${className} ${styles.button}`}
+							style={style}
+							aria-label={`${event.start}〜${event.end} ${event.title}`}
+							aria-pressed={isSelected}
+							onClick={() => onSelect(event.start)}
 						>
-							{showsTitle && (
-								<span className={styles.eventTitle}>{event.title}</span>
-							)}
+							{title}
+						</button>
+					) : (
+						<div key={key} className={className} style={style}>
+							{title}
 						</div>
 					);
 				})}

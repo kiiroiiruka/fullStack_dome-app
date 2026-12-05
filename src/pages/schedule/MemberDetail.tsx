@@ -30,6 +30,12 @@ import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
 import { formatDayLabel, minutesOfDay, toDateKey } from "@/utils/time"; //時刻と日付の計算
 import styles from "./MemberDetail.module.css";
 
+// 1日のスケジュールの、午前と午後の帯（0時からの分）
+const HALF_DAYS = [
+	{ label: "午前", from: 0, to: 12 * 60 },
+	{ label: "午後", from: 12 * 60, to: 24 * 60 },
+];
+
 // 画面に出すデータ
 type MemberData = {
 	member: MemberSchedule; // 今日の予定
@@ -43,6 +49,16 @@ const MemberDetail = () => {
 	const [query, setQuery] = useState(""); // 過去の連絡の検索の文字
 	const [date, setDate] = useState<string | null>(null); // 日付で絞り込むとき（「2026-12-05」）
 	const [isDateSheetOpen, setIsDateSheetOpen] = useState(false);
+	// 1日のスケジュールで選んでいる予定（帯か一覧を押すと選ぶ。同じ予定をもう一度押すとやめる）
+	// count は選ぶたびに増やして、帯の予定が大きくなる動きを毎回動かすのに使う
+	const [selected, setSelected] = useState<{
+		start: string;
+		count: number;
+	} | null>(null);
+	const handleSelectEvent = (start: string) =>
+		setSelected((prev) =>
+			prev?.start === start ? null : { start, count: (prev?.count ?? 0) + 1 },
+		);
 	const now = useNow();
 
 	// その人の今日の予定と、これまでの連絡をまとめて取ってくる
@@ -119,15 +135,30 @@ const MemberDetail = () => {
 					<h2 className={styles.dayTitle}>一日のスケジュール</h2>
 					<DinnerBadge hasDinner={member.hasDinner} />
 				</div>
-				<TimeBar
-					events={member.events}
-					from={0}
-					to={24 * 60}
-					tickStep={6 * 60}
-					now={minutesOfDay(now)}
-				/>
+				{/* 1日分を1本にすると短い予定の名前が入らないので、午前と午後の2本に分ける（1時間あたりの幅が2倍になる） */}
+				{HALF_DAYS.map((half) => (
+					<div key={half.label} className={styles.halfDay}>
+						<span className={styles.halfDayLabel}>{half.label}</span>
+						<TimeBar
+							events={member.events}
+							from={half.from}
+							to={half.to}
+							tickStep={3 * 60}
+							now={minutesOfDay(now)}
+							selectedStart={selected?.start ?? null}
+							selectCount={selected?.count ?? 0}
+							onSelect={handleSelectEvent}
+						/>
+					</div>
+				))}
 				{/* 帯では短い予定の名前が入りきらないので、下に一覧でも出す */}
-				<EventList events={member.events} now={minutesOfDay(now)} />
+				{/* 行を押すと、帯の同じ予定が光る（帯を押すと、一覧の同じ行が光る） */}
+				<EventList
+					events={member.events}
+					now={minutesOfDay(now)}
+					selectedStart={selected?.start ?? null}
+					onSelect={handleSelectEvent}
+				/>
 			</section>
 
 			{/* 過去の連絡の検索（文字と、カレンダーで日付） */}

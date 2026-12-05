@@ -2,7 +2,8 @@
 import type { MemberSchedule, Notice } from "@/api/schedule";
 
 // みんなの今日の予定
-// どの時間に画面を開いても、前後1時間に何か予定があるように、1日中に予定を入れてある（仮）
+// 終わる時刻（end）は任意。書いていなければ次の予定が始まるまで続く（最後の予定は 24:00 まで）
+// 試しやすいように、いくつかの予定にだけ終わる時刻を書いてある（そのあとは空き時間になる）
 export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "neko",
@@ -12,14 +13,14 @@ export const memberSchedules: MemberSchedule[] = [
 		isNew: true,
 		isEdited: false,
 		events: [
-			{ start: "00:00", end: "06:30", title: "睡眠" },
-			{ start: "06:30", end: "07:00", title: "訓読会" },
-			{ start: "08:00", end: "11:00", title: "大学" },
-			{ start: "11:00", end: "12:00", title: "食事買い出し" },
-			{ start: "12:00", end: "13:30", title: "料理" },
-			{ start: "14:00", end: "19:00", title: "バイト" },
-			{ start: "19:30", end: "21:00", title: "夕食" },
-			{ start: "21:30", end: "23:59", title: "勉強" },
+			{ start: "00:00", title: "睡眠" },
+			{ start: "06:30", title: "訓読会" },
+			{ start: "08:00", end: "10:30", title: "大学" },
+			{ start: "11:00", title: "食事買い出し" },
+			{ start: "12:00", title: "料理" },
+			{ start: "14:00", title: "バイト" },
+			{ start: "19:30", title: "夕食" },
+			{ start: "21:30", title: "勉強" },
 		],
 	},
 	{
@@ -30,13 +31,13 @@ export const memberSchedules: MemberSchedule[] = [
 		isNew: false,
 		isEdited: false,
 		events: [
-			{ start: "00:00", end: "07:00", title: "睡眠" },
-			{ start: "07:00", end: "08:00", title: "朝の散歩" },
-			{ start: "09:00", end: "12:30", title: "大学" },
-			{ start: "12:30", end: "17:00", title: "研究室" },
-			{ start: "17:30", end: "18:00", title: "帰宅" },
-			{ start: "19:30", end: "21:00", title: "夕食" },
-			{ start: "21:30", end: "23:59", title: "新歓会" },
+			{ start: "00:00", title: "睡眠" },
+			{ start: "07:00", title: "朝の散歩" },
+			{ start: "09:00", title: "大学" },
+			{ start: "12:30", title: "研究室" },
+			{ start: "17:30", title: "帰宅" },
+			{ start: "19:30", title: "夕食" },
+			{ start: "21:30", title: "新歓会" },
 		],
 	},
 	{
@@ -47,13 +48,13 @@ export const memberSchedules: MemberSchedule[] = [
 		isNew: false,
 		isEdited: true,
 		events: [
-			{ start: "00:00", end: "06:30", title: "睡眠" },
-			{ start: "06:30", end: "07:00", title: "訓読会" },
-			{ start: "07:00", end: "10:00", title: "食事買い出し" },
-			{ start: "10:00", end: "16:00", title: "大学" },
-			{ start: "16:00", end: "19:30", title: "料理" },
-			{ start: "19:30", end: "21:30", title: "夕食" },
-			{ start: "21:30", end: "23:59", title: "新歓会" },
+			{ start: "00:00", title: "睡眠" },
+			{ start: "06:30", title: "訓読会" },
+			{ start: "07:00", title: "食事買い出し" },
+			{ start: "10:00", end: "15:00", title: "大学" },
+			{ start: "16:00", title: "料理" },
+			{ start: "19:30", title: "夕食" },
+			{ start: "21:30", title: "新歓会" },
 		],
 	},
 	{
@@ -64,12 +65,12 @@ export const memberSchedules: MemberSchedule[] = [
 		isNew: false,
 		isEdited: false,
 		events: [
-			{ start: "00:00", end: "06:00", title: "睡眠" },
-			{ start: "06:30", end: "07:00", title: "訓読会" },
-			{ start: "09:00", end: "18:00", title: "仕事" },
-			{ start: "18:30", end: "19:00", title: "帰宅" },
-			{ start: "19:30", end: "21:00", title: "夕食" },
-			{ start: "21:00", end: "23:59", title: "自由時間" },
+			{ start: "00:00", title: "睡眠" },
+			{ start: "06:30", title: "訓読会" },
+			{ start: "09:00", title: "仕事" },
+			{ start: "18:30", title: "帰宅" },
+			{ start: "19:30", title: "夕食" },
+			{ start: "21:00", title: "自由時間" },
 		],
 	},
 	{
@@ -80,10 +81,10 @@ export const memberSchedules: MemberSchedule[] = [
 		isNew: false,
 		isEdited: true,
 		events: [
-			{ start: "00:00", end: "08:00", title: "睡眠" },
-			{ start: "08:30", end: "17:30", title: "仕事" },
-			{ start: "18:00", end: "22:00", title: "外食" },
-			{ start: "22:00", end: "23:59", title: "帰宅" },
+			{ start: "00:00", title: "睡眠" },
+			{ start: "08:30", title: "仕事" },
+			{ start: "18:00", title: "外食" },
+			{ start: "22:00", title: "帰宅" },
 		],
 	},
 ];

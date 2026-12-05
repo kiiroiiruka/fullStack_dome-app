@@ -44,12 +44,45 @@
 	justify-content: center;
 	min-width: 2px;
 	overflow: hidden;
-	border: 1px solid #8fb0f0;
+	border: 1px solid;
 	border-radius: 3px;
-	background: #dbe6fc;
+	/* 色は予定ごとに TimeBar.tsx で決める（eventColors.ts） */
 }
 
-/* 空き（予定のない時間）：灰色の斜線 */
+/* 押せる予定（button のもとの見た目を消す） */
+.button {
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* 選んだ予定：少し大きくなって戻り、紫に光ったままにする */
+.selected {
+	z-index: 3;
+	box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.6);
+	animation: pop 0.45s ease-out;
+}
+
+@keyframes pop {
+	0% {
+		transform: scale(1);
+	}
+	40% {
+		transform: scale(1.25);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+/* 動きを減らす設定をしている人には、大きくなる動きをしない（光るだけ） */
+@media (prefers-reduced-motion: reduce) {
+	.selected {
+		animation: none;
+	}
+}
+
+/* 予定のない時間：灰色の斜線 */
 .free {
 	position: absolute;
 	top: 3px;

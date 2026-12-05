@@ -7,12 +7,14 @@
 	list-style: none;
 }
 
-/* 1行分：時刻と予定名 */
+/* 1行分：色の丸・時刻・予定名 */
 .item {
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	width: 100%;
 	padding: 4px 8px;
+	border: 2px solid transparent;
 	border-radius: 6px;
 	font-size: 14px;
 	color: var(--ion-text-color, #222222);
@@ -32,9 +34,25 @@
 	overflow-wrap: anywhere;
 }
 
+/* 押せる行（button のもとの見た目を消す） */
+.button {
+	background: transparent;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+/* 時間の帯の予定と同じ色の丸 */
+.dot {
+	flex-shrink: 0;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+}
+
 /* 今やっている予定：赤い枠 */
 .current {
-	border: 2px solid var(--ion-color-danger);
+	border-color: var(--ion-color-danger);
 	background: var(--ion-background-color, #ffffff);
 	font-weight: 700;
 }
@@ -53,4 +71,10 @@
 	margin: 10px 4px 0;
 	font-size: 14px;
 	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 選んだ予定：紫に光らせる */
+.selected {
+	background: #f3ecff;
+	box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.6);
 }

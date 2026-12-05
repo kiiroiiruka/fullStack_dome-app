@@ -37,6 +37,23 @@
 	color: var(--ion-text-color, #222222);
 }
 
+/* 午前・午後の帯（左に「午前」「午後」の文字） */
+.halfDay {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+.halfDayLabel {
+	flex-shrink: 0;
+	width: 30px;
+	padding-bottom: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
 /* 過去の連絡の検索と、カレンダーのボタン */
 .searchRow {
 	display: flex;
