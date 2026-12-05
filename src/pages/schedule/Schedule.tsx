@@ -30,6 +30,7 @@ import ScheduleMenu from "@/components/schedule/top/ScheduleMenu"; //上のメ�
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
+import { useStoredOpen } from "@/hooks/useStoredOpen"; //見出しが開いているかを端末に覚える
 import { newestFirst } from "@/utils/notice"; //連絡を新しい順に並べる
 import { minutesOfDay } from "@/utils/time"; //時刻の計算
 import styles from "./Schedule.module.css";
@@ -72,8 +73,9 @@ const Schedule = () => {
 	}, [load]);
 
 	// 見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
-	const [isMembersOpen, setIsMembersOpen] = useState(true);
-	const [isNoticesOpen, setIsNoticesOpen] = useState(true);
+	// 最後に開いていたか閉じていたかを端末に覚えておき、次に開いたときもその状態にする（初めは開いた状態）
+	const [isMembersOpen, setIsMembersOpen] = useStoredOpen("schedule-members");
+	const [isNoticesOpen, setIsNoticesOpen] = useStoredOpen("schedule-notices");
 
 	// 「新着」の予定と連絡が画面に出たら（見出しが開いていたら）、見たことをバックエンドに知らせる
 	const seenMemberIds = useMarkSeen(
@@ -208,6 +210,7 @@ const Schedule = () => {
 			<FoldSection
 				title="今日のみんなの予定"
 				newCount={data.members.filter((m) => m.isNew).length}
+				isOpen={isMembersOpen}
 				onOpenChange={setIsMembersOpen}
 				count={
 					keyword
@@ -233,6 +236,7 @@ const Schedule = () => {
 			<FoldSection
 				title="今日の追加の連絡集"
 				newCount={data.notices.filter((n) => !n.isRead).length}
+				isOpen={isNoticesOpen}
 				onOpenChange={setIsNoticesOpen}
 				count={`${data.notices.length}件`}
 			>
