@@ -16,6 +16,8 @@ import HostMeeting from "@/pages/duty/HostMeeting"; //訓読会・祈祷会の�
 import MealSchedule from "@/pages/duty/MealSchedule"; //食当の日のページ
 import TeaWork from "@/pages/duty/TeaWork"; //米茶ポレの作業内容のページ
 import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
+import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
+import MyScheduleEdit from "@/pages/schedule/MyScheduleEdit"; //自分のスケホを入力・編集するページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
 import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
@@ -58,6 +60,8 @@ const MainTabs = () => {
 				<Route path="duty/tea-work" element={<TeaWork />} />
 				{/* スケホから開く画面 */}
 				<Route path="schedule/member/:memberId" element={<MemberDetail />} />
+				<Route path="schedule/mine" element={<MySchedule />} />
+				<Route path="schedule/mine/:day" element={<MyScheduleEdit />} />
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />

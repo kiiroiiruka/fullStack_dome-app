@@ -133,3 +133,91 @@ export const markSchedulesSeen = async (memberIds: string[]): Promise<void> => {
 	});
 	if (!response.ok) throw new Error("予定を見たことにできませんでした");
 };
+
+// ---------------- 自分のスケホ ----------------
+
+// どの日のスケホか（今日・明日）
+export type ScheduleDay = "today" | "tomorrow";
+
+// 自分の1日分のスケホ
+export type MyDaySchedule = {
+	date: string; // その日の日付（「2026-12-05」）
+	isEntered: boolean; // もう入力したかどうか（まだなら「未」の印）
+	hasDinner: boolean; // 寮で夕飯を食べるかどうか
+	events: ScheduleEvent[]; // 予定（時刻の早い順）
+};
+
+/**
+ * 自分の今日／明日のスケホを取得する
+ * GET /api/me/schedule/{today|tomorrow}
+ */
+export const fetchMySchedule = async (
+	day: ScheduleDay,
+): Promise<MyDaySchedule> => {
+	const response = await fetch(`/api/me/schedule/${day}`);
+	if (!response.ok) throw new Error("自分のスケホの取得に失敗しました");
+	return (await response.json()) as MyDaySchedule;
+};
+
+/**
+ * 自分の今日／明日のスケホを保存する（その日の予定と夕飯の有り／無しを、まるごと置き換える）
+ * PUT /api/me/schedule/{today|tomorrow}　本文：{ hasDinner: true, events: [{ start: "06:30", title: "訓読会" }, …] }
+ * 予定名が空・同じ時刻の予定が2つある などのときは 400 が返る
+ */
+export const saveMySchedule = async (
+	day: ScheduleDay,
+	events: ScheduleEvent[],
+	hasDinner: boolean,
+): Promise<MyDaySchedule> => {
+	const response = await fetch(`/api/me/schedule/${day}`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ hasDinner, events }),
+	});
+	if (!response.ok) {
+		const body = (await response.json().catch(() => null)) as {
+			message?: string;
+		} | null;
+		throw new Error(body?.message ?? "保存に失敗しました");
+	}
+	return (await response.json()) as MyDaySchedule;
+};
+
+/**
+ * よく使う予定名（入力するときに、タップで入れられる候補）を取得する
+ * GET /api/me/schedule/title-suggestions
+ */
+export const fetchTitleSuggestions = async (): Promise<string[]> => {
+	const response = await fetch("/api/me/schedule/title-suggestions");
+	if (!response.ok) throw new Error("予定名の候補の取得に失敗しました");
+	return ((await response.json()) as { titles: string[] }).titles;
+};
+
+/**
+ * 自分がこれまでに送った追加の連絡を取得する（古い順）
+ * GET /api/me/notices
+ */
+export const fetchMyNotices = async (): Promise<Notice[]> => {
+	const response = await fetch("/api/me/notices");
+	if (!response.ok) throw new Error("連絡の取得に失敗しました");
+	return ((await response.json()) as { notices: Notice[] }).notices;
+};
+
+/**
+ * 全員に追加の連絡を送る（「今日の追加の連絡集」に出る）
+ * POST /api/notices　本文：{ message: "今日は夕飯いりません！" }
+ */
+export const postNotice = async (message: string): Promise<Notice> => {
+	const response = await fetch("/api/notices", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ message }),
+	});
+	if (!response.ok) {
+		const body = (await response.json().catch(() => null)) as {
+			message?: string;
+		} | null;
+		throw new Error(body?.message ?? "送信に失敗しました");
+	}
+	return (await response.json()) as Notice;
+};

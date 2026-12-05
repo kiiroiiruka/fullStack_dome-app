@@ -38,6 +38,13 @@
 	--border-color: var(--app-border-dark);
 }
 
+/* 画面の下に固定する部分（PageLayout の footer。入力欄と送信ボタンなど） */
+.app-footer {
+	padding: 8px 12px calc(8px + var(--ion-safe-area-bottom, 0px));
+	border-top: 1px solid #dddddd;
+	background: var(--ion-background-color, #ffffff);
+}
+
 /* ページ名を左寄せにする（iPhone では Ionic が中央寄せにするため、上書きする） */
 .app-title-start {
 	text-align: start;

@@ -1,6 +1,6 @@
 //1人分の予定と連絡のページ（スケホの「今日のみんなの予定」のカードを押すと開く）
 // 1日のスケジュールと、その人のこれまでの追加の連絡を、文字と日付で探せる
-// ここではデータの読み込みと「新着」の既読だけを行い、中身は components/schedule/detail/ の部品で出す
+// ここではデータの読み込みと「新着」の既読だけを行い、中身は components/schedule/common/ の部品で出す
 import { useIonViewWillLeave } from "@ionic/react";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -14,8 +14,8 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-import DaySchedule from "@/components/schedule/detail/DaySchedule"; //1日のスケジュール
-import NoticeHistory from "@/components/schedule/detail/NoticeHistory"; //追加の連絡履歴
+import DaySchedule from "@/components/schedule/common/DaySchedule"; //1日のスケジュール
+import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //追加の連絡履歴
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -102,7 +102,11 @@ const MemberDetail = () => {
 			</div>
 
 			{/* 1日のスケジュール */}
-			<DaySchedule member={member} now={now} />
+			<DaySchedule
+				events={member.events}
+				hasDinner={member.hasDinner}
+				now={now}
+			/>
 
 			{/* 過去の連絡の検索と、追加の連絡履歴 */}
 			<NoticeHistory

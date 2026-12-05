@@ -1,7 +1,13 @@
 //スケホページ（寮生みんなの予定と連絡）
 // ※上のメニュー4つの先の画面と、連絡に「反応する」を押したあとの処理はまだ作っていない
-import { IonSearchbar, useIonToast, useIonViewWillLeave } from "@ionic/react";
-import { useCallback, useEffect, useState } from "react";
+import {
+	IonSearchbar,
+	useIonRouter,
+	useIonToast,
+	useIonViewWillEnter,
+	useIonViewWillLeave,
+} from "@ionic/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	fetchScheduleMenuBadges,
 	fetchTodayNotices,
@@ -16,7 +22,9 @@ import FoldSection from "@/components/card/FoldSection"; //開いたり閉じた
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import NoticeCard from "@/components/schedule/common/NoticeCard"; //連絡1つ分のカード
 import MemberScheduleCard from "@/components/schedule/top/MemberScheduleCard"; //1人分の予定のカード
-import ScheduleMenu from "@/components/schedule/top/ScheduleMenu"; //上のメニュー4つ
+import ScheduleMenu, {
+	type ScheduleMenuKind,
+} from "@/components/schedule/top/ScheduleMenu"; //上のメニュー4つ
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -94,6 +102,25 @@ const Schedule = () => {
 		),
 	);
 
+	// ほかの画面から戻ってきたときは、裏で読み込み直す
+	// （自分のスケホを入力したり、連絡を送ったりしたあとに、「未」の印や連絡集を新しくするため）
+	// 最初に開いたときは、上の useEffect で読み込むので、ここでは読み込まない
+	const hasEntered = useRef(false);
+	useIonViewWillEnter(() => {
+		if (hasEntered.current) load();
+		hasEntered.current = true;
+	});
+
+	// 上のメニューを押したとき（自分のスケホ以外は、まだ作っていない）
+	const router = useIonRouter();
+	const handleMenuSelect = (kind: ScheduleMenuKind) => {
+		if (kind === "mySchedule") {
+			router.push("/tabs/schedule/mine");
+			return;
+		}
+		showComingSoon();
+	};
+
 	// まだ作っていない機能を押したとき
 	const showComingSoon = () => {
 		presentToast({
@@ -120,7 +147,7 @@ const Schedule = () => {
 	return (
 		<PageLayout title="スケホ">
 			{/* 上：メニュー4つ */}
-			<ScheduleMenu badges={data.badges} onSelect={showComingSoon} />
+			<ScheduleMenu badges={data.badges} onSelect={handleMenuSelect} />
 
 			{/* 人を検索 */}
 			<IonSearchbar

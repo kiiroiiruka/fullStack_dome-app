@@ -2,9 +2,9 @@
 // 1日分の時間の帯では短い予定の名前が入りきらないので、帯の下に置いて全部読めるようにする
 // 行の左の丸は、時間の帯の予定と同じ色。onSelect を渡すと行を押せるようになり、選んだ行は光る
 import type { ScheduleEvent } from "@/api/schedule"; //予定1つ分の型
-import { eventColorOf } from "@/components/schedule/common/eventColors"; //予定の色
 import { isOngoing, toScheduleRanges } from "@/utils/schedule"; //予定の終わる時刻の計算
 import styles from "./EventList.module.css";
+import { eventColorOf } from "./eventColors"; //予定の色
 
 //型
 type Props = {

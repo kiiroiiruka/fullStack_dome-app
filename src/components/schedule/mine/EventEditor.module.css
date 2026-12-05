@@ -1,0 +1,88 @@
+/* 予定の一覧 */
+.rows {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* 1行：時刻のボタン・予定名・消すボタン */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 4px 4px 6px;
+	border: 2px solid #dddddd;
+	border-radius: 8px;
+	background: var(--ion-background-color, #ffffff);
+}
+
+/* 選んでいる行（よく使う予定名をタップすると、ここに入る） */
+.selected {
+	border-color: var(--app-border-dark);
+	background: var(--app-header-background);
+}
+
+/* 直してほしい行（予定名が空・同じ時刻が2つ） */
+.invalid {
+	border-color: var(--ion-color-danger);
+}
+
+.time {
+	flex-shrink: 0;
+	min-width: 72px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.title {
+	flex: 1;
+	--padding-start: 8px;
+	font-size: 16px;
+}
+
+.remove {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+.empty {
+	margin: 12px 0;
+	text-align: center;
+	color: var(--ion-color-medium-shade, #555555);
+	font-size: 14px;
+}
+
+.add {
+	margin: 12px 0 0;
+	font-weight: 700;
+}
+
+/* よく使う予定名 */
+.suggestions {
+	margin-top: 16px;
+}
+
+.hint {
+	margin: 0 0 6px;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.chip {
+	font-weight: 700;
+}
+
+/* 時刻のホイール */
+.datetime {
+	margin: 0 auto;
+}

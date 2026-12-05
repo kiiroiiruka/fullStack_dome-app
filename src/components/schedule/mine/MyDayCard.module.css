@@ -1,0 +1,60 @@
+.card {
+	margin-bottom: 20px;
+}
+
+/* 見出し（「今日の予定」と日付）と「編集する」ボタン */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.title {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.date {
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.edit {
+	margin: 0;
+	font-weight: 700;
+}
+
+/* まだ入力していないとき：点線の箱 */
+.empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	padding: 18px 8px;
+	border: 2px dashed #bbbbbb;
+	border-radius: 6px;
+	color: var(--ion-color-medium-shade, #555555);
+	font-size: 14px;
+}
+
+/* 「未」の赤い丸（スケホの上のメニューの印と同じ見た目） */
+.mark {
+	min-width: 20px;
+	height: 20px;
+	border-radius: 999px;
+	background: var(--ion-color-danger);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+}

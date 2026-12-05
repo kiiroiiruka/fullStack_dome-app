@@ -80,16 +80,16 @@ npm run dev
 │   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   │   ├── modal/      # 下から出てくるシート（BottomSheet）
 │   │   ├── schedule/   # スケホの部品（中身の案内は schedule/README.md）
-│   │   │   ├── common/ # 2つ以上の画面で使う部品（時間の帯・予定の色・夕飯の有り／無し・新着の印・連絡のカード）
+│   │   │   ├── common/ # 2つ以上の画面で使う部品（時間の帯・1日のスケジュール・夕飯の有り／無し・新着の印・連絡のカードと履歴）
 │   │   │   ├── top/    # スケホのトップ画面だけで使う部品（上のメニュー4つ・みんなの予定の1人分のカード）
-│   │   │   └── detail/ # メンバーの画面だけで使う部品（1日のスケジュール・予定の一覧・追加の連絡履歴）
+│   │   │   └── mine/   # 自分のスケホの画面だけで使う部品（今日／明日の箱・予定を入れる一覧・連絡の送信）
 │   │   ├── status/     # 読み込み中・読み込み失敗の表示（LoadStatus）
 │   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
 │   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース。使い方は mocks/README.md）
 │   ├── hooks/          # 自分で作った React のフック（useNow：今の時刻、useMarkSeen：「新着」を見たことにする）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）。タブごとにフォルダを分ける
 │   │   ├── duty/       # 担当タブと、そこから開く画面（食当の日・訓読会と祈祷会・米茶ポレの作業内容）
-│   │   ├── schedule/   # スケホタブと、そこから開く画面（1人分の予定と連絡）
+│   │   ├── schedule/   # スケホタブと、そこから開く画面（1人分の予定と連絡・自分のスケホと、その編集）
 │   │   └── settings/   # 設定タブと、初期設定
 │   ├── utils/          # 計算などの関数（time.ts：時刻と日付の計算、schedule.ts：予定の終わる時刻の計算）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
@@ -115,25 +115,30 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 
 ### 今ある API
 
-| メソッド | URL                                         | 内容                                                                                                                     |
-| -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| GET      | `/api/duties/today`                         | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                                 |
-| POST     | `/api/duties/today/{kind}/take-over`        | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                                    |
-| POST     | `/api/duties/today/{kind}/change-request`   | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                           |
-| DELETE   | `/api/duties/today/{kind}/change-request`   | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                                     |
-| PUT      | `/api/duties/today/meal/status`             | 料理状況を更新する（`{ "status": "done", "dishName": "カレー" }`。料理名なしは `null`、取り消しは `"notStarted"`）       |
-| PUT      | `/api/duties/today/tea/status`              | 米茶ポレの作業状況を更新する（`{ "status": "done" }` で完了、`"notStarted"` で取り消し。誰でもできる）                   |
-| GET      | `/api/meals/recent-dishes`                  | 最近つくった料理名（報告シートの候補に使う）                                                                             |
-| GET      | `/api/duties/{kind}/schedule?month=2026-12` | その月の担当表（1日ごとの担当者の名前・自分が担当かどうか）                                                              |
-| GET      | `/api/duties/{kind}/schedule/editor`        | 担当表を今編集している人の名前（誰もいなければ `null`）                                                                  |
-| GET      | `/api/duties/tea/work-guide`                | 米茶ポレの作業内容の画像（`{ "images": [{ "url": "…", "caption": "…" }] }`。今は `src/assets/duty/tea/` の仮の画像）     |
-| GET      | `/api/schedules/menu-badges`                | スケホの上のメニュー4つの、右上の印（自分のスケホを入力したか・ほかの3つは新着の件数）                                   |
-| GET      | `/api/schedules/today`                      | 今日のみんなの予定（名前・夕飯の有り／無し・新着／一部編集の印・予定の一覧。予定は始まる時刻・名前と、任意で終わる時刻） |
-| POST     | `/api/schedules/seen`                       | 予定を見たことにする（`{ "memberIds": ["neko"] }`。その人の予定に「新着」の印が付かなくなる。人ごとに覚える）            |
-| GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答。自分が読んだかどうか `isRead` 付き。まだなら「新着」の印）                   |
-| POST     | `/api/notices/read`                         | 連絡を読んだことにする（`{ "noticeIds": ["n6", "n7"] }`。読んだかどうかは人ごとに覚える）                                |
-| GET      | `/api/members/{memberId}/schedule/today`    | 1人分の今日の予定（知らない ID なら 404）                                                                                |
-| GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順。`isRead` 付き）                                                                   |
+| メソッド | URL                                         | 内容                                                                                                                        |
+| -------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| GET      | `/api/duties/today`                         | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                                    |
+| POST     | `/api/duties/today/{kind}/take-over`        | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                                       |
+| POST     | `/api/duties/today/{kind}/change-request`   | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                              |
+| DELETE   | `/api/duties/today/{kind}/change-request`   | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                                        |
+| PUT      | `/api/duties/today/meal/status`             | 料理状況を更新する（`{ "status": "done", "dishName": "カレー" }`。料理名なしは `null`、取り消しは `"notStarted"`）          |
+| PUT      | `/api/duties/today/tea/status`              | 米茶ポレの作業状況を更新する（`{ "status": "done" }` で完了、`"notStarted"` で取り消し。誰でもできる）                      |
+| GET      | `/api/meals/recent-dishes`                  | 最近つくった料理名（報告シートの候補に使う）                                                                                |
+| GET      | `/api/duties/{kind}/schedule?month=2026-12` | その月の担当表（1日ごとの担当者の名前・自分が担当かどうか）                                                                 |
+| GET      | `/api/duties/{kind}/schedule/editor`        | 担当表を今編集している人の名前（誰もいなければ `null`）                                                                     |
+| GET      | `/api/duties/tea/work-guide`                | 米茶ポレの作業内容の画像（`{ "images": [{ "url": "…", "caption": "…" }] }`。今は `src/assets/duty/tea/` の仮の画像）        |
+| GET      | `/api/schedules/menu-badges`                | スケホの上のメニュー4つの、右上の印（自分のスケホを今日と明日の両方入力したか・ほかの3つは新着の件数）                      |
+| GET      | `/api/schedules/today`                      | 今日のみんなの予定（名前・夕飯の有り／無し・新着／一部編集の印・予定の一覧。予定は始まる時刻・名前と、任意で終わる時刻）    |
+| POST     | `/api/schedules/seen`                       | 予定を見たことにする（`{ "memberIds": ["neko"] }`。その人の予定に「新着」の印が付かなくなる。人ごとに覚える）               |
+| GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答。自分が読んだかどうか `isRead` 付き。まだなら「新着」の印）                      |
+| POST     | `/api/notices/read`                         | 連絡を読んだことにする（`{ "noticeIds": ["n6", "n7"] }`。読んだかどうかは人ごとに覚える）                                   |
+| GET      | `/api/members/{memberId}/schedule/today`    | 1人分の今日の予定（知らない ID なら 404）                                                                                   |
+| GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順。`isRead` 付き）                                                                      |
+| POST     | `/api/notices`                              | 全員に追加の連絡を送る（`{ "message": "…" }`。1〜200文字。送った連絡を返す）                                                |
+| GET      | `/api/me/schedule/{today\|tomorrow}`        | 自分の今日／明日のスケホ（日付・入力したか `isEntered`・夕飯の有り／無し・予定）                                            |
+| PUT      | `/api/me/schedule/{today\|tomorrow}`        | 自分の今日／明日のスケホを保存する（`{ "events": [{ "start": "06:30", "title": "訓読会" }] }`。予定名が空・同じ時刻は 400） |
+| GET      | `/api/me/schedule/title-suggestions`        | よく使う予定名（`{ "titles": ["大学", "バイト", …] }`。入力するときにタップで入れられる候補）                               |
+| GET      | `/api/me/notices`                           | 自分がこれまでに送った追加の連絡（古い順）                                                                                  |
 
 ## UI（Ionic）の使い方
 
