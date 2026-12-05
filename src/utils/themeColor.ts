@@ -4,6 +4,8 @@
 // そのため、シートの後ろの暗い幕（Ionic の backdrop）が帯までは届かず、帯だけ明るいまま残ってしまう。
 // そこで、シート（ion-modal）や確認のダイアログ（ion-alert）が開いている間だけ、
 // theme-color を「黄色に暗い幕を重ねた色」に変え、閉じたら元に戻す。
+// iPhone の Safari には、theme-color ではなくページのいちばん外側（html）の背景色で帯を塗るものもあるので、
+// html の背景色も同じ色にする（開いていないときは、何も指定しない元の状態に戻す）。
 
 const BASE = [0xff, 0xf3, 0xb0]; // index.html の theme-color（#fff3b0）
 
@@ -28,12 +30,13 @@ const original = meta?.content ?? "#fff3b0";
 const openOpacities: number[] = [];
 
 const update = () => {
-	if (!meta) return;
-	meta.content =
-		openOpacities.length === 0
-			? original
-			: // 幕が重なったときは、重ねた濃さにする（1 - 明るさの掛け算）
-				dimmed(1 - openOpacities.reduce((light, o) => light * (1 - o), 1));
+	const isOpen = openOpacities.length > 0;
+	// 幕が重なったときは、重ねた濃さにする（1 - 明るさの掛け算）
+	const color = isOpen
+		? dimmed(1 - openOpacities.reduce((light, o) => light * (1 - o), 1))
+		: original;
+	if (meta) meta.content = color;
+	document.documentElement.style.backgroundColor = isOpen ? color : "";
 };
 
 const watch = (overlay: "Modal" | "Alert", opacity: number) => {
