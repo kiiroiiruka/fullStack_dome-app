@@ -238,37 +238,42 @@ const Duty = () => {
 				</div>
 			) : (
 				// 取得できたら：自分が担当かどうかに合わせてカードを表示する
+				// 食当・司会は、設定ページの「担当の共有」が ON のときだけ出す
 				<>
-					<MealDutyCard
-						assigneeName={todayDuty.meal.assigneeName}
-						status={todayDuty.meal.status}
-						dishName={todayDuty.meal.dishName}
-						dinnerCount={todayDuty.meal.dinnerCount}
-						isMine={todayDuty.meal.isMine}
-						changeRequested={todayDuty.meal.changeRequested}
-						onRequestChange={() => handleChangeRequest("meal", true)}
-						onCancelChangeRequest={() => handleChangeRequest("meal", false)}
-						onReportDone={handleReportMealDone}
-						onUndoDone={handleUndoMealDone}
-						onTakeOver={() =>
-							handleTakeOver(
-								"meal",
-								"食当を引き受けました。全員に報告しました（仮）",
-							)
-						}
-					/>
-					<HostDutyCard
-						assigneeName={todayDuty.host.assigneeName}
-						homeName={todayDuty.homeName}
-						isMine={todayDuty.host.isMine}
-						meetings={todayDuty.hostMeetings}
-						onTakeOver={(meeting: HostMeeting) =>
-							handleTakeOver(
-								"host",
-								`司会を引き受けました。${meeting.title}を始めます（仮）`,
-							)
-						}
-					/>
+					{todayDuty.shareMeal && (
+						<MealDutyCard
+							assigneeName={todayDuty.meal.assigneeName}
+							status={todayDuty.meal.status}
+							dishName={todayDuty.meal.dishName}
+							dinnerCount={todayDuty.meal.dinnerCount}
+							isMine={todayDuty.meal.isMine}
+							changeRequested={todayDuty.meal.changeRequested}
+							onRequestChange={() => handleChangeRequest("meal", true)}
+							onCancelChangeRequest={() => handleChangeRequest("meal", false)}
+							onReportDone={handleReportMealDone}
+							onUndoDone={handleUndoMealDone}
+							onTakeOver={() =>
+								handleTakeOver(
+									"meal",
+									"食当を引き受けました。全員に報告しました（仮）",
+								)
+							}
+						/>
+					)}
+					{todayDuty.shareHost && (
+						<HostDutyCard
+							assigneeName={todayDuty.host.assigneeName}
+							homeName={todayDuty.homeName}
+							isMine={todayDuty.host.isMine}
+							meetings={todayDuty.hostMeetings}
+							onTakeOver={(meeting: HostMeeting) =>
+								handleTakeOver(
+									"host",
+									`司会を引き受けました。${meeting.title}を始めます（仮）`,
+								)
+							}
+						/>
+					)}
 					{/* その他の担当（設定ページの担当テンプレで「共有の有無」が ON のもの） */}
 					{todayDuty.extraDuties.map((duty) => (
 						<ExtraDutyCard
@@ -278,6 +283,18 @@ const Duty = () => {
 							onUndo={() => handleExtraStatus(duty, "notStarted")}
 						/>
 					))}
+					{/* 共有している担当が1つもないとき */}
+					{!todayDuty.shareMeal &&
+						!todayDuty.shareHost &&
+						todayDuty.extraDuties.length === 0 && (
+							<div className="ion-text-center ion-padding">
+								<IonText color="medium">
+									<p>
+										共有している担当はありません。設定ページの「担当の共有」で出せます
+									</p>
+								</IonText>
+							</div>
+						)}
 				</>
 			)}
 		</PageLayout>

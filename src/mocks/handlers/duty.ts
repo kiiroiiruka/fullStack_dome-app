@@ -70,6 +70,9 @@ export const dutyHandlers = [
 		const db = readDb();
 		return HttpResponse.json<TodayDuty>({
 			homeName: db.homeName,
+			// 設定ページの「担当の共有」（OFF の担当は、担当ページにカードを出さない）
+			shareMeal: db.settings.home.shareMeal,
+			shareHost: db.settings.home.shareHost,
 			meal: {
 				...toAssignment(db, "meal"),
 				status: db.mealStatus,

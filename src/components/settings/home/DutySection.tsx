@@ -34,6 +34,7 @@ const DutySection = ({
 			<SettingGroup title="担当の共有">
 				<ToggleRow
 					label="食当担当の共有"
+					note="OFF にすると、担当ページに食当のカードを出しません"
 					checked={home.shareMeal}
 					disabled={locked}
 					onChange={(shareMeal) =>
@@ -45,6 +46,7 @@ const DutySection = ({
 				/>
 				<ToggleRow
 					label="司会担当の共有"
+					note="OFF にすると、担当ページに司会のカードを出しません"
 					checked={home.shareHost}
 					disabled={locked}
 					onChange={(shareHost) =>

@@ -32,6 +32,9 @@ export type DutyAssignment = {
 // 今日の担当の情報（GET /api/duties/today の返事）
 export type TodayDuty = {
 	homeName: string; // ホーム名
+	// 設定ページの「担当の共有」。OFF の担当は、担当ページにカードを出さない
+	shareMeal: boolean; // 食当担当の共有
+	shareHost: boolean; // 司会担当の共有
 	meal: DutyAssignment & {
 		status: MealStatus; // 料理状況
 		dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの。入れていなければ null）
