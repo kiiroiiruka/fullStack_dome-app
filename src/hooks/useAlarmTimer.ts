@@ -1,7 +1,8 @@
-//止めたり再開したりできるタイマー（会の項目のタイマーと、会の画面の下のタイマーで使う）
+//止めたり再開したりできるタイマー（司会ページの、原稿の項目ごとのタイマーで使う）
 //
 // ・start(分) で数え始める。引数なしで呼ぶと、一時停止したところから再開する
-// ・0 になったら止まり、isFinished が true になる。そのとき「ピッ」と3回鳴らし、端末を震わせる（震えるのは対応している端末だけ）
+// ・0 になったら止まり、isFinished が true になる。そのとき「ピッ」と3回鳴らし、端末を震わせる（震えるのは対応している端末だけ。iPhone は震えない）
+// ・iPhone のマナーモードでも音が鳴るように、音楽の再生と同じ扱いにする（iOS 17 ごろ以降）
 // ・終わる時刻を覚えておき、そこから残りを計算する（画面がしばらく止まっていても、ずれない）
 //
 // 使い方：const timer = useAlarmTimer(); timer.start(3); → timer.secondsLeft が 180 から減っていく
@@ -20,6 +21,14 @@ const beep = (audio: AudioContext) => {
 		oscillator.start(start);
 		oscillator.stop(start + 0.3);
 	}
+};
+
+// 音楽の再生と同じ扱いにして、マナーモードでも鳴るようにする（対応しているブラウザだけ。iPhone の Safari など）
+// 音の大きさは、着信音ではなく本体の音量（メディア音量）で決まる
+const playEvenInSilentMode = () => {
+	const session = (navigator as { audioSession?: { type: string } })
+		.audioSession;
+	if (session) session.type = "playback";
 };
 
 export const useAlarmTimer = () => {
@@ -52,6 +61,7 @@ export const useAlarmTimer = () => {
 	const start = useCallback(
 		(newMinutes?: number) => {
 			// 音はボタンを押したときに準備しておく（iPhone などでは、押したときでないと鳴らせないため）
+			playEvenInSilentMode();
 			if (!audioRef.current && "AudioContext" in window) {
 				audioRef.current = new AudioContext();
 			}
