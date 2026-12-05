@@ -1,0 +1,80 @@
+/* カードと「新着」の印をまとめる枠（印の位置の基準） */
+.wrapper {
+	position: relative;
+	padding-top: 10px; /* 「新着」の印をカードの上に少し出すぶんの余白（開閉の枠の外にはみ出すと切れるため） */
+}
+
+/* 黄色い、黒い線で囲んだカード */
+.card {
+	margin: 0;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+	box-shadow: none;
+}
+
+.inner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+}
+
+.body {
+	flex: 1;
+	min-width: 0;
+}
+
+.top {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* ※一部編集：オレンジの札 */
+.edited {
+	flex-shrink: 0;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: #fdba74;
+	color: #9a3412;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.withNew {
+	padding-right: 30px; /* 右上の「新着」と「夕飯 有り／無し」が重ならないようにする */
+}
+
+.spacer {
+	flex: 1;
+}
+
+/* 新着：右上の赤い丸 */
+.new {
+	position: absolute;
+	top: 0;
+	right: 0; /* 右へはみ出すと切れるので、カードの右端にそろえる */
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #f05a5a;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+}

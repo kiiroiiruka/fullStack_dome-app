@@ -1,0 +1,42 @@
+/* 青い枠の丸いアイコン */
+.avatar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border: 3px solid #5b8def;
+	background: #e8eefc;
+}
+
+.placeholder {
+	color: #5b8def;
+}
+
+/* 大きさ */
+.small {
+	width: 44px;
+	height: 44px;
+}
+
+.small .placeholder {
+	font-size: 24px;
+}
+
+.medium {
+	width: 56px;
+	height: 56px;
+}
+
+.medium .placeholder {
+	font-size: 30px;
+}
+
+.large {
+	width: 104px;
+	height: 104px;
+	border-width: 4px;
+}
+
+.large .placeholder {
+	font-size: 60px;
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchTeaWorkGuide, type TeaWorkImage } from "@/api/duty"; //担当に関する API
 import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
-import LoadStatus from "@/components/duty/common/page/LoadStatus"; //読み込み中・読み込み失敗の表示
+import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import styles from "./TeaWork.module.css";
 
 const TeaWork = () => {

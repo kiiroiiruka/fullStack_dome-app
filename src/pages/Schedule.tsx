@@ -1,10 +1,128 @@
 //スケホページ（寮生みんなの予定と連絡）
+// ※上のメニュー4つの先の画面と、連絡に「反応する」を押したあとの処理はまだ作っていない
+import { IonSearchbar, useIonToast } from "@ionic/react";
+import { useCallback, useEffect, useState } from "react";
+import {
+	fetchScheduleMenuBadges,
+	fetchTodayNotices,
+	fetchTodaySchedules,
+	type MemberSchedule,
+	type Notice,
+	type ScheduleMenuBadges,
+} from "@/api/schedule"; //スケホに関する API
+import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
+import MemberScheduleCard from "@/components/schedule/member/MemberScheduleCard"; //1人分の予定のカード
+import ScheduleMenu from "@/components/schedule/menu/ScheduleMenu"; //上のメニュー4つ
+import NoticeCard from "@/components/schedule/notice/NoticeCard"; //連絡1つ分のカード
+import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
+import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
+import { minutesOfDay } from "@/utils/time"; //時刻の計算
+import styles from "./Schedule.module.css";
+
+// スケホの画面に出すデータ
+type ScheduleData = {
+	badges: ScheduleMenuBadges; // メニューの新着の件数
+	members: MemberSchedule[]; // 今日のみんなの予定
+	notices: Notice[]; // 今日の追加の連絡
+};
 
 const Schedule = () => {
+	// 画面に出すデータ（null：まだ読み込み中）
+	const [data, setData] = useState<ScheduleData | null>(null);
+	// 読み込みに失敗したときのメッセージ
+	const [error, setError] = useState<string | null>(null);
+	// 人を検索の文字
+	const [query, setQuery] = useState("");
+	const now = useNow();
+	const [presentToast] = useIonToast();
+
+	// メニューの件数・みんなの予定・連絡を、まとめて取ってくる
+	const load = useCallback(async () => {
+		setError(null);
+		try {
+			const [badges, members, notices] = await Promise.all([
+				fetchScheduleMenuBadges(),
+				fetchTodaySchedules(),
+				fetchTodayNotices(),
+			]);
+			setData({ badges, members, notices });
+		} catch {
+			setError("スケホの読み込みに失敗しました");
+		}
+	}, []);
+
+	// 画面を開いたときに1回だけ読み込む
+	useEffect(() => {
+		load();
+	}, [load]);
+
+	// まだ作っていない機能を押したとき
+	const showComingSoon = () => {
+		presentToast({
+			message: "この機能はまだ作っていません（仮）",
+			duration: 2000,
+			color: "medium",
+		});
+	};
+
+	if (data === null) {
+		return (
+			<PageLayout title="スケホ">
+				<LoadStatus error={error} onRetry={load} />
+			</PageLayout>
+		);
+	}
+
+	// 名前に検索の文字が入っている人だけにする
+	const keyword = query.trim();
+	const shownMembers = data.members.filter((member) =>
+		member.name.includes(keyword),
+	);
+
 	return (
 		<PageLayout title="スケホ">
-			<p>スケホページ（準備中）</p>
+			{/* 上：メニュー4つ */}
+			<ScheduleMenu badges={data.badges} onSelect={showComingSoon} />
+
+			{/* 人を検索 */}
+			<IonSearchbar
+				className={styles.search}
+				placeholder="人を検索"
+				value={query}
+				onIonInput={(event) => setQuery(event.detail.value ?? "")}
+			/>
+
+			{/* 今日のみんなの予定 */}
+			<FoldSection title="今日のみんなの予定">
+				{shownMembers.map((member) => (
+					<MemberScheduleCard
+						key={member.memberId}
+						member={member}
+						now={minutesOfDay(now)}
+					/>
+				))}
+				{shownMembers.length === 0 && (
+					<p className={styles.empty}>
+						「{keyword}」さんは見つかりませんでした
+					</p>
+				)}
+				<p className={styles.count}>{shownMembers.length}件</p>
+			</FoldSection>
+
+			{/* 追加の連絡集（今日の、全員への連絡） */}
+			<FoldSection title="追加の連絡集">
+				{data.notices.map((notice) => (
+					<NoticeCard
+						key={notice.id}
+						notice={notice}
+						onReact={showComingSoon}
+					/>
+				))}
+				{data.notices.length === 0 && (
+					<p className={styles.empty}>今日の連絡はまだありません</p>
+				)}
+			</FoldSection>
 		</PageLayout>
 	);
 };

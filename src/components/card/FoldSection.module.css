@@ -1,0 +1,28 @@
+.group {
+	margin-bottom: 16px;
+}
+
+/* 見出し：黒い線で囲んだ角丸の箱 */
+.accordion {
+	background: transparent;
+}
+
+.header {
+	--background: var(--ion-background-color, #ffffff);
+	--min-height: 44px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 12px;
+}
+
+.title {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* 中身 */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 12px 0 4px;
+}

@@ -1,0 +1,27 @@
+.dinner {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 有り・無しの丸い札 */
+.pill {
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 11px;
+	color: #ffffff;
+}
+
+/* 有り：緑 */
+.yes {
+	background: var(--ion-color-primary);
+}
+
+/* 無し：赤 */
+.no {
+	background: var(--ion-color-danger);
+}

@@ -1,0 +1,54 @@
+/* 2列に並べる */
+.menu {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 12px 8px;
+	margin-bottom: 12px;
+}
+
+/* 左にアイコン、右にボタン */
+.item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+.icon {
+	flex-shrink: 0;
+	font-size: 26px;
+	color: var(--app-border-dark);
+}
+
+.button {
+	flex: 1;
+	min-width: 0;
+	height: auto;
+	min-height: 52px;
+	margin: 0;
+	--border-radius: 10px;
+	--padding-start: 6px;
+	--padding-end: 6px;
+	font-size: 12px;
+	font-weight: 700;
+	white-space: normal;
+}
+
+/* 新着の件数（赤い丸） */
+.badge {
+	position: absolute;
+	top: -8px;
+	right: -4px;
+	z-index: 1;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--ion-color-danger);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+}

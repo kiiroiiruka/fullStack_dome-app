@@ -6,6 +6,7 @@ import MainTabs from "@/components/layout/MainTabs"; //画面下のタブ
 import HostMeeting from "@/pages/HostMeeting"; //訓読会・祈祷会のページ
 import InitialSettings from "@/pages/InitialSettings.tsx"; //初期設定ページ
 import MealSchedule from "@/pages/MealSchedule"; //食当の日のページ
+import MemberDetail from "@/pages/MemberDetail"; //1人分の予定と連絡のページ
 import TeaWork from "@/pages/TeaWork"; //米茶ポレの作業内容のページ
 
 function App() {
@@ -36,6 +37,9 @@ function App() {
 					<Route path="/duty/meal-schedule" element={<MealSchedule />} />
 					<Route path="/duty/host/:meeting" element={<HostMeeting />} />
 					<Route path="/duty/tea-work" element={<TeaWork />} />
+
+					{/* スケホから開く画面 */}
+					<Route path="/schedule/member/:memberId" element={<MemberDetail />} />
 
 					{/* トップ（/）を開いたらタブの画面へ移動する */}
 					<Route path="/" element={<Navigate to="/tabs" replace />} />

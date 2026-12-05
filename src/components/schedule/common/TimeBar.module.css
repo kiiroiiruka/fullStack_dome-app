@@ -1,0 +1,78 @@
+.timeBar {
+	width: 100%;
+	min-width: 0;
+}
+
+/* 上：目盛りの時刻 */
+.ticks {
+	position: relative;
+	height: 16px;
+	margin: 0 4px 2px;
+}
+
+.tick {
+	position: absolute;
+	top: 0;
+	font-size: 11px;
+	color: var(--ion-color-medium-shade, #555555);
+	white-space: nowrap;
+}
+
+/* 下：予定の帯 */
+.track {
+	position: relative;
+	height: 24px;
+	margin: 0 4px;
+	border-top: 2px solid var(--ion-color-medium-tint, #9a9a9a);
+}
+
+.tickLine {
+	position: absolute;
+	top: -6px;
+	width: 1px;
+	height: 6px;
+	background: var(--ion-color-medium-tint, #9a9a9a);
+}
+
+/* 予定1つ分 */
+.event {
+	position: absolute;
+	top: 3px;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2px;
+	overflow: hidden;
+	border: 1px solid #8fb0f0;
+	border-radius: 3px;
+	background: #dbe6fc;
+}
+
+/* 今の時刻の予定：赤い枠 */
+.current {
+	z-index: 1;
+	border: 2px solid var(--ion-color-danger);
+}
+
+.eventTitle {
+	padding: 0 2px;
+	overflow: hidden;
+	text-overflow: clip;
+	white-space: nowrap;
+	font-size: 10px;
+	color: #333333;
+}
+
+/* 今の時刻の点（紫） */
+.now {
+	position: absolute;
+	top: -7px;
+	z-index: 2;
+	width: 12px;
+	height: 12px;
+	transform: translateX(-50%);
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #7c3aed;
+}

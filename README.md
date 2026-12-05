@@ -64,11 +64,12 @@ npm run dev
 ├── .github/workflows/  # CI の設定（GitHub Actions）
 ├── public/             # そのまま配信される静的ファイル（favicon など）
 ├── src/
-│   ├── api/            # バックエンドとの通信（fetch）
+│   ├── api/            # バックエンドとの通信（fetch。duty.ts：担当、schedule.ts：スケホ）
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
+│   │   ├── avatar/     # メンバーの丸いアイコン（MemberAvatar）
 │   │   ├── button/     # ボタン
-│   │   ├── card/       # カード（SectionCard：見出し付きのカード）
+│   │   ├── card/       # カード（SectionCard：見出し付きのカード、FoldSection：開いたり閉じたりできる枠）
 │   │   ├── duty/       # 担当ページの部品（中身の案内は duty/README.md）
 │   │   │   ├── common/ # 2つ以上の担当で使う部品
 │   │   │   │   ├── card/ # 担当カードの中で使う部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト
@@ -78,9 +79,17 @@ npm run dev
 │   │   │   └── tea/    # 米茶ポレ
 │   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   │   ├── modal/      # 下から出てくるシート（BottomSheet）
+│   │   ├── schedule/   # スケホの部品
+│   │   │   ├── common/ # 2か所以上で使う部品（TimeBar：時間の帯、DinnerBadge：夕飯の有り／無し）
+│   │   │   ├── menu/   # 上のメニュー4つ
+│   │   │   ├── member/ # 今日のみんなの予定の、1人分のカード
+│   │   │   └── notice/ # 追加の連絡1つ分のカード
+│   │   ├── status/     # 読み込み中・読み込み失敗の表示（LoadStatus）
 │   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
 │   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース。使い方は mocks/README.md）
+│   ├── hooks/          # 自分で作った React のフック（useNow：今の時刻）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
+│   ├── utils/          # 計算などの関数（time.ts：時刻と日付の計算）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
 │   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定、MSW の起動）
 │   └── index.css       # アプリ独自のテーマ（Ionic の色の上書き）
@@ -116,6 +125,11 @@ import InitialSettings from "@/pages/InitialSettings.tsx";
 | GET      | `/api/duties/{kind}/schedule?month=2026-12` | その月の担当表（1日ごとの担当者の名前・自分が担当かどうか）                                                          |
 | GET      | `/api/duties/{kind}/schedule/editor`        | 担当表を今編集している人の名前（誰もいなければ `null`）                                                              |
 | GET      | `/api/duties/tea/work-guide`                | 米茶ポレの作業内容の画像（`{ "images": [{ "url": "…", "caption": "…" }] }`。今は `src/assets/duty/tea/` の仮の画像） |
+| GET      | `/api/schedules/menu-badges`                | スケホの上のメニュー4つの、右上の印（自分のスケホを入力したか・ほかの3つは新着の件数）                               |
+| GET      | `/api/schedules/today`                      | 今日のみんなの予定（名前・夕飯の有り／無し・新着／一部編集の印・予定の一覧）                                         |
+| GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答）                                                                         |
+| GET      | `/api/members/{memberId}/schedule/today`    | 1人分の今日の予定（知らない ID なら 404）                                                                            |
+| GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順）                                                                              |
 
 ## UI（Ionic）の使い方
 
@@ -221,10 +235,10 @@ export default Stock;
 
 画面には「タブの中の画面」と「タブの外の画面」の2種類があり、追加する場所が違います。
 
-| 種類           | 例                                                                                                                                                                                     | 追加する場所                         | URL          |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------ |
-| タブの中の画面 | 担当・スケホ・設定と、そこから開くサブ画面                                                                                                                                             | `src/components/layout/MainTabs.tsx` | `/tabs/〇〇` |
-| タブの外の画面 | アカウント作成・食当の日（`/duty/meal-schedule`）・訓読会と祈祷会（`/duty/host/kundoku`・`/duty/host/prayer`）・米茶ポレの作業内容（`/duty/tea-work`）など、下のタブを出したくない画面 | `src/App.tsx`                        | `/〇〇`      |
+| 種類           | 例                                                                                                                                                                                                                                         | 追加する場所                         | URL          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ------------ |
+| タブの中の画面 | 担当・スケホ・設定と、そこから開くサブ画面                                                                                                                                                                                                 | `src/components/layout/MainTabs.tsx` | `/tabs/〇〇` |
+| タブの外の画面 | アカウント作成・食当の日（`/duty/meal-schedule`）・訓読会と祈祷会（`/duty/host/kundoku`・`/duty/host/prayer`）・米茶ポレの作業内容（`/duty/tea-work`）・1人分の予定と連絡（`/schedule/member/{memberId}`）など、下のタブを出したくない画面 | `src/App.tsx`                        | `/〇〇`      |
 
 **タブの中に追加する場合**（`MainTabs.tsx`）：`path` は `/tabs/` より後ろだけを書きます。サブ画面は、タブ名から始めて並べて書きます。
 
