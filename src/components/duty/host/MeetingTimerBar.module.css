@@ -1,8 +1,8 @@
-/* 会の画面の下の、時間を計る段（「前へ」「次へ」のすぐ上） */
+/* 会の画面の下の、タイマーの段（「前へ」「次へ」のすぐ上。右に寄せる） */
 .bar {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: flex-end;
 	gap: 8px;
 	min-height: 52px;
 	padding: 6px 16px;
@@ -10,34 +10,12 @@
 	background: #ffffff;
 }
 
-/* 左：この項目の経過時間 */
-.stopwatch {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 20px;
-	color: var(--ion-color-medium-shade, #555555);
-}
-
-.label {
-	font-size: 13px;
-	font-weight: 700;
-}
-
-/* 数字の幅をそろえて、秒が変わっても文字が揺れないようにする */
-.time {
-	font-size: 22px;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
-	color: var(--ion-text-color, #222222);
-}
-
 .setButton {
 	margin: 0;
 	font-weight: 700;
 }
 
-/* 右：数えているタイマー */
+/* 数えているタイマー */
 .alarm {
 	display: flex;
 	align-items: center;

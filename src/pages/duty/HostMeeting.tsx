@@ -4,7 +4,7 @@
 // ・最後の項目まで来たら「次へ」が「終了」になり、押すと担当ページに戻る
 // ・いちばん上に、今の時刻を秒まで出す
 // ・タイマーが設定された項目（全体祈祷 3分など）は、文の下にタイマーのボタンを出す
-// ・下の「前へ」「次へ」のすぐ上に、この項目を始めてからの時間と、好きな分数のタイマーを出す
+// ・下の「前へ」「次へ」のすぐ上に、好きな分数のタイマーを出す
 import { IonButton, IonIcon, useIonRouter } from "@ionic/react";
 import { arrowBack, arrowForward, checkmark } from "ionicons/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +13,7 @@ import { fetchHostTemplate, type HostTemplate } from "@/api/hostTemplate"; //司
 import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
 import MeetingClock from "@/components/duty/host/MeetingClock"; //今の時刻
 import MeetingTimer from "@/components/duty/host/MeetingTimer"; //項目ごとのタイマー
-import MeetingTimerBar from "@/components/duty/host/MeetingTimerBar"; //下の、この項目の経過時間と自由なタイマー
+import MeetingTimerBar from "@/components/duty/host/MeetingTimerBar"; //下の、好きな分数のタイマー
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import styles from "./HostMeeting.module.css";
 
@@ -71,8 +71,8 @@ const HostMeeting = () => {
 			footer={
 				template && (
 					<>
-						{/* 「前へ」「次へ」のすぐ上：この項目の経過時間と、好きな分数のタイマー */}
-						<MeetingTimerBar stepIndex={current} />
+						{/* 「前へ」「次へ」のすぐ上：好きな分数のタイマー */}
+						<MeetingTimerBar />
 						<div className={styles.footer}>
 							<IonButton
 								fill="outline"
