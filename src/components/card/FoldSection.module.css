@@ -29,12 +29,17 @@
 	white-space: nowrap;
 }
 
-/* 中身 */
+/* 中身：見出しの下から左に縦線を伸ばし、縦線の右側に薄い色を敷く（この見出しの中身だとわかるように） */
 .content {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 12px 0 4px;
+	margin-left: 10px; /* 縦線を見出しの角の丸みより内側から出す */
+	padding: 12px 8px 12px 12px;
+	/* 線は、背景の灰色より少し濃い灰色にする（黒だとカードの枠と同じ強さになり、線だけが目立つため） */
+	border-left: 3px solid #c9c9c9;
+	border-radius: 0 0 12px 0; /* 右下だけ、見出しの角と同じ丸みにする */
+	background: #f2f2f2;
 }
 
 /* 新着の件数：見出しの箱の右上の赤い丸（スケホの上のメニューの印と同じ見た目） */
