@@ -1,4 +1,6 @@
-.group {
+/* 開閉の枠と、右上の赤い丸をまとめる枠（赤い丸の位置の基準） */
+.wrapper {
+	position: relative;
 	margin-bottom: 16px;
 }
 
@@ -33,4 +35,32 @@
 	flex-direction: column;
 	gap: 12px;
 	padding: 12px 0 4px;
+}
+
+/* 新着の件数：見出しの箱の右上の赤い丸（スケホの上のメニューの印と同じ見た目） */
+.newBadge {
+	position: absolute;
+	top: -8px;
+	right: -4px;
+	z-index: 1;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--ion-color-danger);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+}
+
+/* 読み上げだけに使う文字（画面には出さない） */
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }

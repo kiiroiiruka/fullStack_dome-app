@@ -60,23 +60,35 @@ const Schedule = () => {
 		load();
 	}, [load]);
 
-	// 「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
-	useMarkSeen(
-		(data?.members ?? []).filter((m) => m.isNew).map((m) => m.memberId),
+	// 見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
+	const [isMembersOpen, setIsMembersOpen] = useState(true);
+	const [isNoticesOpen, setIsNoticesOpen] = useState(true);
+
+	// 「新着」の予定と連絡が画面に出たら（見出しが開いていたら）、見たことをバックエンドに知らせる
+	const seenMemberIds = useMarkSeen(
+		isMembersOpen
+			? (data?.members ?? []).filter((m) => m.isNew).map((m) => m.memberId)
+			: [],
 		markSchedulesSeen,
 	);
-	useMarkSeen(
-		(data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id),
+	const readNoticeIds = useMarkSeen(
+		isNoticesOpen
+			? (data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id)
+			: [],
 		markNoticesRead,
 	);
-	// 画面を離れるときに「新着」の印を消す（次に開いたときは付いていない）
+	// 画面を離れるときに、見たものの「新着」の印を消す（次に開いたときは付いていない）
 	useIonViewWillLeave(() =>
 		setData(
 			(prev) =>
 				prev && {
 					...prev,
-					members: prev.members.map((m) => ({ ...m, isNew: false })),
-					notices: prev.notices.map((n) => ({ ...n, isRead: true })),
+					members: prev.members.map((m) =>
+						seenMemberIds.has(m.memberId) ? { ...m, isNew: false } : m,
+					),
+					notices: prev.notices.map((n) =>
+						readNoticeIds.has(n.id) ? { ...n, isRead: true } : n,
+					),
 				},
 		),
 	);
@@ -121,6 +133,8 @@ const Schedule = () => {
 			{/* 検索で絞り込んでいるときは「3人 / 8人」、いないときは「8人」 */}
 			<FoldSection
 				title="今日のみんなの予定"
+				newCount={data.members.filter((m) => m.isNew).length}
+				onOpenChange={setIsMembersOpen}
 				count={
 					keyword
 						? `${shownMembers.length}人 / ${data.members.length}人`
@@ -144,6 +158,8 @@ const Schedule = () => {
 			{/* 今日の追加の連絡集（今日の、全員への連絡。まだ読んでいないものには「新着」の印） */}
 			<FoldSection
 				title="今日の追加の連絡集"
+				newCount={data.notices.filter((n) => !n.isRead).length}
+				onOpenChange={setIsNoticesOpen}
 				count={`${data.notices.length}件`}
 			>
 				{data.notices.map((notice) => (

@@ -83,22 +83,29 @@ const MemberDetail = () => {
 		load();
 	}, [load]);
 
+	// 「追加の連絡履歴」の見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
+	const [isNoticesOpen, setIsNoticesOpen] = useState(true);
+
 	// この人の「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
 	useMarkSeen(
 		data?.member.isNew ? [data.member.memberId] : [],
 		markSchedulesSeen,
 	);
-	useMarkSeen(
-		(data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id),
+	const readNoticeIds = useMarkSeen(
+		isNoticesOpen
+			? (data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id)
+			: [],
 		markNoticesRead,
 	);
-	// 画面を離れるときに「新着」の印を消す
+	// 画面を離れるときに、見たものの「新着」の印を消す
 	useIonViewWillLeave(() =>
 		setData(
 			(prev) =>
 				prev && {
 					member: { ...prev.member, isNew: false },
-					notices: prev.notices.map((n) => ({ ...n, isRead: true })),
+					notices: prev.notices.map((n) =>
+						readNoticeIds.has(n.id) ? { ...n, isRead: true } : n,
+					),
 				},
 		),
 	);
@@ -213,6 +220,7 @@ const MemberDetail = () => {
 			{/* 文字や日付で絞り込んでいるときは「2件 / 5件」、いないときは「5件」 */}
 			<FoldSection
 				title="追加の連絡履歴"
+				onOpenChange={setIsNoticesOpen}
 				count={
 					keyword || date
 						? `${shownNotices.length}件 / ${notices.length}件`
