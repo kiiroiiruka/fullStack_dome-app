@@ -14,3 +14,12 @@
 	font-weight: 700;
 	color: var(--ion-text-color, #222222);
 }
+
+/* 「原稿を共有してもらう」の下に出す、残り時間（04:59）。数字の幅がそろうようにする */
+.countdown {
+	margin: -4px 0 0;
+	text-align: center;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--ion-color-medium-shade, #555555);
+}

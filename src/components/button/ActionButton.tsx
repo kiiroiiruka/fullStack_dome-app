@@ -1,6 +1,7 @@
 //役割ごとに色とアイコンが決まるボタン（担当ページの黄色い枠の中などで使う）
-import { IonButton, IonIcon } from "@ionic/react";
+import { IonButton, IonIcon, IonSpinner } from "@ionic/react";
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
+import styles from "./ActionButton.module.css";
 
 // ボタンの役割
 export type ActionKind =
@@ -28,6 +29,7 @@ type Props = {
 	routerLink?: string; // 指定すると、押したときにその画面へ移動する（例："/tabs/duty/tea-work"）
 	disabled?: boolean; // true なら押せない（完成済みのときなど）
 	size?: "small" | "default"; // ボタンの大きさ。省略すると小さめ（シートの中などでは default）
+	loading?: boolean; // true なら、アイコンの代わりにぐるぐる回るマークを出す（待っている間）
 };
 
 //関数
@@ -39,6 +41,7 @@ const ActionButton = ({
 	routerLink,
 	disabled,
 	size = "small",
+	loading = false,
 }: Props) => {
 	return (
 		<IonButton
@@ -47,8 +50,18 @@ const ActionButton = ({
 			onClick={onClick}
 			routerLink={routerLink}
 			disabled={disabled}
+			aria-busy={loading}
 		>
-			<IonIcon slot="start" icon={icon} aria-hidden="true" />
+			{loading ? (
+				<IonSpinner
+					slot="start"
+					name="crescent"
+					className={styles.spinner}
+					aria-hidden="true"
+				/>
+			) : (
+				<IonIcon slot="start" icon={icon} aria-hidden="true" />
+			)}
 			<Phrases parts={parts} />
 		</IonButton>
 	);

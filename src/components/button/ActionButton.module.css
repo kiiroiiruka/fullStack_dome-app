@@ -1,0 +1,7 @@
+/* 待っている間に、アイコンの代わりに出すぐるぐる回るマーク（アイコンと同じくらいの大きさにする） */
+.spinner {
+	width: 18px;
+	height: 18px;
+	margin-inline-end: 6px;
+	color: currentColor;
+}

@@ -11,8 +11,12 @@ import Assignee from "@/components/duty/common/card/Assignee"; //担当者の表
 import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //3つのカードで共通のレイアウト
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
+import { formatCountdown, useCountdown } from "@/hooks/useCountdown"; //カウントダウン
 import styles from "./HostDutyCard.module.css";
 import { type HostMeeting, meetingPath } from "./meeting"; //会の種類と、会の画面の URL
+
+// 原稿を共有してくれる司会を探す時間（秒）
+const SEARCH_SECONDS = 5 * 60;
 
 //型
 type Props = {
@@ -34,6 +38,8 @@ const HostDutyCard = ({
 	// 引き受けている途中かどうか（二重に押せないようにする）
 	const [isPending, setIsPending] = useState(false);
 	const router = useIonRouter();
+	// 「原稿を共有してもらう」を押してからの5分間のカウントダウン
+	const search = useCountdown(SEARCH_SECONDS);
 
 	// シートで会を選んだとき：司会を引き受けて、その会を始める。成功したらシートを閉じて、会の画面へ移動する
 	const handleStart = async (meeting: HostMeeting) => {
@@ -85,11 +91,21 @@ const HostDutyCard = ({
 									parts={["代わりに", "司会をやる"]}
 									onClick={() => setIsSheetOpen(true)}
 								/>
+								{/* 押すと5分間のカウントダウンが始まり、0 になるまでボタンの中でぐるぐる回るマークを出す */}
 								<ActionButton
 									kind="view"
 									icon={documentAttach}
 									parts={["原稿を", "共有してもらう"]}
+									loading={search.isRunning}
+									onClick={() => {
+										if (!search.isRunning) search.start();
+									}}
 								/>
+								{search.isRunning && (
+									<p className={styles.countdown} role="timer">
+										残り {formatCountdown(search.secondsLeft)}
+									</p>
+								)}
 							</ActionBox>
 							<p className={styles.note}>
 								<Phrases parts={["※5分間", "通信先の", "司会を", "探します"]} />
