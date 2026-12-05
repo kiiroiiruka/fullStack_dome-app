@@ -1,0 +1,94 @@
+.picker {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px;
+	border: 1px solid #dddddd;
+	border-radius: 12px;
+	background: #f6f6f6;
+}
+
+/* 種類のタブ（6つを1列に並べる） */
+.tabs {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 4px;
+	padding: 4px;
+	border-radius: 10px;
+	background: #e8e8e8;
+}
+
+.tab {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	min-width: 0;
+	padding: 6px 0 4px;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	color: #555555;
+	cursor: pointer;
+}
+
+/* 選んでいるタブ：白くして、緑の線で囲む */
+.tabSelected {
+	border-color: var(--ion-color-primary);
+	background: #ffffff;
+	color: var(--ion-text-color, #222222);
+}
+
+.tabIcon {
+	font-size: 22px;
+	line-height: 1;
+}
+
+.tabLabel {
+	font-size: 11px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* 絵文字：押しやすいよう大きめにして、6 個ずつ 4 段 */
+.grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 2px;
+}
+
+.emoji {
+	height: 50px;
+	padding: 0;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	font-size: 30px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.emoji:active {
+	background: #dcdcdc;
+}
+
+/* 画面の低い端末（初代 iPhone SE など）では、シートが画面からはみ出さないよう少し小さくする */
+@media (max-height: 620px) {
+	.picker {
+		gap: 6px;
+		padding: 6px;
+	}
+
+	.emoji {
+		height: 38px;
+		font-size: 26px;
+	}
+
+	.tab {
+		padding: 4px 0 2px;
+	}
+
+	.tabIcon {
+		font-size: 18px;
+	}
+}
