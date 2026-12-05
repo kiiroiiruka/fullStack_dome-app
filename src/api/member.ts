@@ -14,3 +14,10 @@ export type Member = {
  */
 export const fetchMe = async (): Promise<Member> =>
 	getJson("/api/me", "自分の情報の取得に失敗しました");
+
+// ほかの情報も持っているメンバーから、名前とアイコンだけを取り出す
+export const toMember = ({ memberId, name, iconUrl }: Member): Member => ({
+	memberId,
+	name,
+	iconUrl,
+});

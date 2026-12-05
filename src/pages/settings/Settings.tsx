@@ -1,22 +1,28 @@
 //設定ページ（個人アカウント設定・ホームの設定・通知設定）
 // 3つのまとまりは開いたり閉じたりできる（開け閉めは端末に覚えておく）
 // ホームの設定は代表者だけが変えられる（代表者ではない人には、見るだけにする）
-import { useIonToast, useIonViewWillEnter } from "@ionic/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchSettings, type Settings as SettingsData } from "@/api/settings"; //設定ページの API
+import { useIonToast } from "@ionic/react";
+import { useCallback } from "react";
+import { fetchSettings } from "@/api/settings"; //設定ページの API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる見出し付きの枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import HomeSettings from "@/components/settings/HomeSettings"; //ホームの設定
 import NotificationSettings from "@/components/settings/NotificationSettings"; //通知設定
 import ProfileCard from "@/components/settings/ProfileCard"; //個人アカウント設定
+import type { RunTask } from "@/components/settings/types"; //API を呼んでメッセージを出す関数の型
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
+import { useLoad } from "@/hooks/useLoad"; //画面を開くたびに読み込む
 import { useStoredOpen } from "@/hooks/useStoredOpen"; //見出しが開いているかを端末に覚える
 
 const Settings = () => {
-	// 設定ページの中身（null：まだ読み込み中）
-	const [settings, setSettings] = useState<SettingsData | null>(null);
-	// 読み込みに失敗したときのメッセージ
-	const [error, setError] = useState<string | null>(null);
+	// 設定ページの中身（null：まだ読み込み中）。画面を開くたびに読み込み直す
+	// （テンプレの編集ページなどから戻ってきたときに、名前が変わっているかもしれないため。失敗しても前の中身を出したまま）
+	const {
+		data: settings,
+		setData: setSettings,
+		error,
+		load,
+	} = useLoad(fetchSettings, "設定の読み込みに失敗しました");
 	const [presentToast] = useIonToast();
 	const [isProfileOpen, setIsProfileOpen] = useStoredOpen("settings-profile");
 	const [isHomeOpen, setIsHomeOpen] = useStoredOpen("settings-home");
@@ -24,36 +30,9 @@ const Settings = () => {
 		"settings-notification",
 	);
 
-	// 設定を取ってくる
-	const load = useCallback(async () => {
-		setError(null);
-		try {
-			setSettings(await fetchSettings());
-		} catch {
-			setError("設定の読み込みに失敗しました");
-		}
-	}, []);
-
-	// 画面を開いたときに読み込む
-	useEffect(() => {
-		load();
-	}, [load]);
-
-	// テンプレの編集ページなどから戻ってきたときは、読み込み直す（名前が変わっているかもしれないため）
-	// 失敗しても、前の中身を出したままにする
-	const hasEntered = useRef(false);
-	useIonViewWillEnter(() => {
-		if (hasEntered.current) {
-			fetchSettings()
-				.then(setSettings)
-				.catch(() => {});
-		}
-		hasEntered.current = true;
-	});
-
 	// API を呼んで、成功・失敗のメッセージを下に出す（成功したら true）
-	const run = useCallback(
-		async (task: () => Promise<void>, successMessage: string) => {
+	const run = useCallback<RunTask>(
+		async (task, successMessage) => {
 			try {
 				await task();
 				presentToast({

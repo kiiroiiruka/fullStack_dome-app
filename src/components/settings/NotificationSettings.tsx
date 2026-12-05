@@ -8,13 +8,13 @@ import {
 } from "@/api/settings"; //設定ページの API
 import styles from "./Settings.module.css";
 import ToggleRow from "./ToggleRow"; //名前と ON/OFF のスイッチ
+import type { RunTask } from "./types";
 
 //型
 type Props = {
 	notification: Notification;
 	onChange: (notification: Notification) => void; // 画面の中身を変えたいとき
-	// API を呼んで、成功・失敗のメッセージを出す（成功したら true）
-	run: (task: () => Promise<void>, successMessage: string) => Promise<boolean>;
+	run: RunTask; // API を呼んで、成功・失敗のメッセージを出す
 };
 
 //関数

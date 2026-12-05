@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Member } from "@/api/member"; //メンバーの型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
+import { useOnOpen } from "@/hooks/useOnOpen"; //シートが開いた瞬間に中身を入れ直す
 import styles from "./Template.module.css";
 
 //型
@@ -31,11 +32,7 @@ const MemberPickSheet = ({
 	const [checked, setChecked] = useState<string[]>(selectedIds);
 
 	// シートを開くたびに、今選ばれている人に戻す（開いた瞬間だけ。描くたびに戻すと選べなくなる）
-	const [wasOpen, setWasOpen] = useState(isOpen);
-	if (isOpen !== wasOpen) {
-		setWasOpen(isOpen);
-		if (isOpen) setChecked(selectedIds);
-	}
+	useOnOpen(isOpen, () => setChecked(selectedIds));
 
 	const toggle = (memberId: string, on: boolean) =>
 		setChecked((prev) =>

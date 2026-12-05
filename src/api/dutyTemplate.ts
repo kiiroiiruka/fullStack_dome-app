@@ -4,9 +4,9 @@
 // 共有の有無が ON のものだけ、担当ページにカードとして出る。
 // 米茶ポレは最初から入っている担当テンプレ（削除もできる）。
 // 変えられるのは代表者だけ（ほかの人が保存しようとすると 403 が返る）。
+import type { AssignmentRule } from "./assignment";
 import { getJson, sendJson } from "./client";
 import type { WorkImage } from "./duty";
-import type { AssignmentRule } from "./hostTemplate";
 import type { Member } from "./member";
 
 // 担当テンプレ1つ分

@@ -14,7 +14,7 @@ import {
 } from "@ionic/react";
 import { calendar, chevronForward, people } from "ionicons/icons";
 import { useState } from "react";
-import type { AssignmentMode, AssignmentRule } from "@/api/hostTemplate"; //担当順序の型
+import type { AssignmentMode, AssignmentRule } from "@/api/assignment"; //担当順序の型
 import type { Member } from "@/api/member"; //メンバーの型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
 import MemberPickSheet from "./MemberPickSheet"; //メンバーを選ぶシート

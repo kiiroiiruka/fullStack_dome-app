@@ -3,18 +3,22 @@
 // 保存は代表者だけができる（ほかの人は 403）。
 // 訓読会・祈祷会（最初からあるテンプレ）は、名前を変えられない。
 import { delay, HttpResponse, http } from "msw";
+import type { AssignmentRule } from "@/api/assignment";
 import {
-	type AssignmentRule,
 	type HostTemplate,
 	type HostTemplateChanges,
 	MAX_SECTION_BODY_LENGTH,
 	MAX_SECTION_TITLE_LENGTH,
 	MAX_TEMPLATE_TITLE_LENGTH,
 } from "@/api/hostTemplate";
-import type { Member } from "@/api/member";
+import { toMember } from "@/api/member";
 import { type MockDb, readDb, writeDb } from "../db";
-import { errorJson, readBody } from "../utils";
-import { forbidUnlessRepresentative, isRepresentative } from "./settings";
+import {
+	errorJson,
+	forbidUnlessRepresentative,
+	isRepresentative,
+	readBody,
+} from "../utils";
 
 const MODES: AssignmentRule["mode"][] = ["weekday", "rotation", "calendar"];
 
@@ -105,12 +109,9 @@ export const hostTemplateHandlers = [
 		const db = readDb();
 		const template = db.hostTemplateDetails[String(params.id)];
 		if (!template) return errorJson("テンプレが見つかりません", 404);
-		const members: Member[] = db.settings.members.map(
-			({ memberId, name, iconUrl }) => ({ memberId, name, iconUrl }),
-		);
 		return HttpResponse.json({
 			template,
-			members,
+			members: db.settings.members.map(toMember),
 			canEdit: isRepresentative(db),
 		});
 	}),

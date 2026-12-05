@@ -52,16 +52,6 @@
 	color: var(--ion-color-medium, #666666);
 }
 
-/* 入力欄の枠（Ionic の入力欄は中の余白が効かないので、外側の箱に余白を付ける） */
-.inputBox {
-	flex: 1;
-	min-width: 0;
-	padding: 0 12px;
-	border: 1px solid var(--ion-color-medium, #999999);
-	border-radius: 8px;
-	background: #ffffff;
-}
-
 /* 入力欄の上の名前 */
 .fieldLabel {
 	display: block;

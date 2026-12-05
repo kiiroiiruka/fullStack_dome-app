@@ -7,7 +7,9 @@ import {
 	MAX_SECTION_TITLE_LENGTH,
 	type ManuscriptSection,
 } from "@/api/hostTemplate"; //原稿の型と、文字数の上限
+import InputBox from "@/components/form/InputBox"; //入力欄の枠
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
+import { useOnOpen } from "@/hooks/useOnOpen"; //シートが開いた瞬間に中身を入れ直す
 import styles from "./Template.module.css";
 
 //型
@@ -24,14 +26,10 @@ const SectionEditSheet = ({ isOpen, section, onClose, onSave }: Props) => {
 	const [body, setBody] = useState("");
 
 	// シートを開いた瞬間に、編集する項目の中身を入れる（追加のときは空）
-	const [wasOpen, setWasOpen] = useState(isOpen);
-	if (isOpen !== wasOpen) {
-		setWasOpen(isOpen);
-		if (isOpen) {
-			setTitle(section?.title ?? "");
-			setBody(section?.body ?? "");
-		}
-	}
+	useOnOpen(isOpen, () => {
+		setTitle(section?.title ?? "");
+		setBody(section?.body ?? "");
+	});
 
 	const canSave = title.trim() !== "";
 
@@ -45,7 +43,7 @@ const SectionEditSheet = ({ isOpen, section, onClose, onSave }: Props) => {
 				<div className={styles.sheetFields}>
 					<div className={styles.field}>
 						<span className={styles.fieldLabel}>項目の名前</span>
-						<div className={styles.inputBox}>
+						<InputBox>
 							<IonInput
 								aria-label="項目の名前"
 								value={title}
@@ -53,11 +51,11 @@ const SectionEditSheet = ({ isOpen, section, onClose, onSave }: Props) => {
 								maxlength={MAX_SECTION_TITLE_LENGTH}
 								onIonInput={(event) => setTitle(event.detail.value ?? "")}
 							/>
-						</div>
+						</InputBox>
 					</div>
 					<div className={styles.field}>
 						<span className={styles.fieldLabel}>司会が読む文</span>
-						<div className={styles.inputBox}>
+						<InputBox>
 							<IonTextarea
 								aria-label="司会が読む文"
 								value={body}
@@ -66,7 +64,7 @@ const SectionEditSheet = ({ isOpen, section, onClose, onSave }: Props) => {
 								maxlength={MAX_SECTION_BODY_LENGTH}
 								onIonInput={(event) => setBody(event.detail.value ?? "")}
 							/>
-						</div>
+						</InputBox>
 					</div>
 				</div>
 			}

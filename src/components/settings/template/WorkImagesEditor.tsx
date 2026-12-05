@@ -6,6 +6,7 @@ import { arrowDown, arrowUp, image as imageIcon, trash } from "ionicons/icons";
 import { useRef, useState } from "react";
 import type { WorkImage } from "@/api/duty"; //作業内容の画像の型
 import { MAX_CAPTION_LENGTH, MAX_WORK_IMAGES } from "@/api/dutyTemplate"; //説明の長さと枚数の上限
+import InputBox from "@/components/form/InputBox"; //入力欄の枠
 import { resizeImage } from "@/utils/image"; //画像を小さくする
 import styles from "./Template.module.css";
 
@@ -78,7 +79,7 @@ const WorkImagesEditor = ({ images, disabled, onChange }: Props) => {
 							className={styles.workThumb}
 						/>
 						<div className={styles.workImageBody}>
-							<div className={styles.inputBox}>
+							<InputBox>
 								<IonInput
 									aria-label={`画像 ${index + 1} の説明`}
 									value={image.caption}
@@ -95,7 +96,7 @@ const WorkImagesEditor = ({ images, disabled, onChange }: Props) => {
 										)
 									}
 								/>
-							</div>
+							</InputBox>
 							{!disabled && (
 								<div className={styles.stepActions}>
 									<IonButton

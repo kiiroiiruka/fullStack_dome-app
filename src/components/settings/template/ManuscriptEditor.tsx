@@ -1,7 +1,7 @@
 //原稿の設定（会の進め方の項目を、上から順に線でつないで並べる）
 // 項目の名前を押すと、司会が読む文が開く。開いた項目の右下に「編集」「削除」を出す
 // 一番下の「追加する」で項目を足せる。並べ替えは上下の矢印で行う
-import { IonButton, IonIcon, useIonActionSheet } from "@ionic/react";
+import { IonButton, IonIcon } from "@ionic/react";
 import {
 	add,
 	arrowDown,
@@ -13,6 +13,7 @@ import {
 } from "ionicons/icons";
 import { useState } from "react";
 import type { ManuscriptSection } from "@/api/hostTemplate"; //原稿の型
+import { useConfirmSheet } from "@/hooks/useConfirmSheet"; //取り消せない操作の前の確認
 import SectionEditSheet from "./SectionEditSheet"; //項目を追加・編集するシート
 import styles from "./Template.module.css";
 
@@ -25,7 +26,7 @@ type Props = {
 
 //関数
 const ManuscriptEditor = ({ sections, disabled, onChange }: Props) => {
-	const [presentActionSheet] = useIonActionSheet();
+	const confirm = useConfirmSheet();
 	// 文を開いている項目の ID
 	const [openIds, setOpenIds] = useState<string[]>([]);
 	// シートで編集している項目（"new"：追加、null：閉じている）
@@ -47,17 +48,9 @@ const ManuscriptEditor = ({ sections, disabled, onChange }: Props) => {
 	};
 
 	const confirmDelete = (section: ManuscriptSection) =>
-		presentActionSheet({
-			header: `「${section.title}」を削除しますか？`,
-			buttons: [
-				{
-					text: "削除する",
-					role: "destructive",
-					handler: () => onChange(sections.filter((s) => s.id !== section.id)),
-				},
-				{ text: "やめる", role: "cancel" },
-			],
-		});
+		confirm(`「${section.title}」を削除しますか？`, "削除する", () =>
+			onChange(sections.filter((s) => s.id !== section.id)),
+		);
 
 	return (
 		<div>

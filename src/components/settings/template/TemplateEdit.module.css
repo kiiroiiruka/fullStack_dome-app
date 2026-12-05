@@ -1,4 +1,4 @@
-/* 司会テンプレの編集ページ */
+/* テンプレ（司会テンプレ・担当テンプレ）の編集ページの枠と、1つ分のまとまり */
 
 .section {
 	margin-bottom: 28px;
@@ -11,7 +11,7 @@
 	color: var(--ion-text-color, #222222);
 }
 
-/* 原稿の見出しと「原稿の共有」のスイッチを横に並べる */
+/* 見出しと右のスイッチを横に並べる */
 .headingRow {
 	display: flex;
 	align-items: center;
@@ -20,13 +20,13 @@
 	flex-wrap: wrap;
 }
 
-.shareToggle {
+.toggle {
 	font-size: 15px;
 	font-weight: 700;
 	color: var(--ion-color-primary, #3880ff);
 }
 
-.shareNote {
+.note {
 	margin: 4px 0 12px;
 	font-size: 12px;
 	line-height: 1.5;
@@ -39,14 +39,7 @@
 	color: var(--ion-color-danger, #c5000f);
 }
 
-.inputBox {
-	padding: 0 12px;
-	border: 1px solid var(--ion-color-medium, #999999);
-	border-radius: 8px;
-	background: #ffffff;
-}
-
-/* 下の「確定する」ボタン */
+/* 下の「作成する」「確定する」ボタン */
 .footer {
 	padding: 8px 16px calc(var(--ion-safe-area-bottom, 0px) + 8px);
 	background: #ffffff;

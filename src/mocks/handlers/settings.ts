@@ -12,7 +12,13 @@ import type {
 	Settings,
 } from "@/api/settings";
 import { type MockDb, readDb, writeDb } from "../db";
-import { errorJson, isDateKey, MY_ID, readBody } from "../utils";
+import {
+	errorJson,
+	forbidUnlessRepresentative,
+	isDateKey,
+	isRepresentative,
+	readBody,
+} from "../utils";
 
 const MAX_HOME_NAME_LENGTH = 20; // ホーム名の最大の長さ
 
@@ -21,10 +27,6 @@ const AUTHORITIES: HomeAuthority[] = [
 	"membersAll",
 	"temporaryAll",
 ];
-
-// 自分が代表者かどうか
-export const isRepresentative = (db: MockDb) =>
-	db.settings.representativeId === MY_ID;
 
 // メンバー1人分を返事の形にする（代表者はいつも公的予定を編集できる）
 const toMember = (
@@ -56,12 +58,6 @@ const toSettings = (db: MockDb): Settings => {
 			.sort((a, b) => Number(b.isRepresentative) - Number(a.isRepresentative)),
 	};
 };
-
-// 代表者でなければ 403 を返す（代表者なら null）
-export const forbidUnlessRepresentative = (db: MockDb) =>
-	isRepresentative(db)
-		? null
-		: errorJson("ホームの設定は代表者だけが変更できます", 403);
 
 // ユーザー ID として正しいか（英数字・ハイフン・下線の 3〜20 文字）
 const isUserId = (value: unknown): value is string =>

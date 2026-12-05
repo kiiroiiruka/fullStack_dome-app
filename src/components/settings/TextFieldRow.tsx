@@ -2,6 +2,7 @@
 // 入力を変えたときだけ「変更」を押せる。押すと onSave に新しい値を渡す
 import { IonButton, IonInput } from "@ionic/react";
 import { useEffect, useState } from "react";
+import InputBox from "@/components/form/InputBox"; //入力欄の枠
 import styles from "./Settings.module.css";
 
 //型
@@ -51,7 +52,7 @@ const TextFieldRow = ({
 		<div className={styles.field}>
 			<span className={styles.fieldLabel}>{label}</span>
 			<div className={styles.inputRow}>
-				<div className={styles.inputBox}>
+				<InputBox>
 					<IonInput
 						aria-label={label}
 						value={draft}
@@ -59,7 +60,7 @@ const TextFieldRow = ({
 						disabled={disabled}
 						onIonInput={(event) => setDraft(event.detail.value ?? "")}
 					/>
-				</div>
+				</InputBox>
 				<IonButton color="success" disabled={!canSave} onClick={handleSave}>
 					{buttonText}
 				</IonButton>

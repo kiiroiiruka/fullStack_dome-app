@@ -232,13 +232,6 @@
 	color: var(--ion-text-color, #222222);
 }
 
-.inputBox {
-	padding: 0 12px;
-	border: 1px solid var(--ion-color-medium, #999999);
-	border-radius: 8px;
-	background: #ffffff;
-}
-
 /* 作業内容の画像の一覧（左に小さな画像、右に説明と並べ替え・削除） */
 .workImages {
 	display: flex;

@@ -3,6 +3,7 @@
 // 保存は代表者だけができる（ほかの人は 403）。
 // 今日の担当者は、担当順序から決める（todayAssigneeIds）。担当ページの返事でも使う。
 import { delay, HttpResponse, http } from "msw";
+import type { AssignmentRule } from "@/api/assignment";
 import {
 	type DutyTemplate,
 	type DutyTemplateChanges,
@@ -10,12 +11,15 @@ import {
 	MAX_DUTY_TITLE_LENGTH,
 	MAX_WORK_IMAGES,
 } from "@/api/dutyTemplate";
-import type { AssignmentRule } from "@/api/hostTemplate";
-import type { Member } from "@/api/member";
+import { toMember } from "@/api/member";
 import { type MockDb, readDb, writeDb } from "../db";
-import { errorJson, readBody } from "../utils";
+import {
+	errorJson,
+	forbidUnlessRepresentative,
+	isRepresentative,
+	readBody,
+} from "../utils";
 import { isRule } from "./hostTemplate";
-import { forbidUnlessRepresentative, isRepresentative } from "./settings";
 
 // 1枚の画像の大きさの上限（文字数。端末で小さくしてから送るので、ふつうは超えない）
 const MAX_IMAGE_URL_LENGTH = 400_000;
@@ -126,12 +130,9 @@ export const dutyTemplateHandlers = [
 		const db = readDb();
 		const template = db.dutyTemplateDetails[String(params.id)];
 		if (!template) return errorJson("担当テンプレが見つかりません", 404);
-		const members: Member[] = db.settings.members.map(
-			({ memberId, name, iconUrl }) => ({ memberId, name, iconUrl }),
-		);
 		return HttpResponse.json({
 			template,
-			members,
+			members: db.settings.members.map(toMember),
 			canEdit: isRepresentative(db),
 		});
 	}),

@@ -12,6 +12,16 @@ export const MY_ID = "me";
 export const errorJson = (message: string, status: number) =>
 	HttpResponse.json({ message }, { status });
 
+// 自分が代表者かどうか（ホームの設定・テンプレを変えられるのは代表者だけ）
+export const isRepresentative = (db: MockDb) =>
+	db.settings.representativeId === MY_ID;
+
+// 代表者でなければ 403 を返す（代表者なら null）
+export const forbidUnlessRepresentative = (db: MockDb) =>
+	isRepresentative(db)
+		? null
+		: errorJson("ホームの設定は代表者だけが変更できます", 403);
+
 // 送られてきた本文を読む（JSON でなければ null）
 export const readBody = async <T>(request: Request): Promise<Partial<T>> =>
 	((await request.json().catch(() => null)) as Partial<T> | null) ?? {};

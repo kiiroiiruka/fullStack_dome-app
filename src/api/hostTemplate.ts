@@ -3,19 +3,9 @@
 // テンプレは「担当順序（誰がいつ司会をするか）」と「原稿（会の進め方）」でできている。
 // 訓読会・祈祷会は最初からあるテンプレで、名前は変えられない（isBuiltIn が true）。
 // 変えられるのは代表者だけ（ほかの人が保存しようとすると 403 が返る）。
+import type { AssignmentRule } from "./assignment";
 import { getJson, sendJson } from "./client";
 import type { Member } from "./member";
-
-// 担当の決め方
-// weekday：曜日ごとに担当を決める / rotation：人の順番で回す / calendar：カレンダーで日にちごとに決める
-export type AssignmentMode = "weekday" | "rotation" | "calendar";
-
-// 担当順序（決め方を切り替えても、ほかの決め方の中身は消さずに持っておく）
-export type AssignmentRule = {
-	mode: AssignmentMode;
-	weekdays: string[][]; // 曜日ごとの担当のメンバー ID（0：月 〜 6：日。1日に何人でもいい）
-	rotation: string[]; // 順番で回すときのメンバー ID の並び
-};
 
 // 原稿の項目1つ分（黙祷・家庭盟誓など）
 export type ManuscriptSection = {
