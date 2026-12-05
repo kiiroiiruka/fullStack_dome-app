@@ -19,7 +19,7 @@ import styles from "./NoticeHistory.module.css";
 
 //型
 type Props = {
-	notices: Notice[]; // その人のこれまでの連絡（古い順）
+	notices: Notice[]; // その人のこれまでの連絡（新しい順。上が一番新しい）
 	now: Date; // 今の時刻（「今日」「昨日」の表示と、選べる日付の最後に使う）
 	onOpenChange?: (isOpen: boolean) => void; // 見出しを開いたり閉じたりしたとき（既読にするかどうかに使う）
 };
@@ -38,7 +38,7 @@ const NoticeHistory = ({ notices, now, onOpenChange }: Props) => {
 			(date === null || toDateKey(new Date(notice.postedAt)) === date),
 	);
 
-	// 日付ごとにまとめる（古い順のまま）
+	// 日付ごとにまとめる（新しい順のまま。今日 → 昨日 → 12月3日… の順になる）
 	const groups: { dateKey: string; label: string; notices: Notice[] }[] = [];
 	for (const notice of shownNotices) {
 		const postedAt = new Date(notice.postedAt);

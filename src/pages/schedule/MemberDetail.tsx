@@ -19,12 +19,13 @@ import NoticeHistory from "@/components/schedule/detail/NoticeHistory"; //追加
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
+import { newestFirst } from "@/utils/notice"; //連絡を新しい順に並べる
 import styles from "./MemberDetail.module.css";
 
 // 画面に出すデータ
 type MemberData = {
 	member: MemberSchedule; // 今日の予定
-	notices: Notice[]; // これまでの追加の連絡（古い順）
+	notices: Notice[]; // これまでの追加の連絡（新しい順）
 };
 
 const MemberDetail = () => {
@@ -41,7 +42,7 @@ const MemberDetail = () => {
 				fetchMemberSchedule(memberId),
 				fetchMemberNotices(memberId),
 			]);
-			setData({ member, notices });
+			setData({ member, notices: newestFirst(notices) });
 		} catch {
 			setError("予定の読み込みに失敗しました");
 		}
