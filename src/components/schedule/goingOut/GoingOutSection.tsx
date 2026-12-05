@@ -1,6 +1,7 @@
 //「行ってきますの人」「おかえりなさいの人」の1つ分（見出し・「＋」ボタン・一覧）
 // 見出しの右の「＋」で追加する
 // 1件ずつ、上に期間（「12/1〜1/4」）を出してからカードを出す
+// 一覧は枠で囲み、高さを決めておく。3件目くらいからは枠の中だけスクロールする（画面1つに収まるように）
 // ※終わりの日を過ぎたものは、バックエンドが返さないので出ない
 import { IonButton, IonIcon } from "@ionic/react";
 import { add } from "ionicons/icons";
@@ -41,16 +42,18 @@ const GoingOutSection = ({
 				</IonButton>
 			</div>
 
-			{/* 一覧：期間とカード */}
-			{entries.map((entry) => (
-				<div key={entry.id} className={styles.entry}>
-					<p className={styles.period}>
-						{formatDateRange(entry.startDate, entry.endDate)}
-					</p>
-					<GoingOutCard entry={entry} onDelete={onDelete} />
-				</div>
-			))}
-			{entries.length === 0 && <p className={styles.empty}>{emptyText}</p>}
+			{/* 一覧：期間とカード（枠の中でスクロールする） */}
+			<div className={styles.list}>
+				{entries.map((entry) => (
+					<div key={entry.id} className={styles.entry}>
+						<p className={styles.period}>
+							{formatDateRange(entry.startDate, entry.endDate)}
+						</p>
+						<GoingOutCard entry={entry} onDelete={onDelete} />
+					</div>
+				))}
+				{entries.length === 0 && <p className={styles.empty}>{emptyText}</p>}
+			</div>
 		</section>
 	);
 };

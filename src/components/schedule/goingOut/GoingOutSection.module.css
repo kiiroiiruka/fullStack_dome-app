@@ -34,6 +34,20 @@
 	--ionicon-stroke-width: 64px; /* 線を太くする */
 }
 
+/* 一覧の枠。2件ぶんと少しの高さにしておき、3件目が少し見えることで、スクロールできるとわかるようにする */
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-height: 340px;
+	overflow-y: auto;
+	overscroll-behavior: contain; /* 枠の端までスクロールしても、画面全体は動かさない */
+	padding: 4px 8px 12px;
+	border: 1px solid #c9c9c9;
+	border-radius: 12px;
+	background: #f2f2f2;
+}
+
 .entry {
 	display: flex;
 	flex-direction: column;

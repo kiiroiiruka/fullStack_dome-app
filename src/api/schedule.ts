@@ -94,7 +94,7 @@ export const fetchMemberSchedule = async (
 	);
 
 /**
- * 1人分の、これまでの追加の連絡を取得する（その人の画面の「追加の連絡履歴」）
+ * 1人分の、これまでの追加の連絡を取得する（その人の画面の「全体に送った連絡の履歴」）
  * GET /api/members/{memberId}/notices
  */
 export const fetchMemberNotices = async (

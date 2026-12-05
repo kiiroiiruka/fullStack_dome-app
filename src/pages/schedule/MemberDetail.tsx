@@ -15,7 +15,7 @@ import {
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import DaySchedule from "@/components/schedule/common/DaySchedule"; //1日のスケジュール
-import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //追加の連絡履歴
+import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //全体に送った連絡の履歴
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -52,7 +52,7 @@ const MemberDetail = () => {
 		load();
 	}, [load]);
 
-	// 「追加の連絡履歴」の見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
+	// 「全体に送った連絡の履歴」の見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
 	const [isNoticesOpen, setIsNoticesOpen] = useState(true);
 
 	// この人の「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
@@ -108,7 +108,7 @@ const MemberDetail = () => {
 				now={now}
 			/>
 
-			{/* 過去の連絡の検索と、追加の連絡履歴 */}
+			{/* 過去の連絡の検索と、全体に送った連絡の履歴 */}
 			<NoticeHistory
 				notices={notices}
 				now={now}
