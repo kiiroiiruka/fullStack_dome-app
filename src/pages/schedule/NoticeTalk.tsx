@@ -9,6 +9,7 @@ import {
 	useIonViewDidEnter,
 	useIonViewWillLeave,
 } from "@ionic/react";
+import { megaphone } from "ionicons/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -153,6 +154,9 @@ const NoticeTalk = ({ mine = false }: Props) => {
 					<MessageForm
 						placeholder="例：今日は参加できません！"
 						label="全員に送る予定変更連絡"
+						title="予定が変わったら、全員に予定変更連絡を送る"
+						titleIcon={megaphone}
+						sendText="全員に送る"
 						maxLength={200}
 						onSend={sendNotice}
 					/>

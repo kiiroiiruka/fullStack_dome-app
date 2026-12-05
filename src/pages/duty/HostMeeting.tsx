@@ -4,7 +4,6 @@
 // ・最後の項目まで来たら「次へ」が「終了」になり、押すと担当ページに戻る
 // ・いちばん上に、今の時刻を秒まで出す
 // ・タイマーが設定された項目（全体祈祷 3分など）は、文の下にタイマーのボタンを出す
-// ・下の「前へ」「次へ」のすぐ上に、好きな分数のタイマーを出す
 import { IonButton, IonIcon, useIonRouter } from "@ionic/react";
 import { arrowBack, arrowForward, checkmark } from "ionicons/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +12,6 @@ import { fetchHostTemplate, type HostTemplate } from "@/api/hostTemplate"; //司
 import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
 import MeetingClock from "@/components/duty/host/MeetingClock"; //今の時刻
 import MeetingTimer from "@/components/duty/host/MeetingTimer"; //項目ごとのタイマー
-import MeetingTimerBar from "@/components/duty/host/MeetingTimerBar"; //下の、好きな分数のタイマー
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import styles from "./HostMeeting.module.css";
 
@@ -70,43 +68,39 @@ const HostMeeting = () => {
 			title={template ? template.title : "司会"}
 			footer={
 				template && (
-					<>
-						{/* 「前へ」「次へ」のすぐ上：好きな分数のタイマー */}
-						<MeetingTimerBar />
-						<div className={styles.footer}>
+					<div className={styles.footer}>
+						<IonButton
+							fill="outline"
+							className={styles.prevButton}
+							disabled={current === 0}
+							onClick={() => setCurrent((n) => n - 1)}
+						>
+							<IonIcon slot="start" icon={arrowBack} aria-hidden="true" />
+							前へ
+						</IonButton>
+						<span className={styles.progress}>
+							{sections.length === 0 ? 0 : current + 1} / {sections.length}
+						</span>
+						{isLast ? (
 							<IonButton
-								fill="outline"
-								className={styles.prevButton}
-								disabled={current === 0}
-								onClick={() => setCurrent((n) => n - 1)}
+								color="success"
+								className={styles.nextButton}
+								onClick={finish}
 							>
-								<IonIcon slot="start" icon={arrowBack} aria-hidden="true" />
-								前へ
+								<IonIcon slot="start" icon={checkmark} aria-hidden="true" />
+								終了
 							</IonButton>
-							<span className={styles.progress}>
-								{sections.length === 0 ? 0 : current + 1} / {sections.length}
-							</span>
-							{isLast ? (
-								<IonButton
-									color="success"
-									className={styles.nextButton}
-									onClick={finish}
-								>
-									<IonIcon slot="start" icon={checkmark} aria-hidden="true" />
-									終了
-								</IonButton>
-							) : (
-								<IonButton
-									color="success"
-									className={styles.nextButton}
-									onClick={() => setCurrent((n) => n + 1)}
-								>
-									次へ
-									<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
-								</IonButton>
-							)}
-						</div>
-					</>
+						) : (
+							<IonButton
+								color="success"
+								className={styles.nextButton}
+								onClick={() => setCurrent((n) => n + 1)}
+							>
+								次へ
+								<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
+							</IonButton>
+						)}
+					</div>
 				)
 			}
 		>

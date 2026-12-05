@@ -1,3 +1,25 @@
+/* 入力欄の上の説明（何を送る欄か）と、入力欄・ボタンの行を縦に並べる */
+.wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.title ion-icon {
+	font-size: 16px;
+	color: var(--ion-color-danger, #c5000f);
+}
+
 .form {
 	display: flex;
 	align-items: center;

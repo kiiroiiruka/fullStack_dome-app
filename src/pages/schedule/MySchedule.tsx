@@ -1,6 +1,7 @@
 //自分のスケホのページ（スケホの上のメニュー「自分の明日/今日のスケホ」を押すと開く）
 // 今日と明日の自分の予定（「編集する」で入力・変更できる）、自分がこれまでに送った連絡、全員への連絡の送信
 import { useIonToast, useIonViewWillEnter } from "@ionic/react";
+import { megaphone } from "ionicons/icons";
 import { useCallback, useState } from "react";
 import {
 	fetchMyNotices,
@@ -83,6 +84,9 @@ const MySchedule = () => {
 					<MessageForm
 						placeholder="例：今日は参加できません！"
 						label="全員に送る予定変更連絡"
+						title="予定が変わったら、全員に予定変更連絡を送る"
+						titleIcon={megaphone}
+						sendText="全員に送る"
 						maxLength={200}
 						onSend={sendNotice}
 					/>
