@@ -1,0 +1,113 @@
+//足りないもの1件分のカード（書いた人・何が足りないか・ボタン）
+// ボタンは、担当がいなければ「担当する」、自分が担当なら「担当中」（押すと担当をやめる）、
+// ほかの人が担当なら押せない「担当する」。担当がいれば、カードの下に「〇〇から 担当します！」を出す
+// 「担当中のタスク」では、ボタンを「補充した」にする（task）
+import { IonButton, IonIcon } from "@ionic/react";
+import { returnDownForward } from "ionicons/icons";
+import type { StockItem } from "@/api/stock"; //足りないもの1件分の型
+import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
+import NewBadge, {
+	newBadgeStyles,
+} from "@/components/schedule/common/NewBadge"; //「新着」の赤い丸
+import styles from "./StockCard.module.css";
+
+//型
+type Props = {
+	item: StockItem; // 足りないもの1件分
+	isBusy: boolean; // 通信中（ボタンを押せないようにする）
+	task?: boolean; // 「担当中のタスク」に出すか（ボタンを「補充した」にし、返答は出さない）
+	onTake: (item: StockItem) => void; // 「担当する」を押したとき
+	onRelease: (item: StockItem) => void; // 「担当中」を押したとき
+	onComplete: (item: StockItem) => void; // 「補充した」を押したとき
+};
+
+//関数
+const StockCard = ({
+	item,
+	isBusy,
+	task = false,
+	onTake,
+	onRelease,
+	onComplete,
+}: Props) => {
+	const { reporter, assignee } = item;
+
+	// 右のボタン
+	const button = task ? (
+		<IonButton
+			size="small"
+			className={styles.button}
+			disabled={isBusy}
+			onClick={() => onComplete(item)}
+		>
+			補充した
+		</IonButton>
+	) : item.isMine ? (
+		<IonButton
+			size="small"
+			color="danger"
+			className={styles.button}
+			disabled={isBusy}
+			onClick={() => onRelease(item)}
+		>
+			担当中
+		</IonButton>
+	) : (
+		// ほかの人が担当しているときは、押せない（薄く見える）
+		<IonButton
+			size="small"
+			className={styles.button}
+			disabled={isBusy || assignee !== null}
+			onClick={() => onTake(item)}
+		>
+			担当する
+		</IonButton>
+	);
+
+	return (
+		<div className={styles.item}>
+			<div className={newBadgeStyles.wrapper}>
+				<div
+					className={`${styles.card} ${item.isNew && !task ? newBadgeStyles.newCard : ""}`}
+				>
+					<MemberAvatar
+						name={reporter.name}
+						iconUrl={reporter.iconUrl}
+						size="small"
+					/>
+					<div className={styles.body}>
+						<span className={styles.by}>by {reporter.name}</span>
+						<p className={styles.message}>{item.message}</p>
+					</div>
+					{button}
+				</div>
+				{item.isNew && !task && <NewBadge />}
+			</div>
+
+			{/* 担当している人の返答（右に寄せて、矢印で返答だとわかるようにする） */}
+			{assignee && !task && (
+				<div className={styles.reply}>
+					<IonIcon
+						icon={returnDownForward}
+						className={styles.arrow}
+						aria-hidden="true"
+					/>
+					<span className={styles.replyLabel}>返答</span>
+					<div className={styles.replyCard}>
+						<MemberAvatar
+							name={assignee.name}
+							iconUrl={assignee.iconUrl}
+							size="xsmall"
+						/>
+						<span>
+							<strong>{assignee.name}</strong> から
+						</span>
+						<span className={styles.replyMessage}>担当します！</span>
+					</div>
+				</div>
+			)}
+		</div>
+	);
+};
+
+export default StockCard;

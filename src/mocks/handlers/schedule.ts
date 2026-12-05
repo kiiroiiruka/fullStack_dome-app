@@ -12,6 +12,7 @@ import { type MockDb, readDb, writeDb } from "../db";
 import { buildNotices, memberSchedules } from "../scheduleData";
 import { MY_ID, memberOf } from "../utils";
 import { countNewGoingOut } from "./goingOut";
+import { countNewStock } from "./stock";
 
 // 予定名・連絡の最大の長さ
 const MAX_TITLE_LENGTH = 20;
@@ -143,7 +144,7 @@ export const scheduleHandlers = [
 				db.mySchedules[today] !== undefined &&
 				db.mySchedules[tomorrow] !== undefined,
 			goingOut: countNewGoingOut(db),
-			stock: 1,
+			stock: countNewStock(db),
 			publicSchedule: 1,
 		});
 	}),

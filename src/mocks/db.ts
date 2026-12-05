@@ -10,7 +10,7 @@ import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
 import type { GoingOutKind } from "@/api/goingOut";
 import type { ScheduleEvent } from "@/api/schedule";
 import { toDateKey } from "@/utils/time";
-import { dateKeyFromToday } from "./utils";
+import { dateKeyFromToday, MY_ID } from "./utils";
 
 // ローカルストレージに保存するときの名前
 const STORAGE_KEY = "dormapp-mock-db";
@@ -42,9 +42,21 @@ export type MockDb = {
 		endDate: string;
 		message: string;
 	}[];
+	// 足りないもの（reporterId は書いた人、assigneeId は買ってくる担当の人。どちらも自分は "me"）
+	stockItems: {
+		id: string;
+		reporterId: string;
+		message: string;
+		reportedAt: string;
+		assigneeId: string | null;
+	}[];
 	// 自分がもう見たもの（「新着」の印を付けないもの）の ID
 	seenIds: { goingOut: string[]; stock: string[]; publicSchedule: string[] };
 };
+
+// 何時間前の日時（ISO 形式）。足りないものの最初のデータに使う
+const hoursAgo = (hours: number): string =>
+	new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
 // 最初のデータ。担当者の名前を myName と同じ「あなた」にすると、自分が担当のときの表示を試せる
 const initialDb: MockDb = {
@@ -124,6 +136,30 @@ const initialDb: MockDb = {
 			startDate: dateKeyFromToday(-20),
 			endDate: dateKeyFromToday(-15),
 			message: "出張に行ってきます", // もう終わったもの（一覧には出ない）
+		},
+	],
+	// 足りないもの（担当がいないもの・自分が担当のもの・ほかの人が担当のもの）
+	stockItems: [
+		{
+			id: "s1",
+			reporterId: "tanuki",
+			message: "トイレットペーパー残り少ない",
+			reportedAt: hoursAgo(1),
+			assigneeId: null,
+		},
+		{
+			id: "s2",
+			reporterId: "tanuki",
+			message: "塩の残り少ない",
+			reportedAt: hoursAgo(20),
+			assigneeId: MY_ID,
+		},
+		{
+			id: "s3",
+			reporterId: "tanuki",
+			message: "砂糖の残り少ない",
+			reportedAt: hoursAgo(30),
+			assigneeId: "shirokuma",
 		},
 	],
 	// 試しやすいように、メニューの件数がそれぞれ 2・1・1 になるようにしておく

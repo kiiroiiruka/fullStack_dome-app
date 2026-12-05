@@ -1,0 +1,79 @@
+.item {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* 黄色い、黒い線で囲んだカード（連絡のカードと同じ見た目） */
+.card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+}
+
+.body {
+	flex: 1;
+	min-width: 0;
+}
+
+.by {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.message {
+	margin: 4px 0 0;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--ion-text-color, #222222);
+	overflow-wrap: anywhere;
+}
+
+/* 右のボタン。上の「新着」の印と重ならないよう、カードの下側に寄せる */
+.button {
+	flex-shrink: 0;
+	align-self: flex-end;
+	min-width: 84px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+/* 返答：右に寄せた、矢印つきの小さいカード */
+.reply {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	align-self: flex-end;
+}
+
+.arrow {
+	font-size: 22px;
+	color: var(--app-border-dark);
+}
+
+.replyLabel {
+	font-size: 11px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.replyCard {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 6px;
+	background: var(--app-header-background);
+	font-size: 14px;
+	color: var(--ion-text-color, #222222);
+}
+
+.replyMessage {
+	font-weight: 700;
+}

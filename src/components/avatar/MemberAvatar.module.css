@@ -13,6 +13,16 @@
 }
 
 /* 大きさ */
+.xsmall {
+	width: 30px;
+	height: 30px;
+	border-width: 2px;
+}
+
+.xsmall .placeholder {
+	font-size: 16px;
+}
+
 .small {
 	width: 44px;
 	height: 44px;

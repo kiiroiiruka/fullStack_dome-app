@@ -4,9 +4,11 @@
 import { dutyHandlers } from "./duty"; //担当
 import { goingOutHandlers } from "./goingOut"; //行ってきます・ただいまの人
 import { scheduleHandlers } from "./schedule"; //スケホ（みんなの予定・連絡・自分のスケホ）
+import { stockHandlers } from "./stock"; //残りの在庫・材料
 
 export const handlers = [
 	...dutyHandlers,
 	...scheduleHandlers,
 	...goingOutHandlers,
+	...stockHandlers,
 ];

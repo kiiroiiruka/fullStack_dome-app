@@ -20,6 +20,7 @@ import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と�
 import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
 import MyScheduleEdit from "@/pages/schedule/MyScheduleEdit"; //自分のスケホを入力・編集するページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
+import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
 import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
 
@@ -64,6 +65,7 @@ const MainTabs = () => {
 				<Route path="schedule/mine" element={<MySchedule />} />
 				<Route path="schedule/mine/:day" element={<MyScheduleEdit />} />
 				<Route path="schedule/going-out" element={<GoingOut />} />
+				<Route path="schedule/stock" element={<Stock />} />
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />
