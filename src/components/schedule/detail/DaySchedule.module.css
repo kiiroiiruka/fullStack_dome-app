@@ -1,0 +1,39 @@
+/* 1日のスケジュール：黄色い、黒い線で囲んだ箱 */
+.day {
+	padding: 8px 6px 10px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 6px;
+	background: var(--app-header-background);
+}
+
+.dayHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 4px 6px;
+}
+
+.dayTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 午前・午後の帯（左に「午前」「午後」の文字） */
+.halfDay {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+.halfDayLabel {
+	flex-shrink: 0;
+	width: 30px;
+	padding-bottom: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}

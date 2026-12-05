@@ -14,9 +14,9 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-import MemberScheduleCard from "@/components/schedule/member/MemberScheduleCard"; //1人分の予定のカード
-import ScheduleMenu from "@/components/schedule/menu/ScheduleMenu"; //上のメニュー4つ
-import NoticeCard from "@/components/schedule/notice/NoticeCard"; //連絡1つ分のカード
+import NoticeCard from "@/components/schedule/common/NoticeCard"; //連絡1つ分のカード
+import MemberScheduleCard from "@/components/schedule/top/MemberScheduleCard"; //1人分の予定のカード
+import ScheduleMenu from "@/components/schedule/top/ScheduleMenu"; //上のメニュー4つ
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
