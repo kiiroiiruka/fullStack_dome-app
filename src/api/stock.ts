@@ -12,6 +12,7 @@ export type StockItem = {
 	message: string; // 何が足りないか（「塩の残り少ない」など）
 	reportedAt: string; // 書いた日時（ISO 形式）
 	assignee: Member | null; // 買ってくる担当の人（まだいなければ null）
+	assigneeMessage: string | null; // 担当した人が、書いた人に送った一言（担当がいなければ null）
 	isMine: boolean; // 自分が担当しているか
 	isNew: boolean; // まだ見ていないか（「新着」の印）
 };
@@ -36,14 +37,18 @@ export const postStockItem = async (message: string): Promise<StockItem> =>
 	sendJson("POST", "/api/stock", { message }, "追加に失敗しました");
 
 /**
- * 自分が買ってくる担当になる（ほかの人がもう担当していたら 409 が返る）
- * POST /api/stock/{id}/assignee
+ * 自分が買ってくる担当になり、書いた人に一言を送る（ほかの人がもう担当していたら 409 が返る）
+ * POST /api/stock/{id}/assignee　本文：{ message: "明日買ってきます👍" }
+ * 一言は1〜15文字（絵文字は1つで1文字）
  */
-export const takeStockItem = async (id: string): Promise<StockItem> =>
+export const takeStockItem = async (
+	id: string,
+	message: string,
+): Promise<StockItem> =>
 	sendJson(
 		"POST",
 		`/api/stock/${encodeURIComponent(id)}/assignee`,
-		undefined,
+		{ message },
 		"担当にできませんでした",
 	);
 

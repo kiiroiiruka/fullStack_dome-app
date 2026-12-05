@@ -7,6 +7,7 @@ import {
 	useIonViewWillEnter,
 	useIonViewWillLeave,
 } from "@ionic/react";
+import { chatbubbleEllipses } from "ionicons/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	deleteNoticeReply,
@@ -23,9 +24,9 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
+import QuickReplySheet from "@/components/modal/QuickReplySheet"; //一言や絵文字を書いて送るシート
 import NoticeCard from "@/components/schedule/common/NoticeCard"; //連絡1つ分のカード
 import MemberScheduleCard from "@/components/schedule/top/MemberScheduleCard"; //1人分の予定のカード
-import NoticeReplySheet from "@/components/schedule/top/NoticeReplySheet"; //連絡に返答するシート
 import ScheduleMenu from "@/components/schedule/top/ScheduleMenu"; //上のメニュー4つ（押すとそれぞれの画面を開く）
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
@@ -254,10 +255,22 @@ const Schedule = () => {
 			</FoldSection>
 
 			{/* 「反応する」を押したときの、返答を書くシート */}
-			<NoticeReplySheet
-				notice={replyTarget}
+			<QuickReplySheet
+				isOpen={replyTarget !== null}
+				title="連絡に反応する"
+				icon={chatbubbleEllipses}
+				quote={
+					replyTarget && {
+						name: replyTarget.memberName,
+						message: replyTarget.message,
+					}
+				}
+				placeholder="一言を書く（例：了解です！）"
+				sendText="返答を送る"
 				onClose={() => setReplyTarget(null)}
-				onSend={sendReply}
+				onSend={(message) =>
+					replyTarget ? sendReply(replyTarget, message) : Promise.resolve(false)
+				}
 			/>
 		</PageLayout>
 	);

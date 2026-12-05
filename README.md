@@ -79,9 +79,9 @@ npm run dev
 │   │   │   ├── host/   # 司会
 │   │   │   └── tea/    # 米茶ポレ
 │   │   ├── edit/       # 同時に1人しか編集できないものの、今編集している人と編集ボタン（EditLock）
-│   │   ├── form/       # 入力欄（MessageForm：1行の入力欄と送信ボタン、DateRangeInputs：いつから・いつまで）
+│   │   ├── form/       # 入力欄（MessageForm：1行の入力欄と送信ボタン、DateRangeInputs：いつから・いつまで、EmojiPicker：絵文字を選ぶ）
 │   │   ├── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
-│   │   ├── modal/      # 下から出てくるシート（BottomSheet）
+│   │   ├── modal/      # 下から出てくるシート（BottomSheet、QuickReplySheet：一言や絵文字を書いて送る）
 │   │   ├── schedule/   # スケホの部品（中身の案内は schedule/README.md）
 │   │   │   ├── common/ # 2つ以上の画面で使う部品（時間の帯・1日のスケジュール・夕飯の有り／無し・新着の印・連絡のカードと履歴）
 │   │   │   ├── top/    # スケホのトップ画面だけで使う部品（上のメニュー4つ・みんなの予定の1人分のカード・連絡に返答するシート）
@@ -154,7 +154,7 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 | POST     | `/api/going-out/seen`                       | 行ってきます・おかえりなさいを見たことにする（`{ "ids": ["g1"] }`）                                                                                                                                                                                      |
 | GET      | `/api/stock`                                | 足りないものの一覧（書いた人・担当の人 `assignee`・自分が担当か `isMine`・新着 `isNew`。新しい順）                                                                                                                                                       |
 | POST     | `/api/stock`                                | 足りないものを書く（`{ "message": "醤油がなくなりそう" }`。1〜50文字）                                                                                                                                                                                   |
-| POST     | `/api/stock/{id}/assignee`                  | 自分が買ってくる担当になる（ほかの人が担当していたら 409）                                                                                                                                                                                               |
+| POST     | `/api/stock/{id}/assignee`                  | 自分が買ってくる担当になり、書いた人に一言を送る（`{ "message": "明日買ってきます👍" }`。1〜15文字。ほかの人が担当していたら 409）                                                                                                                       |
 | DELETE   | `/api/stock/{id}/assignee`                  | 担当をやめる（自分が担当のときだけ）                                                                                                                                                                                                                     |
 | POST     | `/api/stock/{id}/done`                      | 補充した（一覧から消える。自分が担当のときだけ）                                                                                                                                                                                                         |
 | POST     | `/api/stock/seen`                           | 足りないものを見たことにする（`{ "ids": ["s1"] }`）                                                                                                                                                                                                      |

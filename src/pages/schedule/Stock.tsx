@@ -1,7 +1,8 @@
 //残りの在庫・材料のページ（スケホの上のメニュー「残りの在庫・材料」を押すと開く）
-// 足りないものの一覧（「担当する」で、買ってくる担当になる）と、自分が担当しているもの（「補充した」で一覧から消える）
+// 足りないものの一覧（「担当する」で、書いた人への一言を添えて、買ってくる担当になる）と、自分が担当しているもの（「補充した」で一覧から消える）
 // 画面の下の入力欄から、足りないものを書ける
 import { useIonAlert, useIonToast, useIonViewWillLeave } from "@ionic/react";
+import { handRight } from "ionicons/icons";
 import { useState } from "react";
 import {
 	completeStockItem,
@@ -14,6 +15,7 @@ import {
 } from "@/api/stock"; //在庫・材料に関する API
 import MessageForm from "@/components/form/MessageForm"; //1行の入力欄と送信ボタン
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
+import QuickReplySheet from "@/components/modal/QuickReplySheet"; //一言や絵文字を書いて送るシート
 import StockCard from "@/components/schedule/stock/StockCard"; //足りないもの1件分のカード
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useLoad } from "@/hooks/useLoad"; //画面を開くたびに読み込む
@@ -45,12 +47,12 @@ const Stock = () => {
 		),
 	);
 
-	// 1件を通信で変える（変わったものに入れ替える。null が返れば一覧から消す）
+	// 1件を通信で変える（変わったものに入れ替える。null が返れば一覧から消す。うまくいったら true）
 	const update = async (
 		item: StockItem,
 		request: () => Promise<StockItem | null>,
 		doneMessage: string,
-	) => {
+	): Promise<boolean> => {
 		setBusyId(item.id);
 		try {
 			const updated = await request();
@@ -65,6 +67,7 @@ const Stock = () => {
 					) ?? null,
 			);
 			presentToast({ message: doneMessage, duration: 2000, color: "success" });
+			return true;
 		} catch (e) {
 			presentToast({
 				message: e instanceof Error ? e.message : "うまくいきませんでした",
@@ -73,13 +76,17 @@ const Stock = () => {
 			});
 			// ほかの人が先に担当したときなどのために、一覧を新しくする
 			load();
+			return false;
 		} finally {
 			setBusyId(null);
 		}
 	};
 
-	const take = (item: StockItem) =>
-		update(item, () => takeStockItem(item.id), "担当しました");
+	// 「担当する」を押したもの（一言を書くシートを出しているあいだだけ入る）
+	const [takeTarget, setTakeTarget] = useState<StockItem | null>(null);
+	// シートで一言を書いて送ったら、担当になる
+	const take = (item: StockItem, message: string) =>
+		update(item, () => takeStockItem(item.id, message), "担当しました");
 
 	// 担当をやめるときは、押しまちがいでないか確かめる
 	const release = (item: StockItem) =>
@@ -131,7 +138,7 @@ const Stock = () => {
 
 	const myTasks = (items ?? []).filter((i) => i.isMine);
 	const cardProps = {
-		onTake: take,
+		onTake: setTakeTarget,
 		onRelease: release,
 		onComplete: complete,
 	};
@@ -194,6 +201,29 @@ const Stock = () => {
 					</div>
 				</>
 			)}
+
+			{/* 「担当する」を押したときの、書いた人への一言を書くシート */}
+			<QuickReplySheet
+				isOpen={takeTarget !== null}
+				title="担当する"
+				icon={handRight}
+				quote={
+					takeTarget && {
+						name: `by ${takeTarget.reporter.name}`,
+						message: takeTarget.message,
+					}
+				}
+				placeholder="一言を書く（例：明日買ってきます！）"
+				sendText="一言送って自分が引き受ける"
+				initialMessage="担当します！"
+				// 在庫では一言だけでいいので、絵文字の欄は出さない
+				showEmoji={false}
+				inputLabel="一言"
+				onClose={() => setTakeTarget(null)}
+				onSend={(message) =>
+					takeTarget ? take(takeTarget, message) : Promise.resolve(false)
+				}
+			/>
 		</PageLayout>
 	);
 };

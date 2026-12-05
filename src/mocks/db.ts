@@ -56,6 +56,7 @@ export type MockDb = {
 		message: string;
 		reportedAt: string;
 		assigneeId: string | null;
+		assigneeMessage?: string | null; // 担当した人の一言（前に保存したものにはない）
 	}[];
 	// 公的な予定表の予定
 	publicEvents: {
@@ -172,6 +173,7 @@ const initialDb: MockDb = {
 			message: "塩の残り少ない",
 			reportedAt: hoursAgo(20),
 			assigneeId: MY_ID,
+			assigneeMessage: "今日買ってきます！",
 		},
 		{
 			id: "s3",
@@ -179,6 +181,7 @@ const initialDb: MockDb = {
 			message: "砂糖の残り少ない",
 			reportedAt: hoursAgo(30),
 			assigneeId: "shirokuma",
+			assigneeMessage: "明日行きます🛒",
 		},
 	],
 	// 公的な予定表（何日も続く予定もある）

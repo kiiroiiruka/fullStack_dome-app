@@ -1,10 +1,13 @@
 //「残りの在庫・材料」の仮のバックエンドの返事（MSW のハンドラー）
 import { delay, HttpResponse, http } from "msw";
 import type { StockItem } from "@/api/stock";
+import { countChars } from "@/utils/text";
 import { type MockDb, readDb, writeDb } from "../db";
 import { errorJson, MY_ID, memberOf, readBody, readIds } from "../utils";
 
 const MAX_MESSAGE_LENGTH = 50; // 足りないものの最大の長さ
+const MAX_ASSIGNEE_MESSAGE_LENGTH = 15; // 担当するときの一言の最大の長さ（絵文字は1つで1文字）
+const DEFAULT_ASSIGNEE_MESSAGE = "担当します！"; // 一言がない（前に保存した）ときの一言
 
 // 保存しているものを、返事の形にする（自分が書いたものは、自分にとって新着ではない）
 const toItem = (
@@ -16,6 +19,9 @@ const toItem = (
 	message: record.message,
 	reportedAt: record.reportedAt,
 	assignee: record.assigneeId ? memberOf(db, record.assigneeId) : null,
+	assigneeMessage: record.assigneeId
+		? (record.assigneeMessage ?? DEFAULT_ASSIGNEE_MESSAGE)
+		: null,
 	isMine: record.assigneeId === MY_ID,
 	isNew: record.reporterId !== MY_ID && !db.seenIds.stock.includes(record.id),
 });
@@ -71,8 +77,8 @@ export const stockHandlers = [
 		return new HttpResponse(null, { status: 204 });
 	}),
 
-	// 自分が担当になる（ほかの人が担当していたら 409）
-	http.post("/api/stock/:id/assignee", async ({ params }) => {
+	// 自分が担当になり、書いた人に一言を送る（本文：{ message: "明日買ってきます👍" }。ほかの人が担当していたら 409）
+	http.post("/api/stock/:id/assignee", async ({ params, request }) => {
 		await delay(400);
 		const db = readDb();
 		const record = findItem(db, params.id);
@@ -81,7 +87,16 @@ export const stockHandlers = [
 			const name = memberOf(db, record.assigneeId).name;
 			return errorJson(`${name}がもう担当しています`, 409);
 		}
+		const body = await readBody<{ message?: unknown }>(request);
+		const message = typeof body.message === "string" ? body.message.trim() : "";
+		if (message === "" || countChars(message) > MAX_ASSIGNEE_MESSAGE_LENGTH) {
+			return errorJson(
+				`一言は1〜${MAX_ASSIGNEE_MESSAGE_LENGTH}文字で書いてください`,
+				400,
+			);
+		}
 		record.assigneeId = MY_ID;
+		record.assigneeMessage = message;
 		writeDb(db);
 		return HttpResponse.json(toItem(db, record));
 	}),
@@ -96,6 +111,7 @@ export const stockHandlers = [
 			return errorJson("自分が担当のときだけやめられます", 403);
 		}
 		record.assigneeId = null;
+		record.assigneeMessage = null;
 		writeDb(db);
 		return HttpResponse.json(toItem(db, record));
 	}),

@@ -1,11 +1,18 @@
 //足りないもの1件分のカード（書いた人・何が足りないか・ボタン）
 // ボタンは、担当がいなければ「担当する」、自分が担当なら「担当中」（押すと担当をやめる）、
-// ほかの人が担当なら押せない「担当する」。担当がいれば、カードの下に「〇〇から 担当します！」を出す
+// ほかの人が担当なら押せない「担当する」。担当がいれば、カードの下に「〇〇から 一言」を出す（一言は担当するときに書く）
 // 「担当中のタスク」では、ボタンを「補充した」にする（task）
-import { IonButton, IonIcon } from "@ionic/react";
-import { returnDownForward } from "ionicons/icons";
+// ボタンは押しやすいよう、カードの右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
+import { IonIcon } from "@ionic/react";
+import {
+	checkmarkCircle,
+	handRight,
+	person,
+	returnDownForward,
+} from "ionicons/icons";
 import type { StockItem } from "@/api/stock"; //足りないもの1件分の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
+import SquareButton from "@/components/button/SquareButton"; //大きめの正方形のボタン
 import NewBadge, {
 	newBadgeStyles,
 } from "@/components/schedule/common/NewBadge"; //「新着」の赤い丸
@@ -34,34 +41,28 @@ const StockCard = ({
 
 	// 右のボタン
 	const button = task ? (
-		<IonButton
-			size="small"
-			className={styles.button}
+		<SquareButton
+			icon={checkmarkCircle}
+			label="補充した"
 			disabled={isBusy}
 			onClick={() => onComplete(item)}
-		>
-			補充した
-		</IonButton>
+		/>
 	) : item.isMine ? (
-		<IonButton
-			size="small"
+		<SquareButton
+			icon={person}
+			label="担当中"
 			color="danger"
-			className={styles.button}
 			disabled={isBusy}
 			onClick={() => onRelease(item)}
-		>
-			担当中
-		</IonButton>
+		/>
 	) : (
 		// ほかの人が担当しているときは、押せない（薄く見える）
-		<IonButton
-			size="small"
-			className={styles.button}
+		<SquareButton
+			icon={handRight}
+			label="担当する"
 			disabled={isBusy || assignee !== null}
 			onClick={() => onTake(item)}
-		>
-			担当する
-		</IonButton>
+		/>
 	);
 
 	return (
@@ -102,7 +103,7 @@ const StockCard = ({
 						<span>
 							<strong>{assignee.name}</strong> から
 						</span>
-						<span className={styles.replyMessage}>担当します！</span>
+						<span className={styles.replyMessage}>{item.assigneeMessage}</span>
 					</div>
 				</div>
 			)}

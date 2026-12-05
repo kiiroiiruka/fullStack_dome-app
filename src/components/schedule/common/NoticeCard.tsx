@@ -2,10 +2,11 @@
 // まだ読んでいない連絡には、右上に「新着」の印を付ける
 // 「反応する」ボタンは、押しやすいよう右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
 // 反応は1つの連絡に1人1回。自分がもう反応した連絡では、同じ場所のボタンが「反応を消す」に変わる
-import { IonButton, IonIcon } from "@ionic/react";
+import { IonIcon } from "@ionic/react";
 import { closeCircle, happy, returnDownForward } from "ionicons/icons";
 import type { Notice, NoticeReply } from "@/api/schedule"; //連絡1つ分の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
+import SquareButton from "@/components/button/SquareButton"; //大きめの正方形のボタン
 import NewBadge, {
 	newBadgeStyles,
 } from "@/components/schedule/common/NewBadge"; //「新着」の赤い丸
@@ -48,27 +49,18 @@ const NoticeCard = ({ notice, onReact, onRemoveReact }: Props) => {
 					{onReact &&
 						!notice.isMine &&
 						(myReply ? (
-							<IonButton
+							<SquareButton
+								icon={closeCircle}
+								label="反応を消す"
 								color="medium"
-								className={styles.react}
 								onClick={() => onRemoveReact?.(notice, myReply)}
-							>
-								<span className={styles.reactInner}>
-									<IonIcon icon={closeCircle} aria-hidden="true" />
-									<span>反応を消す</span>
-								</span>
-							</IonButton>
+							/>
 						) : (
-							<IonButton
-								className={styles.react}
+							<SquareButton
+								icon={happy}
+								label="反応する"
 								onClick={() => onReact(notice)}
-							>
-								{/* アイコンの下に文字を置く */}
-								<span className={styles.reactInner}>
-									<IonIcon icon={happy} aria-hidden="true" />
-									<span>反応する</span>
-								</span>
-							</IonButton>
+							/>
 						))}
 				</div>
 				{!notice.isRead && <NewBadge />}

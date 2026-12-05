@@ -34,16 +34,6 @@
 	overflow-wrap: anywhere;
 }
 
-/* 右のボタン。上の「新着」の印と重ならないよう、カードの下側に寄せる */
-.button {
-	flex-shrink: 0;
-	align-self: flex-end;
-	min-width: 84px;
-	margin: 0;
-	font-size: 13px;
-	font-weight: 700;
-}
-
 /* 返答：右に寄せた、矢印つきの小さいカード */
 .reply {
 	display: flex;
