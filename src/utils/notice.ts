@@ -8,3 +8,10 @@ import type { Notice } from "@/api/schedule"; //連絡1つ分の型
  */
 export const newestFirst = (notices: Notice[]): Notice[] =>
 	[...notices].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+
+/**
+ * 連絡を古い順（上が古く、一番下が最新）に並べる
+ * 全体の連絡履歴のページで、LINE のトーク画面のように並べるときに使う
+ */
+export const oldestFirst = (notices: Notice[]): Notice[] =>
+	[...notices].sort((a, b) => a.postedAt.localeCompare(b.postedAt));

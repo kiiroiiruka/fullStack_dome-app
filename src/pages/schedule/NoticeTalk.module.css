@@ -1,0 +1,12 @@
+/* トーク画面の背景（LINE のように、一面に色を敷く） */
+.talk {
+	--background: #b3ecc8;
+}
+
+/* 絞り込んだときの件数 */
+.found {
+	margin: 0 0 8px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}

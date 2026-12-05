@@ -9,7 +9,7 @@ import {
 	IonTitle,
 	IonToolbar,
 } from "@ionic/react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import HeaderIcon from "@/components/layout/HeaderIcon"; //右上のアイコン
 
 //型
@@ -18,10 +18,21 @@ type Props = {
 	backHref?: string; // 指定すると戻るボタンを表示する（履歴がないときはこのパスに戻る）
 	children: ReactNode; // 画面の中身
 	footer?: ReactNode; // 画面の下に固定して出すもの（入力欄と送信ボタンなど）。スクロールしても動かない
+	subHeader?: ReactNode; // ヘッダーのすぐ下に固定して出すもの（検索欄など）。スクロールしても動かない
+	contentClassName?: string; // 本文の枠に付けるクラス（背景の色を変えるときなど）
+	contentRef?: Ref<HTMLIonContentElement>; // 本文の枠（一番下までスクロールするときなどに使う）
 };
 
 //関数
-const PageLayout = ({ title, backHref, children, footer }: Props) => {
+const PageLayout = ({
+	title,
+	backHref,
+	children,
+	footer,
+	subHeader,
+	contentClassName,
+	contentRef,
+}: Props) => {
 	return (
 		// IonPage：1画面分の枠。ページ切り替えのアニメーションはこの単位で動く
 		<IonPage>
@@ -41,9 +52,18 @@ const PageLayout = ({ title, backHref, children, footer }: Props) => {
 						<HeaderIcon />
 					</IonButtons>
 				</IonToolbar>
+				{subHeader && (
+					<IonToolbar className="app-subheader">{subHeader}</IonToolbar>
+				)}
 			</IonHeader>
 			{/* ion-padding：Ionic が用意している余白のクラス */}
-			<IonContent className="ion-padding">{children}</IonContent>
+			<IonContent
+				ref={contentRef}
+				// 戻るボタンのあるページ（サブ画面）にはタブバーがないので、下の余白を小さくする（index.css）
+				className={`ion-padding ${backHref ? "app-subpage" : ""} ${contentClassName ?? ""}`}
+			>
+				{children}
+			</IonContent>
 			{footer && <IonFooter className="app-footer">{footer}</IonFooter>}
 		</IonPage>
 	);

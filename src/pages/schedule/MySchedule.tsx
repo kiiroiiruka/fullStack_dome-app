@@ -11,17 +11,16 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import MessageForm from "@/components/form/MessageForm"; //全員への連絡を送る入力欄
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //全体に送った連絡の履歴
+import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「全体に送った連絡履歴を見る」のボタン
 import MyDayCard from "@/components/schedule/mine/MyDayCard"; //自分の今日／明日のスケホの箱
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
-import { newestFirst } from "@/utils/notice"; //連絡を新しい順に並べる
 
 // 画面に出すデータ
 type MyScheduleData = {
 	today: MyDaySchedule; // 今日の自分のスケホ
 	tomorrow: MyDaySchedule; // 明日の自分のスケホ
-	notices: Notice[]; // 自分がこれまでに送った連絡（新しい順）
+	notices: Notice[]; // 自分がこれまでに全体に送った連絡（件数を出すのに使う）
 };
 
 const MySchedule = () => {
@@ -38,7 +37,7 @@ const MySchedule = () => {
 				fetchMySchedule("tomorrow"),
 				fetchMyNotices(),
 			]);
-			setData({ today, tomorrow, notices: newestFirst(notices) });
+			setData({ today, tomorrow, notices });
 		} catch {
 			setError("自分のスケホの読み込みに失敗しました");
 		}
@@ -50,12 +49,12 @@ const MySchedule = () => {
 		load();
 	});
 
-	// 全員に連絡を送る（送れたら、連絡履歴の一番上に足す）
+	// 全員に連絡を送る（送れたら、連絡履歴の件数に足す）
 	const sendNotice = async (message: string): Promise<boolean> => {
 		try {
 			const notice = await postNotice(message);
 			setData(
-				(prev) => prev && { ...prev, notices: [notice, ...prev.notices] },
+				(prev) => prev && { ...prev, notices: [...prev.notices, notice] },
 			);
 			presentToast({
 				message: "全員に送りました",
@@ -94,8 +93,11 @@ const MySchedule = () => {
 				<>
 					<MyDayCard day="today" schedule={data.today} now={now} />
 					<MyDayCard day="tomorrow" schedule={data.tomorrow} now={now} />
-					{/* 自分がこれまでに送った連絡（文字と日付で探せる） */}
-					<NoticeHistory notices={data.notices} now={now} />
+					{/* 自分がこれまでに全体に送った連絡の履歴への入口 */}
+					<NoticeHistoryLink
+						href="/tabs/schedule/mine/notices"
+						count={data.notices.length}
+					/>
 				</>
 			)}
 		</PageLayout>

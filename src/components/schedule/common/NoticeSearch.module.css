@@ -1,0 +1,27 @@
+/* 過去の連絡の検索と、カレンダーのボタン */
+.searchRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* ヘッダーの中に置くと、Ionic が上 1px・下 15px の余白にするので、上下をそろえて上書きする */
+.searchRow ion-searchbar.search {
+	flex: 1;
+	padding: 6px 0;
+}
+
+.calendarButton {
+	--color: var(--app-border-dark);
+	margin: 0;
+	font-size: 18px;
+}
+
+.dateChip {
+	margin: 0 0 8px;
+}
+
+/* 日付を選ぶカレンダー */
+.datetime {
+	margin: 0 auto;
+}

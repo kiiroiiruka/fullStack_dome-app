@@ -45,6 +45,17 @@
 	background: var(--ion-background-color, #ffffff);
 }
 
+/* ヘッダーのすぐ下に固定して出す段（全体の連絡履歴の検索欄など） */
+.app-subheader {
+	--background: var(--ion-background-color, #ffffff);
+	--padding-start: 8px;
+	--padding-end: 8px;
+	/* 下の区切り線は、段の背景の側に引く（ページを戻るときの動きに合わせて、背景と一緒に消えるように） */
+	--border-width: 0 0 1px;
+	--border-style: solid;
+	--border-color: #dddddd;
+}
+
 /* ページ名を左寄せにする（iPhone では Ionic が中央寄せにするため、上書きする） */
 .app-title-start {
 	text-align: start;
@@ -132,6 +143,11 @@ ion-tab-bar.tab-bar-hidden {
 /*--ion-safe-area-bottom分の余白を下に作ることでfooterが隠れないようにしている*/
 ion-tabs ion-content.ion-padding {
 	--padding-bottom: calc(var(--ion-safe-area-bottom, 0px) + 96px);
+}
+
+/* サブ画面（戻るボタンのあるページ）ではタブバーが隠れるので、下の余白はふつうの大きさにする */
+ion-tabs ion-content.ion-padding.app-subpage {
+	--padding-bottom: calc(var(--ion-safe-area-bottom, 0px) + 16px);
 }
 
 /*

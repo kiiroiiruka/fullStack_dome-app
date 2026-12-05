@@ -1,31 +1,29 @@
 //1人分の予定と連絡のページ（スケホの「今日のみんなの予定」のカードを押すと開く）
-// 1日のスケジュールと、その人のこれまでの追加の連絡を、文字と日付で探せる
+// 1日のスケジュールと、その人が全体に送った連絡の履歴への入口（履歴そのものは NoticeTalk のページで出す）
 // ここではデータの読み込みと「新着」の既読だけを行い、中身は components/schedule/common/ の部品で出す
-import { useIonViewWillLeave } from "@ionic/react";
-import { useCallback, useEffect, useState } from "react";
+import { useIonViewWillEnter, useIonViewWillLeave } from "@ionic/react";
+import { useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
 	fetchMemberNotices,
 	fetchMemberSchedule,
 	type MemberSchedule,
-	markNoticesRead,
 	markSchedulesSeen,
 	type Notice,
 } from "@/api/schedule"; //スケホに関する API
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import DaySchedule from "@/components/schedule/common/DaySchedule"; //1日のスケジュール
-import NoticeHistory from "@/components/schedule/common/NoticeHistory"; //全体に送った連絡の履歴
+import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「全体に送った連絡履歴を見る」のボタン
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
-import { newestFirst } from "@/utils/notice"; //連絡を新しい順に並べる
 import styles from "./MemberDetail.module.css";
 
 // 画面に出すデータ
 type MemberData = {
 	member: MemberSchedule; // 今日の予定
-	notices: Notice[]; // これまでの追加の連絡（新しい順）
+	notices: Notice[]; // これまでに全体に送った連絡（件数と、まだ読んでいない数を出すのに使う）
 };
 
 const MemberDetail = () => {
@@ -42,40 +40,26 @@ const MemberDetail = () => {
 				fetchMemberSchedule(memberId),
 				fetchMemberNotices(memberId),
 			]);
-			setData({ member, notices: newestFirst(notices) });
+			setData({ member, notices });
 		} catch {
 			setError("予定の読み込みに失敗しました");
 		}
 	}, [memberId]);
 
-	useEffect(() => {
+	// 画面を開くたびに読み込む（連絡履歴のページで読んで戻ってきたとき、新着の数を減らすため）
+	useIonViewWillEnter(() => {
 		load();
-	}, [load]);
+	});
 
-	// 「全体に送った連絡の履歴」の見出しが開いているか（閉じているときは、中の「新着」をまだ見ていないことにする）
-	const [isNoticesOpen, setIsNoticesOpen] = useState(true);
-
-	// この人の「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
+	// この人の「新着」の予定が画面に出たら、見たことをバックエンドに知らせる
 	useMarkSeen(
 		data?.member.isNew ? [data.member.memberId] : [],
 		markSchedulesSeen,
 	);
-	const readNoticeIds = useMarkSeen(
-		isNoticesOpen
-			? (data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id)
-			: [],
-		markNoticesRead,
-	);
 	// 画面を離れるときに、見たものの「新着」の印を消す
 	useIonViewWillLeave(() =>
 		setData(
-			(prev) =>
-				prev && {
-					member: { ...prev.member, isNew: false },
-					notices: prev.notices.map((n) =>
-						readNoticeIds.has(n.id) ? { ...n, isRead: true } : n,
-					),
-				},
+			(prev) => prev && { ...prev, member: { ...prev.member, isNew: false } },
 		),
 	);
 
@@ -108,11 +92,11 @@ const MemberDetail = () => {
 				now={now}
 			/>
 
-			{/* 過去の連絡の検索と、全体に送った連絡の履歴 */}
-			<NoticeHistory
-				notices={notices}
-				now={now}
-				onOpenChange={setIsNoticesOpen}
+			{/* 全体に送った連絡の履歴への入口 */}
+			<NoticeHistoryLink
+				href={`/tabs/schedule/member/${memberId}/notices`}
+				count={notices.length}
+				newCount={notices.filter((n) => !n.isRead).length}
 			/>
 		</PageLayout>
 	);

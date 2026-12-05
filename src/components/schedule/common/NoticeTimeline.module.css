@@ -1,0 +1,33 @@
+.timeline {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* 1日分の枠 */
+.day {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* 日付の見出し（今日・昨日・12月3日）。その日の連絡を見ている間は、画面の上に残る */
+.dayLabel {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	align-self: center;
+	margin: 6px 0 0;
+	padding: 2px 12px;
+	border-radius: 999px;
+	background: #5f8f70;
+	text-align: center;
+	font-size: 13px;
+	color: #ffffff;
+}
+
+.empty {
+	margin: 24px 0;
+	text-align: center;
+	color: var(--ion-color-medium-shade, #555555);
+}
