@@ -131,6 +131,23 @@ export const publicScheduleHandlers = [
 			) {
 				return errorJson("終わる時刻は、始まる時刻より後にしてください", 400);
 			}
+			// 同じ時間帯には入れられない（終日の予定は、時間が重ならないとみなす）
+			const start = `${body.startDate} ${body.startTime}`;
+			const end = `${body.endDate} ${body.endTime}`;
+			const overlap = db.publicEvents.find(
+				(e) =>
+					!(e.allDay ?? true) &&
+					e.startTime &&
+					e.endTime &&
+					start < `${e.endDate} ${e.endTime}` &&
+					`${e.startDate} ${e.startTime}` < end,
+			);
+			if (overlap) {
+				return errorJson(
+					`「${overlap.title}」と時間が重なっているため、入れられません`,
+					409,
+				);
+			}
 		}
 		const record = {
 			id: `p-${Date.now()}`,

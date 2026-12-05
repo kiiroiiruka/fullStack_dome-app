@@ -1,7 +1,9 @@
 //公的な予定表に予定を入れる欄（自分が編集しているときだけ出す）
 // カレンダーで選んでいる日に、予定の名前・「終日」かどうか・何時から何時までを入れる（日付は入れない）
 // 時刻は、その日のまだ予定が入っていない時間（1時間）を最初から入れておく
-// ほかの予定と時間が重なるときは、注意を出す（公的な予定はふつう重ならないが、重なっても入れることはできる）
+// 同じ時間帯には予定を入れられない（いつも注意書きを出しておき、重なったらその予定の名前を出してボタンを押せなくする）
+// 終日の予定は時間が重ならないとみなす（その日に終日の予定があることは知らせる）
+// ボタンを押せないときは、その理由をボタンの上に出す
 import { IonButton, IonIcon, IonInput, IonToggle } from "@ionic/react";
 import { add } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
@@ -60,13 +62,32 @@ const PublicEventForm = ({ dateKey, events, onAdd }: Props) => {
 					endTime,
 				});
 
-	// 終わる時刻が始まる時刻より後か（「10:00」の形なので、文字のまま比べられる）
-	const isOrderOk = allDay || endTime > startTime;
-	const canAdd =
-		!isSaving &&
-		title.trim() !== "" &&
-		(allDay || (startTime !== "" && endTime !== "")) &&
-		isOrderOk;
+	// その日の終日の予定（入れることはできるが、あることを知らせる）
+	const allDayEvents = events.filter(
+		(e) => e.allDay && e.startDate <= dateKey && dateKey <= e.endDate,
+	);
+
+	// ボタンを押せない理由（押せるときは null）。上から順に確かめる
+	// error：赤字で出す（直さないと入れられないもの）、hint：灰色で出す（まだ入れていないだけのもの）
+	const blocker: { kind: "error" | "hint"; text: string } | null =
+		title.trim() === ""
+			? { kind: "hint", text: "予定の名前を入れてください" }
+			: !allDay && (startTime === "" || endTime === "")
+				? { kind: "hint", text: "何時から何時までかを選んでください" }
+				: !allDay && endTime <= startTime
+					? {
+							kind: "error",
+							text: "終わる時刻は、始まる時刻より後にしてください",
+						}
+					: overlaps.length > 0
+						? {
+								kind: "error",
+								text: `${overlaps
+									.map((e) => `「${e.title}」（${formatEventPeriod(e)}）`)
+									.join("、")}と時間が重なっているため、入れられません`,
+							}
+						: null;
+	const canAdd = !isSaving && blocker === null;
 
 	const submit = async () => {
 		if (!canAdd) return;
@@ -147,17 +168,22 @@ const PublicEventForm = ({ dateKey, events, onAdd }: Props) => {
 					/>
 				</div>
 			)}
-			{isOrderOk && overlaps.length > 0 && (
-				<p className={styles.warning}>
-					ほかの予定と時間が重なっています：
-					{overlaps
-						.map((e) => `${e.title}（${formatEventPeriod(e)}）`)
-						.join("、")}
+			{/* いつも出しておく決まり */}
+			{!allDay && (
+				<p className={styles.note}>※同じ時間帯には予定を入れられません</p>
+			)}
+			{/* その日に終日の予定があることを知らせる（入れることはできる） */}
+			{allDayEvents.length > 0 && (
+				<p className={styles.info}>
+					この日は終日の予定
+					{allDayEvents.map((e) => `「${e.title}」`).join("、")}
+					があります
 				</p>
 			)}
-			{!isOrderOk && (
-				<p className={styles.error}>
-					終わる時刻は、始まる時刻より後にしてください
+			{/* ボタンを押せない理由 */}
+			{blocker && (
+				<p className={blocker.kind === "error" ? styles.error : styles.hint}>
+					{blocker.text}
 				</p>
 			)}
 			<IonButton type="submit" className={styles.add} disabled={!canAdd}>

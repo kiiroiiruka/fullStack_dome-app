@@ -47,8 +47,15 @@
 	color: var(--ion-color-danger);
 }
 
-/* ほかの予定と時間が重なるときの注意（入れることはできるので、赤ではなく黄色） */
-.warning {
+/* いつも出しておく決まり（小さい灰色の字） */
+.note {
+	margin: 0;
+	font-size: 12px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* その日に終日の予定があることのお知らせ（黄色い枠） */
+.info {
 	margin: 0;
 	padding: 8px 10px;
 	border: 2px solid var(--app-border-dark);
@@ -57,6 +64,13 @@
 	font-size: 13px;
 	font-weight: 700;
 	color: var(--app-border-dark);
+}
+
+/* ボタンを押せない理由のうち、まだ入れていないだけのもの（灰色） */
+.hint {
+	margin: 0;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
 }
 
 /* 何時から 〜 何時まで を横に並べる */
