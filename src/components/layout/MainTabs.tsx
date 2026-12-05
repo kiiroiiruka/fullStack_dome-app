@@ -15,6 +15,7 @@ import Duty from "@/pages/duty/Duty"; //担当ページ
 import HostMeeting from "@/pages/duty/HostMeeting"; //訓読会・祈祷会のページ
 import MealSchedule from "@/pages/duty/MealSchedule"; //食当の日のページ
 import TeaWork from "@/pages/duty/TeaWork"; //米茶ポレの作業内容のページ
+import GoingOut from "@/pages/schedule/GoingOut"; //行ってきます・ただいまの人のページ
 import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
 import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
 import MyScheduleEdit from "@/pages/schedule/MyScheduleEdit"; //自分のスケホを入力・編集するページ
@@ -62,6 +63,7 @@ const MainTabs = () => {
 				<Route path="schedule/member/:memberId" element={<MemberDetail />} />
 				<Route path="schedule/mine" element={<MySchedule />} />
 				<Route path="schedule/mine/:day" element={<MyScheduleEdit />} />
+				<Route path="schedule/going-out" element={<GoingOut />} />
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />

@@ -26,3 +26,15 @@ export const formatDayLabel = (date: Date, now: Date): string => {
 	if (toDateKey(date) === toDateKey(yesterday)) return "昨日";
 	return `${date.getMonth() + 1}月${date.getDate()}日`;
 };
+
+// 「2026-12-05」→「12/5」
+export const formatShortDate = (dateKey: string): string => {
+	const [, month, day] = dateKey.split("-").map(Number);
+	return `${month}/${day}`;
+};
+
+// 期間の表示：「12/1〜1/4」（1日だけなら「12/10」）
+export const formatDateRange = (startDate: string, endDate: string): string =>
+	startDate === endDate
+		? formatShortDate(startDate)
+		: `${formatShortDate(startDate)}〜${formatShortDate(endDate)}`;

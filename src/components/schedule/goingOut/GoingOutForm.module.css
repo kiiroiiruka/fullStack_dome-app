@@ -1,0 +1,42 @@
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.message {
+	--padding-start: 12px;
+	--padding-end: 12px;
+	min-height: 44px;
+	border: 1px solid #cccccc;
+	border-radius: 8px;
+	background: #ffffff;
+	/* 16px より小さいと、iPhone では入力欄を押したときに画面が拡大されてしまうので、16px にする */
+	font-size: 16px;
+}
+
+/* 一覧に出るカードと同じ形のカード（黄色い、黒い線で囲んだ箱） */
+.card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+}
+
+.cardBody {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* 自分の名前（おかえりなさいは「by 名前」） */
+.authorName {
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}

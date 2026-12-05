@@ -7,8 +7,10 @@
 //   localStorage.removeItem("dormapp-mock-db")
 
 import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
+import type { GoingOutKind } from "@/api/goingOut";
 import type { ScheduleEvent } from "@/api/schedule";
 import { toDateKey } from "@/utils/time";
+import { dateKeyFromToday } from "./utils";
 
 // ローカルストレージに保存するときの名前
 const STORAGE_KEY = "dormapp-mock-db";
@@ -31,6 +33,17 @@ export type MockDb = {
 	mySchedules: Record<string, { hasDinner: boolean; events: ScheduleEvent[] }>;
 	// 自分が送った追加の連絡
 	myNotices: { id: string; postedAt: string; message: string }[];
+	// 行ってきます・おかえりなさい（memberId は書いた人。自分は "me"）
+	goingOut: {
+		id: string;
+		kind: GoingOutKind;
+		memberId: string;
+		startDate: string;
+		endDate: string;
+		message: string;
+	}[];
+	// 自分がもう見たもの（「新着」の印を付けないもの）の ID
+	seenIds: { goingOut: string[]; stock: string[]; publicSchedule: string[] };
 };
 
 // 最初のデータ。担当者の名前を myName と同じ「あなた」にすると、自分が担当のときの表示を試せる
@@ -70,6 +83,56 @@ const initialDb: MockDb = {
 		},
 	},
 	myNotices: [],
+	// 行ってきます・おかえりなさい（日付は今日からの日数で書くので、いつ開いても試せる）
+	goingOut: [
+		{
+			id: "g1",
+			kind: "leaving",
+			memberId: "tanuki",
+			startDate: dateKeyFromToday(-4),
+			endDate: dateKeyFromToday(30),
+			message: "いってきます！",
+		},
+		{
+			id: "g2",
+			kind: "leaving",
+			memberId: "neko",
+			startDate: dateKeyFromToday(3),
+			endDate: dateKeyFromToday(5),
+			message: "実家に帰ります。お土産買ってきます",
+		},
+		{
+			id: "g3",
+			kind: "arriving",
+			memberId: "tanuki",
+			startDate: dateKeyFromToday(-1),
+			endDate: dateKeyFromToday(1),
+			message: "自分の妹が泊まりに来ます！",
+		},
+		{
+			id: "g4",
+			kind: "arriving",
+			memberId: "shirokuma",
+			startDate: dateKeyFromToday(10),
+			endDate: dateKeyFromToday(10),
+			message: "大学の友達が1泊します",
+		},
+		{
+			id: "g5",
+			kind: "leaving",
+			memberId: "pen",
+			startDate: dateKeyFromToday(-20),
+			endDate: dateKeyFromToday(-15),
+			message: "出張に行ってきます", // もう終わったもの（一覧には出ない）
+		},
+	],
+	// 試しやすいように、メニューの件数がそれぞれ 2・1・1 になるようにしておく
+	// （行ってきます g1・g3、足りないもの s1、予定表 p2 がまだ見ていないもの）
+	seenIds: {
+		goingOut: ["g2", "g4", "g5"],
+		stock: ["s2", "s3"],
+		publicSchedule: ["p1", "p3", "p4"],
+	},
 };
 
 // 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）

@@ -1,0 +1,34 @@
+/* 黄色い、黒い線で囲んだカード（連絡のカードと同じ見た目） */
+.card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+	border: 2px solid var(--app-border-dark);
+	border-radius: 8px;
+	background: var(--app-header-background);
+}
+
+.body {
+	flex: 1;
+	min-width: 0;
+}
+
+.name {
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.message {
+	margin: 4px 0 0;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--ion-text-color, #222222);
+	overflow-wrap: anywhere;
+}
+
+.delete {
+	flex-shrink: 0;
+	margin: 0;
+}

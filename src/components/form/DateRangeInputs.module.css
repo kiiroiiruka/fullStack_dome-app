@@ -1,0 +1,23 @@
+.range {
+	display: flex;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.input {
+	flex: 1;
+	min-width: 0;
+	--padding-start: 10px;
+	--padding-end: 10px;
+	border: 1px solid #cccccc;
+	border-radius: 8px;
+	background: #ffffff;
+	/* 16px より小さいと、iPhone では入力欄を押したときに画面が拡大されてしまうので、16px にする */
+	font-size: 16px;
+}
+
+.tilde {
+	padding-bottom: 12px;
+	font-size: 16px;
+	color: var(--ion-color-medium-shade, #555555);
+}

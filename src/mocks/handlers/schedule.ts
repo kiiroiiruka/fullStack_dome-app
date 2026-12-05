@@ -10,7 +10,8 @@ import type {
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
 import { buildNotices, memberSchedules } from "../scheduleData";
-import { MY_ID } from "../utils";
+import { MY_ID, memberOf } from "../utils";
+import { countNewGoingOut } from "./goingOut";
 
 // 予定名・連絡の最大の長さ
 const MAX_TITLE_LENGTH = 20;
@@ -124,8 +125,14 @@ const checkEvents = (
 };
 
 export const scheduleHandlers = [
+	// 自分（ログインしている人）の名前とアイコン
+	http.get("/api/me", async () => {
+		await delay(200);
+		return HttpResponse.json(memberOf(readDb(), MY_ID));
+	}),
+
 	// スケホの上のメニューの、右上の印
-	// 自分のスケホは、今日と明日の両方を入力していなければ「未」。ほかは仮の件数（それぞれの画面を作ったら、まだ見ていないものの件数にする）
+	// 自分のスケホは、今日と明日の両方を入力していなければ「未」。ほかは、まだ見ていないものの件数（まだ作っていない画面は仮の件数）
 	http.get("/api/schedules/menu-badges", async () => {
 		await delay(200);
 		const db = readDb();
@@ -135,7 +142,7 @@ export const scheduleHandlers = [
 			hasEnteredMySchedule:
 				db.mySchedules[today] !== undefined &&
 				db.mySchedules[tomorrow] !== undefined,
-			goingOut: 2,
+			goingOut: countNewGoingOut(db),
 			stock: 1,
 			publicSchedule: 1,
 		});

@@ -1,0 +1,55 @@
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 28px;
+}
+
+/* 見出しと「＋」を横に並べる */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 「＋」（太い黒の十字） */
+.add {
+	flex-shrink: 0;
+	margin: 0;
+	--color: var(--app-border-dark);
+	--padding-start: 4px;
+	--padding-end: 4px;
+}
+
+.add ion-icon {
+	font-size: 40px;
+	--ionicon-stroke-width: 64px; /* 線を太くする */
+}
+
+.entry {
+	display: flex;
+	flex-direction: column;
+}
+
+/* 期間（「12/1〜1/4」） */
+.period {
+	margin: 8px 0 -4px 8px; /* 下は、カードの上の「新着」の余白と重ねて詰める */
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.empty {
+	margin: 8px 0;
+	text-align: center;
+	font-size: 14px;
+	color: var(--ion-color-medium);
+}

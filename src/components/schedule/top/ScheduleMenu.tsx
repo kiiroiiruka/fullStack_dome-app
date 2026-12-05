@@ -1,5 +1,5 @@
 //スケホの上のメニュー（4つのボタン。右上の赤い丸は、自分のスケホが未入力なら「未」、ほかは新着の件数）
-// ※押した先の画面はまだ作っていない。押すと onSelect が呼ばれるだけ
+// 押すと、それぞれの画面を開く（開く先の URL は MENU_ITEMS の href。<Route> は MainTabs.tsx にある）
 import { IonButton, IonIcon } from "@ionic/react";
 import { calendar, clipboard, time, walk } from "ionicons/icons";
 import type { ScheduleMenuBadges } from "@/api/schedule"; //右上の印の型
@@ -30,29 +30,48 @@ const badgeOf = (
 };
 
 // メニューの一覧（ここに書いた順に、左上から並ぶ）
-const MENU_ITEMS: { kind: ScheduleMenuKind; icon: string; parts: string[] }[] =
-	[
-		{
-			kind: "mySchedule",
-			icon: time,
-			parts: ["自分の", "明日/今日の", "スケホ"],
-		},
-		{ kind: "goingOut", icon: walk, parts: ["行ってきます・", "ただいまの人"] },
-		{ kind: "stock", icon: clipboard, parts: ["残りの", "在庫・材料"] },
-		{ kind: "publicSchedule", icon: calendar, parts: ["公的な", "予定表"] },
-	];
+const MENU_ITEMS: {
+	kind: ScheduleMenuKind;
+	icon: string;
+	parts: string[]; // ボタンの文字（かたまりごとに改行する）
+	href: string; // 押すと開く画面
+}[] = [
+	{
+		kind: "mySchedule",
+		icon: time,
+		parts: ["自分の", "明日/今日の", "スケホ"],
+		href: "/tabs/schedule/mine",
+	},
+	{
+		kind: "goingOut",
+		icon: walk,
+		parts: ["行ってきます・", "ただいまの人"],
+		href: "/tabs/schedule/going-out",
+	},
+	{
+		kind: "stock",
+		icon: clipboard,
+		parts: ["残りの", "在庫・材料"],
+		href: "/tabs/schedule/stock",
+	},
+	{
+		kind: "publicSchedule",
+		icon: calendar,
+		parts: ["公的な", "予定表"],
+		href: "/tabs/schedule/public",
+	},
+];
 
 //型
 type Props = {
 	badges: ScheduleMenuBadges; // 右上の印（自分のスケホを入力したか・新着の件数）
-	onSelect: (kind: ScheduleMenuKind) => void; // ボタンを押したとき
 };
 
 //関数
-const ScheduleMenu = ({ badges, onSelect }: Props) => {
+const ScheduleMenu = ({ badges }: Props) => {
 	return (
 		<div className={styles.menu}>
-			{MENU_ITEMS.map(({ kind, icon, parts }) => {
+			{MENU_ITEMS.map(({ kind, icon, parts, href }) => {
 				const badge = badgeOf(kind, badges);
 				return (
 					<div key={kind} className={styles.item}>
@@ -60,7 +79,7 @@ const ScheduleMenu = ({ badges, onSelect }: Props) => {
 						<IonButton
 							className={styles.button}
 							size="small"
-							onClick={() => onSelect(kind)}
+							routerLink={href}
 							// 読み上げでは、右上の印の意味もいっしょに伝える
 							aria-label={`${parts.join("")}${badge ? `（${badge.description}）` : ""}`}
 						>
