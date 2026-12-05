@@ -1,7 +1,26 @@
-/* 待っている間に、アイコンの代わりに出すぐるぐる回るマーク（アイコンと同じくらいの大きさにする） */
-.spinner {
-	width: 18px;
-	height: 18px;
+/* 待っている間に、アイコンの代わりに出すマーク（ぐるぐる回るマークと、真ん中の「■」を重ねる枠） */
+.loading {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
 	margin-inline-end: 6px;
+}
+
+/* ぐるぐる回るマーク */
+.spinner {
+	width: 22px;
+	height: 22px;
 	color: currentColor;
+}
+
+/* 止められるときに、ぐるぐるの真ん中に出す「■」 */
+.stopMark {
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	border-radius: 1px;
+	background: currentColor;
 }

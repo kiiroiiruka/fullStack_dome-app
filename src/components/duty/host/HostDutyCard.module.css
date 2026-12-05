@@ -23,3 +23,12 @@
 	font-variant-numeric: tabular-nums;
 	color: var(--ion-color-medium-shade, #555555);
 }
+
+/* 5分たっても司会が見つからなかったとき（残り時間と同じ場所に出す） */
+.notFound {
+	margin: -4px 0 0;
+	text-align: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ion-color-danger);
+}

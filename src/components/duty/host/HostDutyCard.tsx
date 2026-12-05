@@ -92,18 +92,35 @@ const HostDutyCard = ({
 									onClick={() => setIsSheetOpen(true)}
 								/>
 								{/* 押すと5分間のカウントダウンが始まり、0 になるまでボタンの中でぐるぐる回るマークを出す */}
+								{/* 探している間は、同じボタンが「探すのを止める」になり（ぐるぐるの真ん中に■）、押すと止まる */}
 								<ActionButton
 									kind="view"
 									icon={documentAttach}
-									parts={["原稿を", "共有してもらう"]}
+									parts={
+										search.isRunning
+											? ["探すのを", "止める"]
+											: ["原稿を", "共有してもらう"]
+									}
 									loading={search.isRunning}
-									onClick={() => {
-										if (!search.isRunning) search.start();
-									}}
+									stoppable
+									onClick={search.isRunning ? search.stop : search.start}
 								/>
+								{/* 探している間は、残り時間を出す */}
 								{search.isRunning && (
 									<p className={styles.countdown} role="timer">
 										残り {formatCountdown(search.secondsLeft)}
+									</p>
+								)}
+								{/* 5分たっても見つからなかったときは、残り時間のところに、確かめてやり直すよう赤で出す（ボタンは最初の「原稿を共有してもらう」に戻る。もう一度押すと消える） */}
+								{search.isFinished && (
+									<p className={styles.notFound} role="alert">
+										<Phrases
+											parts={[
+												"※司会がいることを",
+												"確認して、",
+												"再度お試しください。",
+											]}
+										/>
 									</p>
 								)}
 							</ActionBox>

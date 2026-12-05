@@ -30,6 +30,7 @@ type Props = {
 	disabled?: boolean; // true なら押せない（完成済みのときなど）
 	size?: "small" | "default"; // ボタンの大きさ。省略すると小さめ（シートの中などでは default）
 	loading?: boolean; // true なら、アイコンの代わりにぐるぐる回るマークを出す（待っている間）
+	stoppable?: boolean; // true なら、ぐるぐる回るマークの真ん中に「■」を出す（押すと止められることを示す）
 };
 
 //関数
@@ -42,6 +43,7 @@ const ActionButton = ({
 	disabled,
 	size = "small",
 	loading = false,
+	stoppable = false,
 }: Props) => {
 	return (
 		<IonButton
@@ -53,12 +55,10 @@ const ActionButton = ({
 			aria-busy={loading}
 		>
 			{loading ? (
-				<IonSpinner
-					slot="start"
-					name="crescent"
-					className={styles.spinner}
-					aria-hidden="true"
-				/>
+				<span slot="start" className={styles.loading} aria-hidden="true">
+					<IonSpinner name="crescent" className={styles.spinner} />
+					{stoppable && <span className={styles.stopMark} />}
+				</span>
 			) : (
 				<IonIcon slot="start" icon={icon} aria-hidden="true" />
 			)}
