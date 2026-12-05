@@ -1,8 +1,9 @@
 //追加の連絡1つ分のカード（連絡した人・時刻・内容と、その連絡への返答）
 // まだ読んでいない連絡には、右上に「新着」の印を付ける
+// 「反応する」ボタンは、押しやすいよう右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
 // ※「反応する」ボタンを押したあとの処理はまだ作っていない
 import { IonButton, IonIcon } from "@ionic/react";
-import { returnDownForward } from "ionicons/icons";
+import { happy, returnDownForward } from "ionicons/icons";
 import type { Notice } from "@/api/schedule"; //連絡1つ分の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import NewBadge, {
@@ -41,13 +42,12 @@ const NoticeCard = ({ notice, onReact }: Props) => {
 						<p className={styles.message}>{notice.message}</p>
 					</div>
 					{onReact && (
-						<IonButton
-							size="small"
-							// 新着のときは、右上の「新着」の印と重ならないよう、カードの下側に寄せる
-							className={`${styles.react} ${notice.isRead ? "" : styles.reactBelowBadge}`}
-							onClick={() => onReact(notice)}
-						>
-							反応する
+						<IonButton className={styles.react} onClick={() => onReact(notice)}>
+							{/* アイコンの下に文字を置く */}
+							<span className={styles.reactInner}>
+								<IonIcon icon={happy} aria-hidden="true" />
+								<span>反応する</span>
+							</span>
 						</IonButton>
 					)}
 				</div>
