@@ -1,28 +1,39 @@
-/* 会の画面の時計（上に貼り付けて、スクロールしても見えるようにする） */
-.clock {
+/* 時計の置き場所（高さ 0 で上に貼り付ける。スクロールしても見え、原稿を下に押し下げない） */
+.anchor {
 	position: sticky;
-	/* 画面の余白（16px）の分だけ上にずらして、ヘッダーの真下に付ける */
-	top: -16px;
+	/* 画面の余白（16px）より少し上にずらして、ヘッダーのすぐ下に付ける */
+	top: -8px;
 	z-index: 1;
 	display: flex;
+	justify-content: flex-end;
+	height: 0;
+	margin-top: -8px;
+	/* 最初は、時計の下から原稿を始める（1つ目の見出しと重ならないように） */
+	margin-bottom: 40px;
+}
+
+/* 会の画面の時計（右上に、小さな札のように出す） */
+.clock {
+	display: flex;
 	align-items: baseline;
-	justify-content: center;
-	gap: 12px;
-	margin: -16px -16px 16px;
-	padding: 8px 16px;
-	border-bottom: 2px solid var(--app-border-dark, #333333);
+	gap: 6px;
+	height: fit-content;
+	padding: 4px 10px;
+	border: 2px solid var(--app-border-dark, #333333);
+	border-radius: 999px;
 	background: var(--app-header-background, #fff3b0);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
 }
 
 .label {
-	font-size: 14px;
+	font-size: 10px;
 	font-weight: 700;
 	color: var(--ion-color-medium-shade, #555555);
 }
 
 /* 数字の幅をそろえて、秒が変わっても文字が揺れないようにする */
 .time {
-	font-size: 30px;
+	font-size: 16px;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 	color: var(--ion-text-color, #222222);

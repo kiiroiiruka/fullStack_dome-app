@@ -1,26 +1,40 @@
 //止めたり再開したりできるタイマー（司会ページの、原稿の項目ごとのタイマーで使う）
 //
 // ・start(分) で数え始める。引数なしで呼ぶと、一時停止したところから再開する
-// ・0 になったら止まり、isFinished が true になる。そのとき「ピッ」と3回鳴らし、端末を震わせる（震えるのは対応している端末だけ。iPhone は震えない）
+// ・0 になったら止まり、isFinished が true になる。そのとき「ピピピッ」を5秒くらい鳴らし、端末を震わせる（震えるのは対応している端末だけ。iPhone は震えない）
 // ・iPhone のマナーモードでも音が鳴るように、音楽の再生と同じ扱いにする（iOS 17 ごろ以降）
 // ・終わる時刻を覚えておき、そこから残りを計算する（画面がしばらく止まっていても、ずれない）
 //
 // 使い方：const timer = useAlarmTimer(); timer.start(3); → timer.secondsLeft が 180 から減っていく
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// 「ピッ」という音を3回鳴らす
+const BEEP_ROUNDS = 5; // 「ピピピッ」を何回くり返すか（1回 1 秒なので、5 秒くらい鳴る）
+
+// 目覚まし時計のように「ピピピッ」を 1 秒ごとにくり返す
+// 途中で止められるように、音をまとめた出口（GainNode）を返す。disconnect() すると止まる
 const beep = (audio: AudioContext) => {
-	for (let i = 0; i < 3; i++) {
-		const start = audio.currentTime + i * 0.4;
-		const oscillator = audio.createOscillator();
-		const gain = audio.createGain();
-		oscillator.frequency.value = 880;
-		gain.gain.setValueAtTime(0.3, start);
-		gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
-		oscillator.connect(gain).connect(audio.destination);
-		oscillator.start(start);
-		oscillator.stop(start + 0.3);
+	const output = audio.createGain();
+	output.gain.value = 1; // 音の大きさ（1 が最大。本体の音量がそのまま上限になる）
+	output.connect(audio.destination);
+	for (let round = 0; round < BEEP_ROUNDS; round++) {
+		for (let i = 0; i < 3; i++) {
+			const start = audio.currentTime + round * 1 + i * 0.15;
+			const oscillator = audio.createOscillator();
+			const gain = audio.createGain();
+			// スマホのスピーカーで大きく聞こえるように、角ばった音（square）で、高め（2000Hz）の音にする
+			// （なめらかな音や低い音は、同じ大きさでも小さく聞こえる）
+			oscillator.type = "square";
+			oscillator.frequency.value = 2000;
+			// 鳴っている間は最大の大きさのままにして、最後だけすっと消す（プツッという音を防ぐ）
+			gain.gain.setValueAtTime(1, start);
+			gain.gain.setValueAtTime(1, start + 0.1);
+			gain.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+			oscillator.connect(gain).connect(output);
+			oscillator.start(start);
+			oscillator.stop(start + 0.12);
+		}
 	}
+	return output;
 };
 
 // 音楽の再生と同じ扱いにして、マナーモードでも鳴るようにする（対応しているブラウザだけ。iPhone の Safari など）
@@ -36,6 +50,13 @@ export const useAlarmTimer = () => {
 	const [remaining, setRemaining] = useState(0); // 残りの時間（ミリ秒）
 	const [endAt, setEndAt] = useState<number | null>(null); // 終わる時刻（数えていないとき・一時停止中は null）
 	const audioRef = useRef<AudioContext | null>(null);
+	const soundRef = useRef<GainNode | null>(null); // 鳴っている音（止めるときに使う）
+
+	// 鳴っている音を止める（タイマーをやり直したり、止めたりしたとき）
+	const stopSound = useCallback(() => {
+		soundRef.current?.disconnect();
+		soundRef.current = null;
+	}, []);
 
 	// 数えている間だけ、0.25 秒ごとに残りを計算し直す
 	useEffect(() => {
@@ -45,8 +66,8 @@ export const useAlarmTimer = () => {
 			setRemaining(left);
 			if (left === 0) {
 				setEndAt(null);
-				if (audioRef.current) beep(audioRef.current);
-				navigator.vibrate?.([300, 150, 300]);
+				if (audioRef.current) soundRef.current = beep(audioRef.current);
+				navigator.vibrate?.([300, 150, 300, 150, 300]);
 			}
 		};
 		tick();
@@ -61,6 +82,7 @@ export const useAlarmTimer = () => {
 	const start = useCallback(
 		(newMinutes?: number) => {
 			// 音はボタンを押したときに準備しておく（iPhone などでは、押したときでないと鳴らせないため）
+			stopSound();
 			playEvenInSilentMode();
 			if (!audioRef.current && "AudioContext" in window) {
 				audioRef.current = new AudioContext();
@@ -76,15 +98,16 @@ export const useAlarmTimer = () => {
 			setRemaining(left);
 			setEndAt(Date.now() + left);
 		},
-		[minutes, remaining],
+		[minutes, remaining, stopSound],
 	);
 
 	const pause = useCallback(() => setEndAt(null), []);
 	const reset = useCallback(() => {
+		stopSound();
 		setEndAt(null);
 		setMinutes(null);
 		setRemaining(0);
-	}, []);
+	}, [stopSound]);
 
 	return {
 		minutes, // 何分のタイマーか（null：セットしていない）

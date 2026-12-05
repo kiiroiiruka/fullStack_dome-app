@@ -55,6 +55,22 @@
 	gap: 6px;
 }
 
+/* 音量の注意（枠の下に、1 行いっぱいに小さく出す） */
+.hint {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	font-size: 12px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.hint ion-icon {
+	flex-shrink: 0;
+	font-size: 14px;
+}
+
 .buttons ion-button {
 	margin: 0;
 	font-weight: 700;

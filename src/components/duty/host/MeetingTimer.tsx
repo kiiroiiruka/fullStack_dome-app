@@ -2,8 +2,9 @@
 // ・最初は「▶ 3分タイマー」のボタンだけ出す。押すと数え始める
 // ・数えている間は残りの時間を大きく出し、「一時停止」「再開」「リセット」ができる
 // ・0 になったら「時間です」と赤く出し、音を鳴らして端末を震わせる
+// ・数えている間は、下に「スマホの音量を上げておいてください」と小さく出す（音量が 0 だと鳴っても聞こえないため）
 import { IonButton, IonIcon } from "@ionic/react";
-import { pause, play, refresh, timer } from "ionicons/icons";
+import { pause, play, refresh, timer, volumeHigh } from "ionicons/icons";
 import { formatTimer, useAlarmTimer } from "@/hooks/useAlarmTimer"; //止めたり再開したりできるタイマー
 import styles from "./MeetingTimer.module.css";
 
@@ -59,6 +60,13 @@ const MeetingTimer = ({ minutes }: Props) => {
 					リセット
 				</IonButton>
 			</div>
+			{/* 鳴る前に、音量を上げておいてもらう（0 になってからでは遅いので、数えている間だけ出す） */}
+			{!alarm.isFinished && (
+				<p className={styles.hint}>
+					<IonIcon icon={volumeHigh} aria-hidden="true" />0
+					になると音が鳴ります。スマホの音量を上げておいてください
+				</p>
+			)}
 		</div>
 	);
 };
