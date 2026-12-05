@@ -63,11 +63,12 @@ npm run dev
 ├── .github/workflows/  # CI の設定（GitHub Actions）
 ├── public/             # そのまま配信される静的ファイル（favicon など）
 ├── src/
+│   ├── api/            # バックエンドとの通信（今は仮のデータを返す）
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
 │   │   ├── button/     # ボタン
 │   │   ├── card/       # カード（SectionCard：見出し付きのカード）
-│   │   ├── duty/       # 担当ページの部品（食等・司会・米茶ポレのカードなど）
+│   │   ├── duty/       # 担当ページの部品（食当・司会・米茶ポレのカードなど）
 │   │   └── layout/     # 画面の枠（PageLayout：ヘッダー＋本文、MainTabs：画面下のタブ）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
@@ -132,7 +133,7 @@ import styles from "./Assignee.module.css";
 
 ```tsx
 <SectionCard
-	title="今日の食等"
+	title="今日の食当"
 	icon={restaurant}
 	headerAction={<IonButton size="small">設定する</IonButton>}
 >

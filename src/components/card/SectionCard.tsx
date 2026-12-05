@@ -1,11 +1,11 @@
-//見出し付きのカード（担当ページの「今日の食等」などで使い回す）
+//見出し付きのカード（担当ページの「今日の食当」などで使い回す）
 import { IonCard, IonIcon } from "@ionic/react";
 import type { ReactNode } from "react";
 import styles from "./SectionCard.module.css";
 
 //型
 type Props = {
-	title: string; // 見出しの文字（例：今日の食等）
+	title: string; // 見出しの文字（例：今日の食当）
 	icon?: string; // 見出しの横のアイコン（ionicons/icons から import したもの）
 	headerAction?: ReactNode; // 見出しの右側に置くもの（ボタンなど）
 	children: ReactNode; // カードの中身

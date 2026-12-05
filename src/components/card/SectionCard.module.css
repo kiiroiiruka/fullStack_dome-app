@@ -8,6 +8,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	flex-wrap: wrap; /* 画面が狭くて入りきらないときは、ボタンを次の行に回す */
 	gap: 8px;
 	min-height: 64px;
 	padding: 12px 16px;
@@ -19,6 +20,7 @@
 	align-items: center;
 	gap: 8px;
 	margin: 0;
+	white-space: nowrap; /* 「今日の食／等」のように途中で改行しない */
 	font-size: 24px;
 	font-weight: 700;
 	color: var(--ion-text-color, #222222);

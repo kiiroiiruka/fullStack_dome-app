@@ -23,9 +23,12 @@
 	--ion-color-danger-tint: #e03c3c;
 
 	/* アプリ独自の色（Ionic の color="..." では使えない。CSS の var(--app-...) で使う） */
-	--app-header-background: #fff3b0; /* ヘッダーの薄い黄色 */
-	--app-accent-yellow: #ffd43b; /* 選択中のタブ・ボタンをまとめる枠の黄色 */
-	--app-border-dark: #333333; /* 黄色い枠の線 */
+	--app-header-background: #fff3b0;
+	/* ヘッダーの薄い黄色 */
+	--app-accent-yellow: #ffd43b;
+	/* 選択中のタブ・ボタンをまとめる枠の黄色 */
+	--app-border-dark: #333333;
+	/* 黄色い枠の線 */
 }
 
 /* ヘッダー（PageLayout で使う） */
@@ -43,8 +46,107 @@
 	font-weight: 700;
 }
 
-/* 選択中のタブを黄色の背景にする */
-ion-tab-button.tab-selected {
+/*
+ * 画面下のタブバー：画面の下から少し浮かせた、角の丸いバーにする
+ * ページの中身はタブバーの裏までスクロールできる（下の ion-content の余白で、最後まで見えるようにしている）
+ */
+ion-tab-bar {
+	--background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.92);
+	--border: none;
+	position: absolute;
+	left: 16px;
+	right: 16px;
+	/* ホームバーがある iPhone では、その上に浮かせる */
+	bottom: calc(var(--ion-safe-area-bottom, 0px) + 8px);
+	height: 56px;
+	padding: 6px;
+	border-radius: 999px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+	backdrop-filter: blur(12px);
+	contain: layout style;
+	/* Ionic の初期設定（strict）だと影が切れるため */
+}
+
+/* タブのボタンも丸くする */
+ion-tab-button {
+	--background: transparent;
 	--color-selected: #222222;
+	border-radius: 999px;
+}
+
+/* タブのボタンを、黄色いカプセルより手前に表示する */
+ion-tab-button {
+	position: relative;
+	z-index: 1;
+}
+
+/*
+ * 選択中のタブの後ろにある黄色いカプセル（タブバーの ::before で描く）
+ * MainTabs から渡す --tab-index（何番目のタブか）に合わせて横に動き、transition でスライドして見える
+ * 
+ */
+ion-tab-bar::before {
+	content: "";
+	position: absolute;
+	top: 6px;
+	bottom: 6px;
+	left: 6px;
+	/* タブバーの横幅（左右の余白 6px ずつを除く）を、タブの数で割った幅 */
+	width: calc((100% - 12px) / var(--tab-count, 1));
+	border-radius: 999px;
 	background: var(--app-accent-yellow);
+	/*どこに移動するか　100%でカプセル自身の横幅*/
+	transform: translateX(calc(var(--tab-index, 0) * 100%));
+	/* 最初は速く、最後はゆっくり止まる動き */
+	/*cubic-bezier(...)：その動きの「速さの付け方」を決める関数。*/
+	transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* 端末の設定で「視差効果を減らす」がオンの人には、動きをなくす */
+/*@media は 「条件に合うときだけこのスタイルを使う」*/
+@media (prefers-reduced-motion: reduce) {
+	ion-tab-bar::before {
+		transition: none;
+	}
+}
+
+/* タブの中のページは、浮いているタブバーの裏に最後の中身が隠れないよう、下に余白を足す */
+/*--ion-safe-area-bottom分の余白を下に作ることでfooterが隠れないようにしている*/
+ion-tabs ion-content.ion-padding {
+	--padding-bottom: calc(var(--ion-safe-area-bottom, 0px) + 96px);
+}
+
+/*
+ * ボタンの役割ごとの色（ActionButton で使う）
+ * Ionic の color="report" のように、名前で指定できるようにするための設定
+ */
+
+/* 報告：みんなに伝える（青） */
+.ion-color-report {
+	--ion-color-base: #2563eb;
+	--ion-color-base-rgb: 37, 99, 235;
+	--ion-color-contrast: #ffffff;
+	--ion-color-contrast-rgb: 255, 255, 255;
+	--ion-color-shade: #2157cf;
+	--ion-color-tint: #3b73ed;
+}
+
+/* お願い：担当の変更などを求める（オレンジ） */
+.ion-color-request {
+	--ion-color-base: #ea580c;
+	--ion-color-base-rgb: 234, 88, 12;
+	--ion-color-contrast: #ffffff;
+	--ion-color-contrast-rgb: 255, 255, 255;
+	--ion-color-shade: #ce4d0b;
+	--ion-color-tint: #ec6824;
+}
+
+/* 引き受ける：代わりにやる（紫） */
+.ion-color-volunteer {
+	--ion-color-base: #7c3aed;
+	--ion-color-base-rgb: 124, 58, 237;
+	--ion-color-contrast: #ffffff;
+	--ion-color-contrast-rgb: 255, 255, 255;
+	--ion-color-shade: #6d33d1;
+	--ion-color-tint: #894eef;
 }

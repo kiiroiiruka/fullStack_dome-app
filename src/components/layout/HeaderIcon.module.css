@@ -6,6 +6,7 @@
 	width: 40px;
 	height: 40px;
 	margin-inline-end: 12px;
+	/* 右側のマージン */
 	border: 2px solid var(--app-border-dark);
 	background: var(--app-accent-yellow);
 	color: var(--app-border-dark);

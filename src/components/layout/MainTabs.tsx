@@ -8,12 +8,25 @@ import {
 	IonTabs,
 } from "@ionic/react";
 import { mail, people, settings } from "ionicons/icons";
-import { Navigate, Route } from "react-router-dom";
+import { Navigate, Route, useLocation } from "react-router-dom";
 import Duty from "@/pages/Duty"; //担当ページ
 import Schedule from "@/pages/Schedule"; //スケホページ
 import Settings from "@/pages/Settings"; //設定ページ
 
+// タブの一覧（ここに書いた順に左から並ぶ）
+const tabs = [
+	{ name: "duty", label: "担当", icon: people },
+	{ name: "schedule", label: "スケホ", icon: mail },
+	{ name: "settings", label: "設定", icon: settings },
+];
+
 const MainTabs = () => {
+	// 今の URL から、何番目のタブが選ばれているかを調べる（黄色いカプセルの位置に使う）
+	const { pathname } = useLocation();
+	const selectedIndex = tabs.findIndex((tab) =>
+		pathname.startsWith(`/tabs/${tab.name}`),
+	);
+
 	return (
 		// IonTabs：タブごとに画面の履歴を別々に持つ（IonPage の役割も兼ねる）
 		<IonTabs>
@@ -29,19 +42,25 @@ const MainTabs = () => {
 			</IonRouterOutlet>
 
 			{/* 画面下のタブバー。tab はタブの名前、href は移動先の URL */}
-			<IonTabBar slot="bottom">
-				<IonTabButton tab="duty" href="/tabs/duty">
-					<IonIcon icon={people} />
-					<IonLabel>担当</IonLabel>
-				</IonTabButton>
-				<IonTabButton tab="schedule" href="/tabs/schedule">
-					<IonIcon icon={mail} />
-					<IonLabel>スケホ</IonLabel>
-				</IonTabButton>
-				<IonTabButton tab="settings" href="/tabs/settings">
-					<IonIcon icon={settings} />
-					<IonLabel>設定</IonLabel>
-				</IonTabButton>
+			{/* 選択中のタブの後ろにある黄色いカプセルは、index.css の ion-tab-bar::before で描いている */}
+			{/* （IonTabBar はタブのボタン以外を中に置けないため）。位置は --tab-index で伝える */}
+			<IonTabBar
+				slot="bottom"
+				style={{
+					"--tab-index": String(selectedIndex),
+					"--tab-count": String(tabs.length),
+				}}
+			>
+				{tabs.map((tab) => (
+					<IonTabButton
+						key={tab.name}
+						tab={tab.name}
+						href={`/tabs/${tab.name}`}
+					>
+						<IonIcon icon={tab.icon} />
+						<IonLabel>{tab.label}</IonLabel>
+					</IonTabButton>
+				))}
 			</IonTabBar>
 		</IonTabs>
 	);

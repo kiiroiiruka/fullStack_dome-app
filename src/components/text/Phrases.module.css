@@ -1,0 +1,11 @@
+/* かたまりの途中では改行しない。かたまりとかたまりの間でだけ改行する */
+.phrase {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+/* 全体のまとまり。中のかたまりは、入りきらないときに折り返す */
+.text {
+	display: inline;
+	white-space: normal;
+}

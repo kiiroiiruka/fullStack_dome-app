@@ -3,6 +3,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
+	align-self: stretch;
 	padding: 8px;
 	border: 2px solid var(--app-border-dark);
 	background: var(--app-accent-yellow);
@@ -16,4 +17,15 @@
 	--padding-top: 8px;
 	--padding-bottom: 8px;
 	white-space: normal;
+}
+
+/* 縦並び：アイコンの右側など、横幅が狭い場所で使う */
+.column {
+	flex-direction: column;
+	flex-wrap: nowrap;
+}
+
+.column > ion-button {
+	flex: none;
+	min-width: 0;
 }
