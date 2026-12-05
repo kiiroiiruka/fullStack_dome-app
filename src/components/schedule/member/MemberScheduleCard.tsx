@@ -36,7 +36,7 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 		<div className={styles.wrapper}>
 			<IonCard
 				button
-				routerLink={`/schedule/member/${member.memberId}`}
+				routerLink={`/tabs/schedule/member/${member.memberId}`}
 				className={styles.card}
 			>
 				<div className={styles.inner}>

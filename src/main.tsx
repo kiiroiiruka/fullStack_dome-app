@@ -22,9 +22,11 @@ import "@ionic/react/css/palettes/dark.system.css";
 /* アプリ独自のテーマ（色など）。Ionic の CSS より後に読み込んで上書きする */
 import "./index.css";
 import App from "./App.tsx";
+import { hasSafariSwipe } from "./utils/safariSwipe";
 
 // Ionic の初期設定（アプリ起動時に1回だけ呼ぶ）
-setupIonicReact();
+// iPhone / iPad では iOS 自身のスワイプと重なるので、Ionic のスワイプで戻るは止める（utils/safariSwipe.ts）
+setupIonicReact({ swipeBackEnabled: !hasSafariSwipe });
 
 // 仮のバックエンド（MSW）を動かす
 // バックエンドができるまでは、開発中も公開したサイトでも動かす。

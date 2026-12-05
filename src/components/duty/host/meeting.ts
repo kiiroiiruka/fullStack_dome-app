@@ -9,9 +9,9 @@ const MEETING_SLUGS: Record<HostMeeting, string> = {
 	祈祷会: "prayer",
 };
 
-// 会の画面の URL（例：祈祷会 → /duty/host/prayer）
+// 会の画面の URL（例：祈祷会 → /tabs/duty/host/prayer）
 export const meetingPath = (meeting: HostMeeting) =>
-	`/duty/host/${MEETING_SLUGS[meeting]}`;
+	`/tabs/duty/host/${MEETING_SLUGS[meeting]}`;
 
 // URL の名前から会の種類に戻す（知らない名前なら null）
 export const meetingFromSlug = (slug: string | undefined): HostMeeting | null =>

@@ -1,6 +1,6 @@
 //担当ページから開く画面の枠（「食当の日を設定する」を押したときの画面など）
 // 画面下のタブは出さず、ヘッダーの左上に「戻る」、右上にアイコンを出す
-// ※タブを出さないために、この画面の <Route> は App.tsx（タブの外）に書く
+// ※この画面の <Route> は MainTabs.tsx に「duty/xxx」の形で書く（サブ画面ではタブバーが自動で隠れる）
 import type { ReactNode } from "react";
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 

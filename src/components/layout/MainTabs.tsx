@@ -1,4 +1,5 @@
 //画面下のタブ（担当・スケホ・設定）
+// タブから開くサブ画面（/tabs/schedule/member/neko など）もここに書く。サブ画面ではタブバーを下に隠す
 import {
 	IonIcon,
 	IonLabel,
@@ -8,10 +9,16 @@ import {
 	IonTabs,
 } from "@ionic/react";
 import { mail, people, settings } from "ionicons/icons";
+import { useRef } from "react";
 import { Navigate, Route, useLocation } from "react-router-dom";
 import Duty from "@/pages/duty/Duty"; //担当ページ
+import HostMeeting from "@/pages/duty/HostMeeting"; //訓読会・祈祷会のページ
+import MealSchedule from "@/pages/duty/MealSchedule"; //食当の日のページ
+import TeaWork from "@/pages/duty/TeaWork"; //米茶ポレの作業内容のページ
+import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
+import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
 
 // タブの一覧（ここに書いた順に左から並ぶ）
 const tabs = [
@@ -23,19 +30,34 @@ const tabs = [
 const MainTabs = () => {
 	// 今の URL から、何番目のタブが選ばれているかを調べる（黄色いカプセルの位置に使う）
 	const { pathname } = useLocation();
-	const selectedIndex = tabs.findIndex((tab) =>
+	const indexInUrl = tabs.findIndex((tab) =>
 		pathname.startsWith(`/tabs/${tab.name}`),
 	);
+	// タブに当てはまらない URL のときは、最後に選んでいたタブの位置のままにする（カプセルが左外へ動かないように）
+	const lastIndexRef = useRef(0);
+	if (indexInUrl !== -1) lastIndexRef.current = indexInUrl;
+	const selectedIndex = indexInUrl !== -1 ? indexInUrl : lastIndexRef.current;
+	// サブ画面（/tabs/duty/meal-schedule のように、タブ名の後ろに続きがある URL）では、タブバーを隠す
+	const isSubPage = pathname.split("/").filter(Boolean).length > 2;
 
 	return (
 		// IonTabs：タブごとに画面の履歴を別々に持つ（IonPage の役割も兼ねる）
 		<IonTabs>
 			{/* タブの中に表示するページ。path は「/tabs/」より後ろの部分だけを書く */}
-			<IonRouterOutlet>
+			{/* animation：スワイプで戻ったあとに、前の画面が一瞬見えるのを防いだ動き（utils/pageTransition.ts） */}
+			<IonRouterOutlet animation={pageTransition}>
 				<Route path="duty" element={<Duty />} />
 				<Route path="schedule" element={<Schedule />} />
 				<Route path="settings" element={<Settings />} />
+
 				{/* タブのサブ画面は「duty/xxx」のように、タブ名から始めて並べて書く */}
+				{/* タブの中に書くと、サブ画面を開いている間も元のタブの画面が残るので、スワイプで戻る途中も中身が見え、読み込み直しも起きない */}
+				{/* 担当から開く画面 */}
+				<Route path="duty/meal-schedule" element={<MealSchedule />} />
+				<Route path="duty/host/:meeting" element={<HostMeeting />} />
+				<Route path="duty/tea-work" element={<TeaWork />} />
+				{/* スケホから開く画面 */}
+				<Route path="schedule/member/:memberId" element={<MemberDetail />} />
 
 				{/* /tabs を開いたら担当タブを表示する */}
 				<Route index element={<Navigate to="duty" replace />} />
@@ -44,8 +66,10 @@ const MainTabs = () => {
 			{/* 画面下のタブバー。tab はタブの名前、href は移動先の URL */}
 			{/* 選択中のタブの後ろにある黄色いカプセルは、index.css の ion-tab-bar::before で描いている */}
 			{/* （IonTabBar はタブのボタン以外を中に置けないため）。位置は --tab-index で伝える */}
+			{/* サブ画面では、tab-bar-hidden でタブバーを下へスライドして隠す（index.css） */}
 			<IonTabBar
 				slot="bottom"
+				className={isSubPage ? "tab-bar-hidden" : undefined}
 				style={{
 					"--tab-index": String(selectedIndex),
 					"--tab-count": String(tabs.length),

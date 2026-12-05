@@ -102,10 +102,21 @@ ion-tab-bar::before {
 	transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+/* サブ画面（食当の日・1人分の予定など）では、タブバーを下へスライドして隠す（MainTabs が tab-bar-hidden を付ける） */
+ion-tab-bar {
+	transition: transform 0.25s ease;
+}
+
+ion-tab-bar.tab-bar-hidden {
+	transform: translateY(calc(100% + var(--ion-safe-area-bottom, 0px) + 16px));
+	pointer-events: none;
+}
+
 /* 端末の設定で「視差効果を減らす」がオンの人には、動きをなくす */
 /*@media は 「条件に合うときだけこのスタイルを使う」*/
 @media (prefers-reduced-motion: reduce) {
-	ion-tab-bar::before {
+	ion-tab-bar::before,
+	ion-tab-bar {
 		transition: none;
 	}
 }

@@ -43,7 +43,7 @@ type MemberData = {
 };
 
 const MemberDetail = () => {
-	const { memberId = "" } = useParams(); // URL（/schedule/member/tanuki）の tanuki の部分
+	const { memberId = "" } = useParams(); // URL（/tabs/schedule/member/tanuki）の tanuki の部分
 	const [data, setData] = useState<MemberData | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [query, setQuery] = useState(""); // 過去の連絡の検索の文字

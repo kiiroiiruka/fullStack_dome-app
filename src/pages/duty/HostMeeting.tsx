@@ -8,7 +8,7 @@ import { meetingFromSlug } from "@/components/duty/host/meeting"; //会の種類
 import styles from "./HostMeeting.module.css";
 
 const HostMeeting = () => {
-	// URL（/duty/host/prayer など）から、どの会かを読み取る
+	// URL（/tabs/duty/host/prayer など）から、どの会かを読み取る
 	const { meeting: slug } = useParams();
 	const meeting = meetingFromSlug(slug);
 
