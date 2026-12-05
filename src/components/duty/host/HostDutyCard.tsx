@@ -1,5 +1,5 @@
 //今日の司会カード
-import { IonButton } from "@ionic/react";
+import { IonButton, useIonRouter } from "@ionic/react";
 import { book, documentAttach, handRight, mic } from "ionicons/icons";
 import { useState } from "react";
 // 祈る手のアイコン（Ionicons にないため Google の Material Symbols から追加。ライセンスは同じフォルダの LICENSE-material-symbols.txt）
@@ -12,9 +12,7 @@ import cardStyles from "@/components/duty/common/DutyCard.module.css"; //3つの
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
 import styles from "./HostDutyCard.module.css";
-
-// 司会がする会の種類
-export type HostMeeting = "訓読会" | "祈祷会";
+import { type HostMeeting, meetingPath } from "./meeting"; //会の種類と、会の画面の URL
 
 //型
 type Props = {
@@ -35,12 +33,16 @@ const HostDutyCard = ({
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 	// 引き受けている途中かどうか（二重に押せないようにする）
 	const [isPending, setIsPending] = useState(false);
+	const router = useIonRouter();
 
-	// シートで会を選んだとき：司会を引き受けて、その会を始める。成功したらシートを閉じる
+	// シートで会を選んだとき：司会を引き受けて、その会を始める。成功したらシートを閉じて、会の画面へ移動する
 	const handleStart = async (meeting: HostMeeting) => {
 		setIsPending(true);
 		try {
-			if (await onTakeOver(meeting)) setIsSheetOpen(false);
+			if (await onTakeOver(meeting)) {
+				setIsSheetOpen(false);
+				router.push(meetingPath(meeting));
+			}
 		} finally {
 			setIsPending(false);
 		}
@@ -63,11 +65,13 @@ const HostDutyCard = ({
 									kind="start"
 									icon={book}
 									parts={["訓読会を", "始める"]}
+									routerLink={meetingPath("訓読会")}
 								/>
 								<ActionButton
 									kind="start"
 									icon={foldedHands}
 									parts={["祈祷会を", "始める"]}
+									routerLink={meetingPath("祈祷会")}
 								/>
 							</ActionBox>
 						</>

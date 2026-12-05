@@ -21,6 +21,8 @@ export type MockDb = {
 	dishName: string | null; // 今日の料理名（入れていなければ null）
 	recentDishes: string[]; // 最近つくった料理名（新しい順）
 	teaStatus: TeaStatus; // 今日の米茶ポレの作業状況
+	members: string[]; // ホームのメンバー（担当表を作るのに使う）
+	scheduleEditors: Record<DutyKind, string | null>; // それぞれの担当表を今編集している人（いなければ null）
 };
 
 // 最初のデータ。担当者の名前を myName と同じ「あなた」にすると、自分が担当のときの表示を試せる
@@ -37,6 +39,10 @@ const initialDb: MockDb = {
 	dishName: null,
 	recentDishes: ["カレー", "親子丼", "野菜炒め"], // 試しやすいように、最初から少し入れておく（仮）
 	teaStatus: "notStarted",
+	members: ["ペン君", "高塚", "猫さん", "山田", "あなた"],
+	// 試しやすいように、食当の担当表は「猫さん」が編集中にしておく（仮）
+	// 誰も編集していないときの表示を試すときは、meal を null にする
+	scheduleEditors: { meal: "猫さん", host: null, tea: null },
 };
 
 // 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）

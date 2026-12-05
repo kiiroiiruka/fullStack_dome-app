@@ -128,3 +128,57 @@ export const fetchRecentDishes = async (): Promise<string[]> => {
 	if (!response.ok) throw new Error("最近の料理名の取得に失敗しました");
 	return ((await response.json()) as { dishes: string[] }).dishes;
 };
+
+// 担当表の1日分（カレンダーに表示する）
+export type DutyScheduleDay = {
+	date: string; // 日付（例：2026-12-05）
+	assigneeName: string; // その日の担当者の名前
+	isMine: boolean; // 自分が担当の日かどうか
+};
+
+/**
+ * 1か月分の担当表を取得する（カレンダーに表示する）
+ * GET /api/duties/{kind}/schedule?month=2026-12
+ * month は「年-月」。担当者が決まっていない日は含まれない
+ */
+export const fetchDutySchedule = async (
+	kind: DutyKind,
+	year: number,
+	month: number, // 1〜12
+): Promise<DutyScheduleDay[]> => {
+	const monthParam = `${year}-${String(month).padStart(2, "0")}`;
+	const response = await fetch(
+		`/api/duties/${kind}/schedule?month=${monthParam}`,
+	);
+	if (!response.ok) throw new Error("担当表の取得に失敗しました");
+	return ((await response.json()) as { days: DutyScheduleDay[] }).days;
+};
+
+/**
+ * 担当表を今編集している人を取得する（同時に編集できないようにするため）
+ * GET /api/duties/{kind}/schedule/editor
+ * 誰も編集していなければ null
+ */
+export const fetchDutyScheduleEditor = async (
+	kind: DutyKind,
+): Promise<string | null> => {
+	const response = await fetch(`/api/duties/${kind}/schedule/editor`);
+	if (!response.ok) throw new Error("編集している人の確認に失敗しました");
+	return ((await response.json()) as { editorName: string | null }).editorName;
+};
+
+// 米茶ポレの作業内容の画像1枚分
+export type TeaWorkImage = {
+	url: string; // 画像の場所（本物のバックエンドでは、サーバーにある画像の URL）
+	caption: string; // 画像の説明（画像の下に出す。読み上げにも使う）
+};
+
+/**
+ * 米茶ポレの作業内容を取得する（「作業内容を見る」の画面に出す画像）
+ * GET /api/duties/tea/work-guide
+ */
+export const fetchTeaWorkGuide = async (): Promise<TeaWorkImage[]> => {
+	const response = await fetch("/api/duties/tea/work-guide");
+	if (!response.ok) throw new Error("作業内容の取得に失敗しました");
+	return ((await response.json()) as { images: TeaWorkImage[] }).images;
+};

@@ -1,0 +1,29 @@
+/* 準備中の仮の表示（点線の枠） */
+.placeholder {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 40px 16px;
+	border: 3px dashed var(--ion-color-step-250, #c8c8c8);
+	border-radius: 16px;
+	text-align: center;
+}
+
+.icon {
+	font-size: 48px;
+	color: var(--ion-color-medium);
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.text {
+	margin: 0;
+	font-size: 14px;
+	color: var(--ion-color-medium-shade, #555555);
+}

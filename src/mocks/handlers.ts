@@ -7,9 +7,13 @@ import { delay, HttpResponse, http } from "msw";
 import type {
 	DutyAssignment,
 	DutyKind,
+	DutyScheduleDay,
 	MealStatus,
 	TodayDuty,
 } from "@/api/duty";
+// 米茶ポレの作業内容の仮の画像（本物のバックエンドでは、サーバーにある画像の URL を返す）
+import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
+import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
 import { type MockDb, readDb, writeDb } from "./db";
 
 // 担当の種類として正しい値かどうか
@@ -128,7 +132,63 @@ export const handlers = [
 		return new HttpResponse(null, { status: 204 }); // 204：成功。返す中身はなし
 	}),
 
+	// 1か月分の担当表を返す（仮：メンバーを順番に1日ずつ割り当てる）
+	http.get("/api/duties/:kind/schedule", async ({ params, request }) => {
+		await delay(400);
+		const { kind } = params;
+		const month = new URL(request.url).searchParams.get("month"); // 例：2026-12
+		const matched = month?.match(/^(\d{4})-(\d{2})$/);
+		if (!isDutyKind(kind) || !matched) {
+			return HttpResponse.json(
+				{ message: "担当の種類か月の指定が正しくありません" },
+				{ status: 400 },
+			);
+		}
+		const db = readDb();
+		const year = Number(matched[1]);
+		const monthIndex = Number(matched[2]) - 1; // Date では 0〜11
+		const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+		const kindOffset = { meal: 0, host: 2, tea: 4 }[kind]; // 担当ごとに順番をずらす
+		const days: DutyScheduleDay[] = [];
+		for (let day = 1; day <= daysInMonth; day++) {
+			// 1970年1月1日からの日数で順番を決める（月をまたいでも順番が続く）
+			const serial = Math.floor(Date.UTC(year, monthIndex, day) / 86_400_000);
+			const assigneeName =
+				db.members[(serial + kindOffset) % db.members.length];
+			days.push({
+				date: `${matched[1]}-${matched[2]}-${String(day).padStart(2, "0")}`,
+				assigneeName,
+				isMine: assigneeName === db.myName,
+			});
+		}
+		return HttpResponse.json({ days });
+	}),
+
+	// 担当表を今編集している人を返す
+	http.get("/api/duties/:kind/schedule/editor", async ({ params }) => {
+		await delay(300);
+		const { kind } = params;
+		if (!isDutyKind(kind)) {
+			return HttpResponse.json(
+				{ message: "担当の種類が正しくありません" },
+				{ status: 404 },
+			);
+		}
+		return HttpResponse.json({ editorName: readDb().scheduleEditors[kind] });
+	}),
+
 	// 最近つくった料理名を返す
+	// 米茶ポレの作業内容（今は assets の仮の画像を返す）
+	http.get("/api/duties/tea/work-guide", async () => {
+		await delay(300);
+		return HttpResponse.json({
+			images: [
+				{ url: teaWork1, caption: "作業内容の画像 1（仮）" },
+				{ url: teaWork2, caption: "作業内容の画像 2（仮）" },
+			],
+		});
+	}),
+
 	http.get("/api/meals/recent-dishes", async () => {
 		await delay(200);
 		return HttpResponse.json({ dishes: readDb().recentDishes });

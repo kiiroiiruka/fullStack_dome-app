@@ -34,6 +34,7 @@ const TeaDutyCard = ({ assigneeName, status, onComplete, onUndo }: Props) => {
 							kind="view"
 							icon={documentText}
 							parts={["作業内容を", "見る"]}
+							routerLink="/duty/tea-work"
 						/>
 						{/* 完了前は「完了」ボタン、完了後は「完了を取り消す」 */}
 						<TeaCompleteButton

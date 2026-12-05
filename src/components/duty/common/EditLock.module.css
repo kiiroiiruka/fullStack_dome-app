@@ -1,0 +1,73 @@
+.editLock {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* 上：今編集している人（文字と、赤い枠の丸いアイコン） */
+.editor {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 72px;
+}
+
+.editorLabel {
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.editorPerson {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+.avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border: 3px solid #f05a5a; /* 編集中を表す赤い枠 */
+	background: #fdecec;
+}
+
+.placeholder {
+	font-size: 30px;
+	color: #f05a5a;
+}
+
+.editorName {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 同時に編集できないことの説明 */
+.note {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 「〇〇の操作が終わるまでお待ちください」 */
+.waiting {
+	margin: 0;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ion-color-danger);
+}
+
+/* 編集ボタン */
+.editButton {
+	align-self: center;
+	min-width: 160px;
+	margin: 0;
+}

@@ -1,0 +1,32 @@
+/* 画像を縦に並べる */
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.figure {
+	margin: 0;
+}
+
+/* 画面の横幅に合わせて、縦横の比率はそのまま */
+.image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 12px;
+	border: 1px solid var(--ion-color-step-150, #e0e0e0);
+}
+
+.caption {
+	margin-top: 6px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 作業内容がないとき */
+.empty {
+	text-align: center;
+	color: var(--ion-color-medium);
+}

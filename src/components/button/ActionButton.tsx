@@ -25,6 +25,7 @@ type Props = {
 	icon: string; // ボタンの左に出すアイコン（ionicons/icons から import したもの）
 	parts: string[]; // ボタンの文字。改行してもいい位置で区切る（例：["料理を", "始める"]）
 	onClick?: () => void; // 押したときの処理
+	routerLink?: string; // 指定すると、押したときにその画面へ移動する（例："/duty/tea-work"）
 	disabled?: boolean; // true なら押せない（完成済みのときなど）
 	size?: "small" | "default"; // ボタンの大きさ。省略すると小さめ（シートの中などでは default）
 };
@@ -35,6 +36,7 @@ const ActionButton = ({
 	icon,
 	parts,
 	onClick,
+	routerLink,
 	disabled,
 	size = "small",
 }: Props) => {
@@ -43,6 +45,7 @@ const ActionButton = ({
 			size={size}
 			color={colorOfKind[kind]}
 			onClick={onClick}
+			routerLink={routerLink}
 			disabled={disabled}
 		>
 			<IonIcon slot="start" icon={icon} aria-hidden="true" />

@@ -70,7 +70,8 @@ npm run dev
 │   │   ├── button/     # ボタン
 │   │   ├── card/       # カード（SectionCard：見出し付きのカード）
 │   │   ├── duty/       # 担当ページの部品
-│   │   │   ├── common/ # 3つのカードで共通の部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト
+│   │   │   ├── common/ # 3つのカードで共通の部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト、
+│   │   │   │           # 担当ページから開く画面の部品（DutySubPage：画面の枠、DutyCalendar：担当表のカレンダー、EditLock：今編集している人と編集ボタン、LoadStatus：読み込み中・失敗の表示）
 │   │   │   ├── meal/   # 食当（カード・料理完成の報告）
 │   │   │   ├── host/   # 司会
 │   │   │   └── tea/    # 米茶ポレ
@@ -107,20 +108,24 @@ import InitialSettings from "@/pages/InitialSettings.tsx";
 
 - 仮のデータを最初の状態に戻すときは、ブラウザのコンソールで `localStorage.removeItem("dormapp-mock-db")` を実行して、読み込み直します。
 - 自分が担当のときの表示を試すときは、`src/mocks/db.ts` の最初のデータで、担当者の名前を `myName` と同じにします。
+- 担当表を「誰も編集していない（編集ボタンを押せる）」状態で試すときは、`src/mocks/db.ts` の `scheduleEditors.meal` を `null` にしてから、仮のデータを最初の状態に戻します。
 - スマホから IP アドレス（http）で開いたときは Service Worker が使えないため、MSW は自動で fallback mode（`fetch` を直接受け止める方法）で動きます。
 - 本物のバックエンドにつなぐときは、`.env` に `VITE_USE_MOCK_API=false` と書きます。MSW は読み込まれなくなります。
 
 ### 今ある API
 
-| メソッド | URL                                       | 内容                                                                                                               |
-| -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| GET      | `/api/duties/today`                       | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                           |
-| POST     | `/api/duties/today/{kind}/take-over`      | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                              |
-| POST     | `/api/duties/today/{kind}/change-request` | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                     |
-| DELETE   | `/api/duties/today/{kind}/change-request` | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                               |
-| PUT      | `/api/duties/today/meal/status`           | 料理状況を更新する（`{ "status": "done", "dishName": "カレー" }`。料理名なしは `null`、取り消しは `"notStarted"`） |
-| PUT      | `/api/duties/today/tea/status`            | 米茶ポレの作業状況を更新する（`{ "status": "done" }` で完了、`"notStarted"` で取り消し。誰でもできる）             |
-| GET      | `/api/meals/recent-dishes`                | 最近つくった料理名（報告シートの候補に使う）                                                                       |
+| メソッド | URL                                         | 内容                                                                                                                 |
+| -------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GET      | `/api/duties/today`                         | 今日の担当（担当者の名前・自分が担当かどうか・料理状況）                                                             |
+| POST     | `/api/duties/today/{kind}/take-over`        | 担当を自分に変える（`kind`：`meal` / `host` / `tea`）                                                                |
+| POST     | `/api/duties/today/{kind}/change-request`   | 担当変更を求める（代わりの人を募集する。自分が担当のときだけ）                                                       |
+| DELETE   | `/api/duties/today/{kind}/change-request`   | 担当変更の依頼を取り消す（募集をやめて、自分でやる）                                                                 |
+| PUT      | `/api/duties/today/meal/status`             | 料理状況を更新する（`{ "status": "done", "dishName": "カレー" }`。料理名なしは `null`、取り消しは `"notStarted"`）   |
+| PUT      | `/api/duties/today/tea/status`              | 米茶ポレの作業状況を更新する（`{ "status": "done" }` で完了、`"notStarted"` で取り消し。誰でもできる）               |
+| GET      | `/api/meals/recent-dishes`                  | 最近つくった料理名（報告シートの候補に使う）                                                                         |
+| GET      | `/api/duties/{kind}/schedule?month=2026-12` | その月の担当表（1日ごとの担当者の名前・自分が担当かどうか）                                                          |
+| GET      | `/api/duties/{kind}/schedule/editor`        | 担当表を今編集している人の名前（誰もいなければ `null`）                                                              |
+| GET      | `/api/duties/tea/work-guide`                | 米茶ポレの作業内容の画像（`{ "images": [{ "url": "…", "caption": "…" }] }`。今は `src/assets/duty/tea/` の仮の画像） |
 
 ## UI（Ionic）の使い方
 
@@ -226,10 +231,10 @@ export default Stock;
 
 画面には「タブの中の画面」と「タブの外の画面」の2種類があり、追加する場所が違います。
 
-| 種類           | 例                                             | 追加する場所                         | URL          |
-| -------------- | ---------------------------------------------- | ------------------------------------ | ------------ |
-| タブの中の画面 | 担当・スケホ・設定と、そこから開くサブ画面     | `src/components/layout/MainTabs.tsx` | `/tabs/〇〇` |
-| タブの外の画面 | アカウント作成など、下のタブを出したくない画面 | `src/App.tsx`                        | `/〇〇`      |
+| 種類           | 例                                                                                                                                                                                     | 追加する場所                         | URL          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------ |
+| タブの中の画面 | 担当・スケホ・設定と、そこから開くサブ画面                                                                                                                                             | `src/components/layout/MainTabs.tsx` | `/tabs/〇〇` |
+| タブの外の画面 | アカウント作成・食当の日（`/duty/meal-schedule`）・訓読会と祈祷会（`/duty/host/kundoku`・`/duty/host/prayer`）・米茶ポレの作業内容（`/duty/tea-work`）など、下のタブを出したくない画面 | `src/App.tsx`                        | `/〇〇`      |
 
 **タブの中に追加する場合**（`MainTabs.tsx`）：`path` は `/tabs/` より後ろだけを書きます。サブ画面は、タブ名から始めて並べて書きます。
 

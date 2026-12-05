@@ -3,7 +3,10 @@ import { IonReactRouter } from "@ionic/react-router";
 import { useEffect, useState } from "react";
 import { Navigate, Route } from "react-router-dom";
 import MainTabs from "@/components/layout/MainTabs"; //画面下のタブ
+import HostMeeting from "@/pages/HostMeeting"; //訓読会・祈祷会のページ
 import InitialSettings from "@/pages/InitialSettings.tsx"; //初期設定ページ
+import MealSchedule from "@/pages/MealSchedule"; //食当の日のページ
+import TeaWork from "@/pages/TeaWork"; //米茶ポレの作業内容のページ
 
 function App() {
 	const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -28,6 +31,11 @@ function App() {
 						path="/initial-settings"
 						element={<InitialSettings isLoggedIn={isLoggedIn} />}
 					/>
+
+					{/* 担当ページから開く画面（画面下のタブを出さないので、タブの外に書く） */}
+					<Route path="/duty/meal-schedule" element={<MealSchedule />} />
+					<Route path="/duty/host/:meeting" element={<HostMeeting />} />
+					<Route path="/duty/tea-work" element={<TeaWork />} />
 
 					{/* トップ（/）を開いたらタブの画面へ移動する */}
 					<Route path="/" element={<Navigate to="/tabs" replace />} />

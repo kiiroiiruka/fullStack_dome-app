@@ -12,9 +12,8 @@ import {
 	updateMealStatus,
 	updateTeaStatus,
 } from "@/api/duty"; //担当に関する API
-import HostDutyCard, {
-	type HostMeeting,
-} from "@/components/duty/host/HostDutyCard"; //今日の司会カード
+import HostDutyCard from "@/components/duty/host/HostDutyCard"; //今日の司会カード
+import type { HostMeeting } from "@/components/duty/host/meeting"; //司会がする会の種類
 import MealDutyCard from "@/components/duty/meal/MealDutyCard"; //今日の食当カード
 import TeaDutyCard from "@/components/duty/tea/TeaDutyCard"; //今日の米茶ポレカード
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
