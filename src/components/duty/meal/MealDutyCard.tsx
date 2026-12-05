@@ -60,9 +60,13 @@ const MealDutyCard = ({
 			icon={restaurant}
 			headerAction={
 				// routerLink：押すとこの URL の画面へ移動する（Ionic の機能。戻るボタンで戻れる）
-				<IonButton size="small" routerLink="/tabs/duty/meal-schedule">
+				<IonButton
+					size="small"
+					className={styles.settingButton}
+					routerLink="/tabs/duty/meal-schedule"
+				>
 					<IonIcon slot="start" icon={calendar} aria-hidden="true" />
-					食当の日を設定する
+					食当担当日の設定
 				</IonButton>
 			}
 		>

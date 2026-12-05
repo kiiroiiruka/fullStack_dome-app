@@ -18,3 +18,9 @@
 	margin-left: auto;
 	font-size: 20px;
 }
+
+/* 「食当の日を設定する」ボタン：上下に余白を足して、縦を少し高くする */
+.settingButton {
+	--padding-top: 10px;
+	--padding-bottom: 10px;
+}

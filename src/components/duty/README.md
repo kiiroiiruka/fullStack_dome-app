@@ -48,9 +48,9 @@
 
 画面そのものは `src/pages/duty/` にあります。`<Route>` は `src/components/layout/MainTabs.tsx` に書きます（サブ画面では、下のタブバーは自動で隠れます）。
 
-| ボタン             | URL                        | ページ             |
-| ------------------ | -------------------------- | ------------------ |
-| 食当の日を設定する | `/tabs/duty/meal-schedule` | `MealSchedule.tsx` |
-| 訓読会を始める     | `/tabs/duty/host/kundoku`  | `HostMeeting.tsx`  |
-| 祈祷会を始める     | `/tabs/duty/host/prayer`   | `HostMeeting.tsx`  |
-| 作業内容を見る     | `/tabs/duty/tea-work`      | `TeaWork.tsx`      |
+| ボタン           | URL                        | ページ             |
+| ---------------- | -------------------------- | ------------------ |
+| 食当担当日の設定 | `/tabs/duty/meal-schedule` | `MealSchedule.tsx` |
+| 訓読会を始める   | `/tabs/duty/host/kundoku`  | `HostMeeting.tsx`  |
+| 祈祷会を始める   | `/tabs/duty/host/prayer`   | `HostMeeting.tsx`  |
+| 作業内容を見る   | `/tabs/duty/tea-work`      | `TeaWork.tsx`      |
