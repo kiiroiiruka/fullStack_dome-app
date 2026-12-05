@@ -8,13 +8,14 @@ import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 type Props = {
 	title: string; // ヘッダーに出す画面の名前
 	children: ReactNode; // 画面の中身
+	footer?: ReactNode; // 画面の下に固定して出すもの（会の「次へ」ボタンなど）
 };
 
 //関数
-const DutySubPage = ({ title, children }: Props) => {
+const DutySubPage = ({ title, children, footer }: Props) => {
 	// 戻るボタンは、履歴がないとき（URL を直接開いたときなど）は担当ページに戻る
 	return (
-		<PageLayout title={title} backHref="/tabs/duty">
+		<PageLayout title={title} backHref="/tabs/duty" footer={footer}>
 			{children}
 		</PageLayout>
 	);

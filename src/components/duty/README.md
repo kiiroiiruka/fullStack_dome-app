@@ -55,3 +55,5 @@
 | 祈祷会を始める   | `/tabs/duty/host/prayer`   | `HostMeeting.tsx`  |
 | 〇〇を始める     | `/tabs/duty/host/{ID}`     | `HostMeeting.tsx`  |
 | 作業内容を見る   | `/tabs/duty/work/{ID}`     | `DutyWork.tsx`     |
+
+`HostMeeting.tsx` は、司会テンプレの原稿を「次へ」で1項目ずつ出していく画面です。いちばん上に今の時刻（`host/MeetingClock`）を出し、タイマーが設定された項目には、文の下にタイマー（`host/MeetingTimer`）を出します。最後の項目で「終了」を押すと担当ページに戻ります。

@@ -1,0 +1,29 @@
+/* 会の画面の時計（上に貼り付けて、スクロールしても見えるようにする） */
+.clock {
+	position: sticky;
+	/* 画面の余白（16px）の分だけ上にずらして、ヘッダーの真下に付ける */
+	top: -16px;
+	z-index: 1;
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 12px;
+	margin: -16px -16px 16px;
+	padding: 8px 16px;
+	border-bottom: 2px solid var(--app-border-dark, #333333);
+	background: var(--app-header-background, #fff3b0);
+}
+
+.label {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 数字の幅をそろえて、秒が変わっても文字が揺れないようにする */
+.time {
+	font-size: 30px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ion-text-color, #222222);
+}

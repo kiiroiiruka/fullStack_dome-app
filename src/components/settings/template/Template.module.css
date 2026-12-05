@@ -259,3 +259,67 @@
 	flex: 1;
 	min-width: 0;
 }
+
+/* 原稿の項目の名前の下に出す、タイマーの分 */
+.stepTimers {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: -4px 0 2px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-success-shade, #28ba62);
+}
+
+/* 項目を編集するシートの、タイマーの一覧と入力欄 */
+.timerChips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+
+.timerChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 4px 4px 10px;
+	border: 1px solid var(--ion-color-success, #2dd36f);
+	border-radius: 999px;
+	background: #ffffff;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+.timerChipRemove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: #eeeeee;
+	font-size: 16px;
+	color: #555555;
+}
+
+.timerInputRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* シートの中のボタンは横幅いっぱいになるので、「追加」だけは文字の幅にする */
+.field .timerInputRow ion-button {
+	flex: 0 0 auto;
+	width: auto;
+	margin: 0;
+}
+
+.timerUnit {
+	font-size: 15px;
+	font-weight: 700;
+}

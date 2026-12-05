@@ -1,0 +1,61 @@
+/* 会の項目ごとのタイマー */
+
+.startButton {
+	margin: 8px 8px 0 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+/* 数えている間の枠 */
+.timer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+	padding: 10px 12px;
+	border: 2px solid var(--ion-color-success, #2dd36f);
+	border-radius: 12px;
+	background: #ffffff;
+}
+
+/* 0 になったら赤くする */
+.finished {
+	border-color: var(--ion-color-danger, #c5000f);
+	background: #fff0f0;
+}
+
+.display {
+	display: flex;
+	flex-direction: column;
+}
+
+.label {
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 数字の幅をそろえて、秒が変わっても文字が揺れないようにする */
+.time {
+	font-size: 32px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ion-text-color, #222222);
+}
+
+.finished .time {
+	font-size: 26px;
+	color: var(--ion-color-danger, #c5000f);
+}
+
+.buttons {
+	display: flex;
+	gap: 6px;
+}
+
+.buttons ion-button {
+	margin: 0;
+	font-weight: 700;
+}

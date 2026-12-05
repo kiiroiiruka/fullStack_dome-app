@@ -8,8 +8,10 @@ import {
 	type HostTemplate,
 	type HostTemplateChanges,
 	MAX_SECTION_BODY_LENGTH,
+	MAX_SECTION_TIMERS,
 	MAX_SECTION_TITLE_LENGTH,
 	MAX_TEMPLATE_TITLE_LENGTH,
+	MAX_TIMER_MINUTES,
 } from "@/api/hostTemplate";
 import { toMember } from "@/api/member";
 import { type MockDb, readDb, writeDb } from "../db";
@@ -50,8 +52,21 @@ const isSections = (value: unknown): value is HostTemplate["sections"] =>
 			section.title.trim() !== "" &&
 			section.title.length <= MAX_SECTION_TITLE_LENGTH &&
 			typeof section.body === "string" &&
-			section.body.length <= MAX_SECTION_BODY_LENGTH,
+			section.body.length <= MAX_SECTION_BODY_LENGTH &&
+			isTimers(section.timers),
 	);
+
+// 送られてきたタイマーが正しいか（なくてもいい。1〜60 分の整数を3つまで）
+const isTimers = (value: unknown) =>
+	value === undefined ||
+	(Array.isArray(value) &&
+		value.length <= MAX_SECTION_TIMERS &&
+		value.every(
+			(minutes) =>
+				Number.isInteger(minutes) &&
+				minutes >= 1 &&
+				minutes <= MAX_TIMER_MINUTES,
+		));
 
 // 送られてきた中身を確かめる（正しくなければ 400・409 の返事、正しければ整えた中身）
 // template は今のテンプレ（新しく作るときは null）。最初からあるテンプレのときは、名前（title）は null にする
@@ -66,7 +81,7 @@ const checkChanges = (
 	}
 	if (!isSections(body.sections)) {
 		return errorJson(
-			`原稿の項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字までにしてください`,
+			`原稿の項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字、タイマーを1〜${MAX_TIMER_MINUTES}分で${MAX_SECTION_TIMERS}つまでにしてください`,
 			400,
 		);
 	}
@@ -93,10 +108,11 @@ const checkChanges = (
 	return {
 		title,
 		rule: body.rule,
-		sections: body.sections.map(({ id, title, body }) => ({
+		sections: body.sections.map(({ id, title, body, timers }) => ({
 			id,
 			title: title.trim(),
 			body,
+			timers: timers ?? [],
 		})),
 		shareManuscript: body.shareManuscript,
 	};

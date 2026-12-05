@@ -12,6 +12,7 @@ export type ManuscriptSection = {
 	id: string;
 	title: string; // 項目の名前
 	body: string; // 司会が読む文
+	timers?: number[]; // この項目で使うタイマー（分。例：[1, 3]。会の画面で項目の下にボタンが出る）
 };
 
 // 司会テンプレ1つ分
@@ -34,6 +35,9 @@ export type HostTemplateChanges = Pick<
 export const MAX_SECTION_TITLE_LENGTH = 20;
 export const MAX_SECTION_BODY_LENGTH = 1000;
 export const MAX_TEMPLATE_TITLE_LENGTH = 15;
+// 1つの項目に付けられるタイマーの数と、1つのタイマーの最大の分
+export const MAX_SECTION_TIMERS = 3;
+export const MAX_TIMER_MINUTES = 60;
 
 /**
  * 司会テンプレ1つ分と、担当にできるホームのメンバーを取得する

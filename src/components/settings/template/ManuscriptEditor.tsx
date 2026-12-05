@@ -9,6 +9,7 @@ import {
 	chevronDown,
 	chevronForward,
 	create,
+	timer,
 	trash,
 } from "ionicons/icons";
 import { useState } from "react";
@@ -72,6 +73,13 @@ const ManuscriptEditor = ({ sections, disabled, onChange }: Props) => {
 									aria-hidden="true"
 								/>
 							</button>
+							{/* タイマーがあれば、名前の下に小さく出す（例：⏱ 1分・3分） */}
+							{section.timers && section.timers.length > 0 && (
+								<span className={styles.stepTimers}>
+									<IonIcon icon={timer} aria-hidden="true" />
+									{section.timers.map((m) => `${m}分`).join("・")}
+								</span>
+							)}
 							{isOpen && (
 								<>
 									<p className={styles.stepBody}>
@@ -143,15 +151,15 @@ const ManuscriptEditor = ({ sections, disabled, onChange }: Props) => {
 				isOpen={editing !== null}
 				section={editing === "new" ? null : editing}
 				onClose={() => setEditing(null)}
-				onSave={(title, body) => {
+				onSave={(changes) => {
 					if (editing === "new") {
 						const id = `sec-${Date.now()}`;
-						onChange([...sections, { id, title, body }]);
+						onChange([...sections, { id, ...changes }]);
 						setOpenIds((prev) => [...prev, id]);
 					} else if (editing) {
 						onChange(
 							sections.map((s) =>
-								s.id === editing.id ? { ...s, title, body } : s,
+								s.id === editing.id ? { ...s, ...changes } : s,
 							),
 						);
 					}
