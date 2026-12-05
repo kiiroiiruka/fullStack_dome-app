@@ -6,11 +6,15 @@
 // 最初の状態に戻したいときは、ブラウザの開発者ツールのコンソールで次を実行して、読み込み直す
 //   localStorage.removeItem("dormapp-mock-db")
 
-import type { DutyKind, MealStatus, TeaStatus } from "@/api/duty";
+import type { DutyKind, MealStatus } from "@/api/duty";
+import type { DutyTemplate } from "@/api/dutyTemplate";
 import type { GoingOutKind } from "@/api/goingOut";
 import type { HostTemplate } from "@/api/hostTemplate";
 import type { ScheduleEvent } from "@/api/schedule";
 import type { Settings } from "@/api/settings";
+// 米茶ポレの作業内容の仮の画像（本物のバックエンドでは、サーバーにある画像の URL を返す）
+import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
+import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
 import { toDateKey } from "@/utils/time";
 import { dateKeyFromToday, MY_ID } from "./utils";
 
@@ -26,7 +30,6 @@ export type MockDb = {
 	mealStatus: MealStatus; // 今日の食当の料理状況
 	dishName: string | null; // 今日の料理名（入れていなければ null）
 	recentDishes: string[]; // 最近つくった料理名（新しい順）
-	teaStatus: TeaStatus; // 今日の米茶ポレの作業状況
 	members: string[]; // ホームのメンバー（担当表を作るのに使う）
 	scheduleEditors: Record<DutyKind, string | null>; // それぞれの担当表を今編集している人（いなければ null）
 	readNoticeIds: string[]; // 自分がもう読んだ追加の連絡の ID
@@ -74,12 +77,20 @@ export type MockDb = {
 	// 自分がもう見たもの（「新着」の印を付けないもの）の ID
 	seenIds: { goingOut: string[]; stock: string[]; publicSchedule: string[] };
 	// 設定ページの中身（canEditHome・isRepresentative は representativeId から作るので持たない）
-	settings: Omit<Settings, "canEditHome" | "isRepresentative" | "members"> & {
+	// （dutyTemplates は dutyTemplateDetails から作るので持たない）
+	settings: Omit<
+		Settings,
+		"canEditHome" | "isRepresentative" | "members" | "dutyTemplates"
+	> & {
 		representativeId: string; // 代表者のメンバー ID（自分は "me"）
 		members: Omit<Settings["members"][number], "isRepresentative">[];
 	};
 	// 司会テンプレの中身（ID ごと。kundoku・prayer は最初からあるもの）
 	hostTemplateDetails: Record<string, HostTemplate>;
+	// 担当テンプレ（その他の担当）の中身（ID ごと。tea は最初からある米茶ポレ）
+	dutyTemplateDetails: Record<string, DutyTemplate>;
+	// その他の担当を完了にした日（ID ごと。今日の日付なら、今日は完了）
+	extraDutyDoneDates: Record<string, string>;
 };
 
 // 司会テンプレの最初の担当順序（曜日ごと。月〜日）
@@ -114,18 +125,16 @@ const initialDb: MockDb = {
 	assigneeNames: {
 		meal: null, // 食当の担当（試しやすいように、最初は未定にしておく。担当がいるときを試すときは名前を入れる）
 		host: "ペン君", // 司会の担当
-		tea: "ペン君", // 米茶ポレの担当
 	},
-	changeRequested: { meal: false, host: false, tea: false },
+	changeRequested: { meal: false, host: false },
 	mealStatus: "notStarted",
 	dishName: null,
 	recentDishes: ["カレー", "親子丼", "野菜炒め"], // 試しやすいように、最初から少し入れておく（仮）
-	teaStatus: "notStarted",
 	// スケホの仮のデータ（scheduleData.ts）のメンバーと同じ人たち（前に保存したデータがあると、そちらが使われる）
 	members: ["猫さん", "白熊君", "たぬき君", "ペン君", "高塚", "あなた"],
 	// 試しやすいように、食当の担当表は「猫さん」が編集中にしておく（仮）
 	// 誰も編集していないときの表示を試すときは、meal を null にする
-	scheduleEditors: { meal: "猫さん", host: null, tea: null },
+	scheduleEditors: { meal: "猫さん", host: null },
 	// 試しやすいように、今日の連絡のうち高塚の連絡（n7）だけまだ読んでいないことにしておく（「新着」が1件付く）
 	readNoticeIds: ["n1", "n2", "n3", "n4", "n5", "n6"],
 	seenScheduleMemberIds: [], // まだ誰の予定も見ていない（新着の印は scheduleData.ts の isNew が true の人に付く）
@@ -329,8 +338,6 @@ const initialDb: MockDb = {
 			},
 		],
 		hostTemplates: [{ id: "ht1", title: "朝の集い" }],
-		// 米茶ポレは最初から入っている担当テンプレ（削除もできる）
-		dutyTemplates: [{ id: "tea", title: "米茶ポレ", shared: true }],
 		notification: {
 			enabled: true,
 			perDuty: true,
@@ -376,6 +383,33 @@ const initialDb: MockDb = {
 			shareManuscript: false,
 		},
 	},
+	// 米茶ポレは最初から入っている担当テンプレ（削除もできる）
+	dutyTemplateDetails: {
+		tea: {
+			id: "tea",
+			title: "米茶ポレ",
+			rule: {
+				mode: "weekday",
+				// 月〜日の担当（試しやすいように、毎日だれかが担当にしておく）
+				weekdays: [
+					["pen"],
+					["neko"],
+					["shirokuma"],
+					["tanuki"],
+					[MY_ID],
+					["pen", "neko"],
+					[MY_ID],
+				],
+				rotation: [MY_ID, "neko", "shirokuma", "tanuki", "pen"],
+			},
+			workImages: [
+				{ id: "w1", url: teaWork1, caption: "作業内容の画像 1（仮）" },
+				{ id: "w2", url: teaWork2, caption: "作業内容の画像 2（仮）" },
+			],
+			shared: true,
+		},
+	},
+	extraDutyDoneDates: {},
 };
 
 // 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）

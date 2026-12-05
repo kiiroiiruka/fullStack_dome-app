@@ -8,18 +8,19 @@ import type {
 	DutyAssignment,
 	DutyKind,
 	DutyScheduleDay,
+	ExtraDuty,
 	MealStatus,
 	TodayDuty,
 } from "@/api/duty";
-// 米茶ポレの作業内容の仮の画像（本物のバックエンドでは、サーバーにある画像の URL を返す）
-import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
-import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
+import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
+import { errorJson, MY_ID } from "../utils";
+import { memberNames, todayAssigneeIds } from "./dutyTemplate";
 import { countDinner } from "./schedule";
 
 // 担当の種類として正しい値かどうか
 const isDutyKind = (value: unknown): value is DutyKind =>
-	value === "meal" || value === "host" || value === "tea";
+	value === "meal" || value === "host";
 
 // 料理状況として正しい値かどうか
 const isMealStatus = (value: unknown): value is MealStatus =>
@@ -84,10 +85,22 @@ export const dutyHandlers = [
 					title,
 				}),
 			),
-			tea: {
-				...toAssignment(db, "tea"),
-				status: db.teaStatus,
-			},
+			// その他の担当（共有の有無が ON の担当テンプレ）。担当者は担当順序から決める
+			extraDuties: Object.values(db.dutyTemplateDetails)
+				.filter((template) => template.shared)
+				.map((template): ExtraDuty => {
+					const ids = todayAssigneeIds(template.rule);
+					return {
+						id: template.id,
+						title: template.title,
+						assigneeNames: memberNames(db, ids),
+						isMine: ids.includes(MY_ID),
+						status:
+							db.extraDutyDoneDates[template.id] === toDateKey(new Date())
+								? "done"
+								: "notStarted",
+					};
+				}),
 		});
 	}),
 
@@ -121,27 +134,34 @@ export const dutyHandlers = [
 		setChangeRequested(params.kind, false),
 	),
 
-	// 米茶ポレの作業状況を更新する（誰でも完了にできる）
-	http.put("/api/duties/today/tea/status", async ({ request }) => {
-		await delay(300);
-		const body = (await request.json()) as { status?: unknown };
-		if (body.status !== "notStarted" && body.status !== "done") {
-			return HttpResponse.json(
-				{ message: "作業状況が正しくありません" },
-				{ status: 400 },
+	// その他の担当（米茶ポレなど）の作業状況を更新する（誰でも完了にできる）
+	// 完了にした日を覚えておく（次の日になると、また未完了に戻る）
+	http.put(
+		"/api/duties/today/extra/:id/status",
+		async ({ params, request }) => {
+			await delay(300);
+			const body = (await request.json()) as { status?: unknown };
+			if (body.status !== "notStarted" && body.status !== "done") {
+				return errorJson("作業状況が正しくありません", 400);
+			}
+			const db = readDb();
+			const id = String(params.id);
+			const template = db.dutyTemplateDetails[id];
+			if (!template) return errorJson("担当が見つかりません", 404);
+			if (body.status === "done") {
+				db.extraDutyDoneDates[id] = toDateKey(new Date());
+			} else {
+				delete db.extraDutyDoneDates[id];
+			}
+			writeDb(db);
+			console.info(
+				body.status === "done"
+					? `[仮のバックエンド] ${template.title}の完了を全員に通知しました`
+					: `[仮のバックエンド] ${template.title}の完了を取り消しました`,
 			);
-		}
-		const db = readDb();
-		db.teaStatus = body.status;
-		writeDb(db);
-		console.info(
-			body.status === "done"
-				? "[仮のバックエンド] 米茶ポレの完了を全員に通知しました"
-				: "[仮のバックエンド] 米茶ポレの完了を取り消しました",
-		);
-		return new HttpResponse(null, { status: 204 }); // 204：成功。返す中身はなし
-	}),
-
+			return new HttpResponse(null, { status: 204 });
+		},
+	),
 	// 1か月分の担当表を返す（仮：メンバーを順番に1日ずつ割り当てる）
 	http.get("/api/duties/:kind/schedule", async ({ params, request }) => {
 		await delay(400);
@@ -158,7 +178,7 @@ export const dutyHandlers = [
 		const year = Number(matched[1]);
 		const monthIndex = Number(matched[2]) - 1; // Date では 0〜11
 		const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-		const kindOffset = { meal: 0, host: 2, tea: 4 }[kind]; // 担当ごとに順番をずらす
+		const kindOffset = { meal: 0, host: 2 }[kind]; // 担当ごとに順番をずらす
 		const days: DutyScheduleDay[] = [];
 		for (let day = 1; day <= daysInMonth; day++) {
 			// 1970年1月1日からの日数で順番を決める（月をまたいでも順番が続く）
@@ -188,17 +208,16 @@ export const dutyHandlers = [
 	}),
 
 	// 最近つくった料理名を返す
-	// 米茶ポレの作業内容（今は assets の仮の画像を返す）
-	http.get("/api/duties/tea/work-guide", async () => {
+	// その他の担当の作業内容（担当テンプレの名前と画像）
+	http.get("/api/duties/extra/:id/work-guide", async ({ params }) => {
 		await delay(300);
+		const template = readDb().dutyTemplateDetails[String(params.id)];
+		if (!template) return errorJson("担当が見つかりません", 404);
 		return HttpResponse.json({
-			images: [
-				{ url: teaWork1, caption: "作業内容の画像 1（仮）" },
-				{ url: teaWork2, caption: "作業内容の画像 2（仮）" },
-			],
+			title: template.title,
+			images: template.workImages,
 		});
 	}),
-
 	http.get("/api/meals/recent-dishes", async () => {
 		await delay(200);
 		return HttpResponse.json({ dishes: readDb().recentDishes });

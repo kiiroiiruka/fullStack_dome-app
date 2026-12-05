@@ -2,6 +2,7 @@
 //
 // 画面ごとにファイルを分けている。新しい画面の返事を作ったら、ここに足す。
 import { dutyHandlers } from "./duty"; //担当
+import { dutyTemplateHandlers } from "./dutyTemplate"; //担当テンプレ（その他の担当）
 import { goingOutHandlers } from "./goingOut"; //行ってきます・ただいまの人
 import { hostTemplateHandlers } from "./hostTemplate"; //司会テンプレ
 import { publicScheduleHandlers } from "./publicSchedule"; //公的な予定表
@@ -17,4 +18,5 @@ export const handlers = [
 	...publicScheduleHandlers,
 	...settingsHandlers,
 	...hostTemplateHandlers,
+	...dutyTemplateHandlers,
 ];

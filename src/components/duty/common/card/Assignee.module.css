@@ -24,6 +24,8 @@
 }
 
 .name {
+	white-space: pre-line; /* 名前に改行があれば改行する（担当者が何人もいるとき） */
+	text-align: center;
 	font-size: 16px;
 	font-weight: 700;
 	color: var(--ion-text-color, #222222);

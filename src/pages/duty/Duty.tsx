@@ -1,4 +1,4 @@
-//担当ページ（今日の食当・司会・米茶ポレ）
+//担当ページ（今日の食当・司会と、米茶ポレなどその他の担当）
 import {
 	IonButton,
 	IonSpinner,
@@ -10,18 +10,19 @@ import { useEffect, useRef, useState } from "react";
 import {
 	cancelDutyChangeRequest,
 	type DutyKind,
+	type ExtraDuty,
+	type ExtraDutyStatus,
 	fetchTodayDuty,
 	requestDutyChange,
-	type TeaStatus,
 	type TodayDuty,
 	takeOverDuty,
+	updateExtraDutyStatus,
 	updateMealStatus,
-	updateTeaStatus,
 } from "@/api/duty"; //担当に関する API
+import ExtraDutyCard from "@/components/duty/extra/ExtraDutyCard"; //今日のその他の担当カード（米茶ポレなど）
 import HostDutyCard from "@/components/duty/host/HostDutyCard"; //今日の司会カード
 import type { HostMeeting } from "@/components/duty/host/meeting"; //司会がする会の種類
 import MealDutyCard from "@/components/duty/meal/MealDutyCard"; //今日の食当カード
-import TeaDutyCard from "@/components/duty/tea/TeaDutyCard"; //今日の米茶ポレカード
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 
 const ERROR_MESSAGE = "担当の確認に失敗しました";
@@ -184,15 +185,27 @@ const Duty = () => {
 		}
 	};
 
-	// 米茶ポレを完了にする（"done"）・完了を取り消す（"notStarted"）。成功したら true を返す（シートを閉じるのに使う）
-	const handleTeaStatus = async (status: TeaStatus): Promise<boolean> => {
+	// その他の担当（米茶ポレなど）を完了にする（"done"）・完了を取り消す（"notStarted"）
+	// 成功したら true を返す（シートを閉じるのに使う）
+	const handleExtraStatus = async (
+		duty: ExtraDuty,
+		status: ExtraDutyStatus,
+	): Promise<boolean> => {
 		try {
-			await updateTeaStatus(status); // 先にサーバーへ伝えて、成功したら画面に反映する
-			setTodayDuty((prev) => prev && { ...prev, tea: { ...prev.tea, status } });
+			await updateExtraDutyStatus(duty.id, status); // 先にサーバーへ伝えて、成功したら画面に反映する
+			setTodayDuty(
+				(prev) =>
+					prev && {
+						...prev,
+						extraDuties: prev.extraDuties.map((d) =>
+							d.id === duty.id ? { ...d, status } : d,
+						),
+					},
+			);
 			presentToast({
 				message:
 					status === "done"
-						? "米茶ポレを完了にしました。全員に通知しました（仮）"
+						? `${duty.title}を完了にしました。全員に通知しました（仮）`
 						: "完了を取り消しました（仮）",
 				duration: 2000,
 				color: status === "done" ? "success" : "medium",
@@ -256,12 +269,15 @@ const Duty = () => {
 							)
 						}
 					/>
-					<TeaDutyCard
-						assigneeName={todayDuty.tea.assigneeName}
-						status={todayDuty.tea.status}
-						onComplete={() => handleTeaStatus("done")}
-						onUndo={() => handleTeaStatus("notStarted")}
-					/>
+					{/* その他の担当（設定ページの担当テンプレで「共有の有無」が ON のもの） */}
+					{todayDuty.extraDuties.map((duty) => (
+						<ExtraDutyCard
+							key={duty.id}
+							duty={duty}
+							onComplete={() => handleExtraStatus(duty, "done")}
+							onUndo={() => handleExtraStatus(duty, "notStarted")}
+						/>
+					))}
 				</>
 			)}
 		</PageLayout>

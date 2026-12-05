@@ -44,6 +44,10 @@ const toSettings = (db: MockDb): Settings => {
 	const { representativeId: _, members, ...rest } = db.settings;
 	return {
 		...rest,
+		// 担当テンプレの一覧は、担当テンプレの中身から作る
+		dutyTemplates: Object.values(db.dutyTemplateDetails).map(
+			({ id, title, shared }) => ({ id, title, shared }),
+		),
 		canEditHome: isRepresentative(db),
 		isRepresentative: isRepresentative(db),
 		// 代表者をいちばん前にする
@@ -64,26 +68,26 @@ const isUserId = (value: unknown): value is string =>
 	typeof value === "string" && /^[A-Za-z0-9_-]{3,20}$/.test(value);
 
 // テンプレを削除する（見つからなければ 404）
-const deleteTemplate = async (
-	key: "hostTemplates" | "dutyTemplates",
-	id: unknown,
-) => {
+const deleteTemplate = async (kind: "host" | "duty", id: unknown) => {
 	await delay(300);
 	const db = readDb();
 	const forbidden = forbidUnlessRepresentative(db);
 	if (forbidden) return forbidden;
-	if (!db.settings[key].some((t) => t.id === id)) {
-		return errorJson("テンプレが見つかりません", 404);
-	}
-	if (key === "hostTemplates") {
+	const key = String(id);
+	if (kind === "host") {
+		if (!db.settings.hostTemplates.some((t) => t.id === key)) {
+			return errorJson("テンプレが見つかりません", 404);
+		}
 		db.settings.hostTemplates = db.settings.hostTemplates.filter(
-			(t) => t.id !== id,
+			(t) => t.id !== key,
 		);
-		delete db.hostTemplateDetails[String(id)]; // テンプレの中身も消す
+		delete db.hostTemplateDetails[key]; // テンプレの中身も消す
 	} else {
-		db.settings.dutyTemplates = db.settings.dutyTemplates.filter(
-			(t) => t.id !== id,
-		);
+		if (!db.dutyTemplateDetails[key]) {
+			return errorJson("テンプレが見つかりません", 404);
+		}
+		delete db.dutyTemplateDetails[key];
+		delete db.extraDutyDoneDates[key];
 	}
 	writeDb(db);
 	return new HttpResponse(null, { status: 204 });
@@ -189,28 +193,35 @@ export const settingsHandlers = [
 	}),
 
 	// 担当テンプレの共有の有無を変える
-	http.put("/api/settings/duty-templates/:id", async ({ params, request }) => {
-		await delay(300);
-		const db = readDb();
-		const forbidden = forbidUnlessRepresentative(db);
-		if (forbidden) return forbidden;
-		const template = db.settings.dutyTemplates.find((t) => t.id === params.id);
-		if (!template) return errorJson("テンプレが見つかりません", 404);
-		const { shared } = await readBody<{ shared: unknown }>(request);
-		if (typeof shared !== "boolean") {
-			return errorJson("shared は true か false にしてください", 400);
-		}
-		template.shared = shared;
-		writeDb(db);
-		return HttpResponse.json<DutyTemplateSummary>(template);
-	}),
+	http.put(
+		"/api/settings/duty-templates/:id/shared",
+		async ({ params, request }) => {
+			await delay(300);
+			const db = readDb();
+			const forbidden = forbidUnlessRepresentative(db);
+			if (forbidden) return forbidden;
+			const template = db.dutyTemplateDetails[String(params.id)];
+			if (!template) return errorJson("テンプレが見つかりません", 404);
+			const { shared } = await readBody<{ shared: unknown }>(request);
+			if (typeof shared !== "boolean") {
+				return errorJson("shared は true か false にしてください", 400);
+			}
+			template.shared = shared;
+			writeDb(db);
+			return HttpResponse.json<DutyTemplateSummary>({
+				id: template.id,
+				title: template.title,
+				shared,
+			});
+		},
+	),
 
 	// テンプレを削除する（司会テンプレ・担当テンプレ）
 	http.delete("/api/settings/host-templates/:id", ({ params }) =>
-		deleteTemplate("hostTemplates", params.id),
+		deleteTemplate("host", params.id),
 	),
 	http.delete("/api/settings/duty-templates/:id", ({ params }) =>
-		deleteTemplate("dutyTemplates", params.id),
+		deleteTemplate("duty", params.id),
 	),
 
 	// 代表者を交代する（仮：確かめるだけ）

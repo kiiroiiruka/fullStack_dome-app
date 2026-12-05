@@ -1,8 +1,8 @@
-//米茶ポレの「完了」ボタンと確認シート、完了後の「完了を取り消す」（担当かどうかに関係なく、全員が使える）
+//その他の担当（米茶ポレなど）の「完了」ボタンと確認シート、完了後の「完了を取り消す」（担当かどうかに関係なく、全員が使える）
 import { IonButton } from "@ionic/react";
 import { checkmarkDone } from "ionicons/icons";
 import { useState } from "react";
-import type { TeaStatus } from "@/api/duty"; //米茶ポレの作業状況の種類
+import type { ExtraDutyStatus } from "@/api/duty"; //作業状況の種類
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import Confirmed from "@/components/button/Confirmed"; //処理中は押せなくなる確定ボタン
 import UndoLink from "@/components/duty/common/card/UndoLink"; //取り消し用の小さい文字のボタン
@@ -11,13 +11,14 @@ import Phrases from "@/components/text/Phrases"; //かたまりごとに改行�
 
 //型
 type Props = {
-	status: TeaStatus; // 作業状況
+	dutyName: string; // 担当の名前（例：米茶ポレ。シートの文に使う）
+	status: ExtraDutyStatus; // 作業状況
 	onComplete: () => Promise<boolean>; // 完了にする（成功したら true）
 	onUndo: () => Promise<boolean>; // 完了を取り消して未完了に戻す（成功したら true）
 };
 
 //関数
-const TeaCompleteButton = ({ status, onComplete, onUndo }: Props) => {
+const CompleteButton = ({ dutyName, status, onComplete, onUndo }: Props) => {
 	// 開いているシート（完了にするシート・取り消すシート・なし）
 	const [openSheet, setOpenSheet] = useState<"complete" | "undo" | null>(null);
 
@@ -46,12 +47,12 @@ const TeaCompleteButton = ({ status, onComplete, onUndo }: Props) => {
 			<BottomSheet
 				isOpen={openSheet === "complete"}
 				onClose={() => setOpenSheet(null)}
-				title="米茶ポレを完了にする"
+				title={`${dutyName}を完了にする`}
 				icon={checkmarkDone}
 				message={
 					<Phrases
 						parts={[
-							"今日の米茶ポレの",
+							`今日の${dutyName}の`,
 							"作業を",
 							"完了にします。",
 							"よろしいですか？",
@@ -109,4 +110,4 @@ const TeaCompleteButton = ({ status, onComplete, onUndo }: Props) => {
 	);
 };
 
-export default TeaCompleteButton;
+export default CompleteButton;

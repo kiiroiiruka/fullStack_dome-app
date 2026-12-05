@@ -104,7 +104,6 @@ const Settings = () => {
 							settings={settings}
 							onChange={setSettings}
 							run={run}
-							onNotReady={showNotReady}
 						/>
 					</FoldSection>
 					<FoldSection

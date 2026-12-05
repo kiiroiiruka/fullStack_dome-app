@@ -4,14 +4,23 @@
 // バックエンドができるまでは、MSW（src/mocks/）が通信を途中で受け止めて、仮の返事を返している。
 // バックエンドができたら MSW を止めるだけで、このファイルはそのまま使える。
 
-// 担当の種類（食当・司会・米茶ポレ）
-export type DutyKind = "meal" | "host" | "tea";
+// 担当の種類（食当・司会）。米茶ポレなどは「その他の担当」（ExtraDuty）
+export type DutyKind = "meal" | "host";
 
 // 料理状況（notStarted：未着手 → done：完成）
 export type MealStatus = "notStarted" | "done";
 
-// 米茶ポレの作業状況（notStarted：未完了 → done：完了）
-export type TeaStatus = "notStarted" | "done";
+// その他の担当（米茶ポレなど）の作業状況（notStarted：未完了 → done：完了）
+export type ExtraDutyStatus = "notStarted" | "done";
+
+// 今日のその他の担当1つ分（設定ページの担当テンプレで「共有の有無」が ON のもの）
+export type ExtraDuty = {
+	id: string; // 担当テンプレの ID（米茶ポレは tea）
+	title: string; // 担当の名前（例：米茶ポレ）
+	assigneeNames: string[]; // 今日の担当者（担当順序から決まる。1日に何人でもいい。誰もいなければ空 ＝ 未定）
+	isMine: boolean; // 自分が今日の担当の1人かどうか
+	status: ExtraDutyStatus; // 今日の作業状況
+};
 
 // 1つの担当の情報
 export type DutyAssignment = {
@@ -31,7 +40,7 @@ export type TodayDuty = {
 	host: DutyAssignment; // 司会
 	// 司会がする会の一覧（訓読会・祈祷会と、設定ページで作った司会テンプレ。今日の司会のボタンに出す）
 	hostMeetings: { id: string; title: string }[];
-	tea: DutyAssignment & { status: TeaStatus }; // 米茶ポレ（作業状況つき）
+	extraDuties: ExtraDuty[]; // その他の担当（米茶ポレなど。担当ページで食当・司会の下に並べる）
 };
 
 /**
@@ -107,17 +116,23 @@ export const updateMealStatus = async (
 };
 
 /**
- * 今日の米茶ポレの作業状況を更新する（担当かどうかに関係なく、誰でも完了にできる）
- * PUT /api/duties/today/tea/status
+ * 今日のその他の担当（米茶ポレなど）の作業状況を更新する（担当かどうかに関係なく、誰でも完了にできる）
+ * PUT /api/duties/today/extra/{id}/status
  * - 完了にするとき：status は "done"
  * - 完了を取り消すとき：status は "notStarted"
  */
-export const updateTeaStatus = async (status: TeaStatus): Promise<void> => {
-	const response = await fetch("/api/duties/today/tea/status", {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ status }),
-	});
+export const updateExtraDutyStatus = async (
+	id: string,
+	status: ExtraDutyStatus,
+): Promise<void> => {
+	const response = await fetch(
+		`/api/duties/today/extra/${encodeURIComponent(id)}/status`,
+		{
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ status }),
+		},
+	);
 	if (!response.ok) throw new Error("作業状況の更新に失敗しました");
 };
 
@@ -170,18 +185,23 @@ export const fetchDutyScheduleEditor = async (
 	return ((await response.json()) as { editorName: string | null }).editorName;
 };
 
-// 米茶ポレの作業内容の画像1枚分
-export type TeaWorkImage = {
+// 作業内容の画像1枚分
+export type WorkImage = {
+	id: string;
 	url: string; // 画像の場所（本物のバックエンドでは、サーバーにある画像の URL）
 	caption: string; // 画像の説明（画像の下に出す。読み上げにも使う）
 };
 
 /**
- * 米茶ポレの作業内容を取得する（「作業内容を見る」の画面に出す画像）
- * GET /api/duties/tea/work-guide
+ * その他の担当の作業内容を取得する（「作業内容を見る」の画面に出す、担当の名前と画像）
+ * GET /api/duties/extra/{id}/work-guide
  */
-export const fetchTeaWorkGuide = async (): Promise<TeaWorkImage[]> => {
-	const response = await fetch("/api/duties/tea/work-guide");
+export const fetchWorkGuide = async (
+	id: string,
+): Promise<{ title: string; images: WorkImage[] }> => {
+	const response = await fetch(
+		`/api/duties/extra/${encodeURIComponent(id)}/work-guide`,
+	);
 	if (!response.ok) throw new Error("作業内容の取得に失敗しました");
-	return ((await response.json()) as { images: TeaWorkImage[] }).images;
+	return (await response.json()) as { title: string; images: WorkImage[] };
 };

@@ -19,7 +19,7 @@ import { forbidUnlessRepresentative, isRepresentative } from "./settings";
 const MODES: AssignmentRule["mode"][] = ["weekday", "rotation", "calendar"];
 
 // 送られてきた担当順序が正しいか（メンバー ID はホームのメンバーだけ）
-const isRule = (
+export const isRule = (
 	value: unknown,
 	memberIds: string[],
 ): value is AssignmentRule => {

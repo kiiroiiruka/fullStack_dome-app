@@ -1,31 +1,35 @@
-//今日の米茶ポレカード
+//今日のその他の担当カード（米茶ポレなど。設定ページの担当テンプレで「共有の有無」が ON のもの）
 // 担当かどうかに関係なく、全員に同じ表示を出す（作業内容を見る・完了）
+// 担当者が何人もいるときは、名前を1人ずつ改行して出す。誰もいなければ「未定」
 import { documentText } from "ionicons/icons";
-import type { TeaStatus } from "@/api/duty"; //米茶ポレの作業状況の種類
+import type { ExtraDuty } from "@/api/duty"; //その他の担当の型
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
 import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
 import Assignee from "@/components/duty/common/card/Assignee"; //担当者の表示
-import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //3つのカードで共通のレイアウト
+import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //担当カードで共通のレイアウト
 import StatusLine from "@/components/duty/common/card/StatusLine"; //作業の状況の表示
-import TeaCompleteButton from "@/components/duty/tea/TeaCompleteButton"; //「完了」ボタンと確認シート
+import CompleteButton from "@/components/duty/extra/CompleteButton"; //「完了」ボタンと確認シート
 
 //型
 type Props = {
-	assigneeName: string | null; // 今日の米茶ポレの担当者（null：未定）
-	status: TeaStatus; // 作業状況
+	duty: ExtraDuty; // 今日のその他の担当
 	onComplete: () => Promise<boolean>; // 完了にする（成功したら true）
 	onUndo: () => Promise<boolean>; // 完了を取り消す（成功したら true）
 };
 
 //関数
-const TeaDutyCard = ({ assigneeName, status, onComplete, onUndo }: Props) => {
-	const isDone = status === "done";
+const ExtraDutyCard = ({ duty, onComplete, onUndo }: Props) => {
+	const isDone = duty.status === "done";
 
 	return (
-		<SectionCard title="今日の米茶ポレ">
+		<SectionCard title={`今日の${duty.title}`}>
 			<div className={cardStyles.row}>
-				<Assignee name={assigneeName} />
+				<Assignee
+					name={
+						duty.assigneeNames.length > 0 ? duty.assigneeNames.join("\n") : null
+					}
+				/>
 				<div className={cardStyles.actions}>
 					<ActionBox direction="column">
 						{/* 完了したら、いちばん上に「作業完了」を出す */}
@@ -34,11 +38,12 @@ const TeaDutyCard = ({ assigneeName, status, onComplete, onUndo }: Props) => {
 							kind="view"
 							icon={documentText}
 							parts={["作業内容を", "見る"]}
-							routerLink="/tabs/duty/tea-work"
+							routerLink={`/tabs/duty/work/${encodeURIComponent(duty.id)}`}
 						/>
 						{/* 完了前は「完了」ボタン、完了後は「完了を取り消す」 */}
-						<TeaCompleteButton
-							status={status}
+						<CompleteButton
+							dutyName={duty.title}
+							status={duty.status}
 							onComplete={onComplete}
 							onUndo={onUndo}
 						/>
@@ -52,4 +57,4 @@ const TeaDutyCard = ({ assigneeName, status, onComplete, onUndo }: Props) => {
 	);
 };
 
-export default TeaDutyCard;
+export default ExtraDutyCard;

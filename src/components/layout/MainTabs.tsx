@@ -12,9 +12,9 @@ import { mail, people, settings } from "ionicons/icons";
 import { useRef } from "react";
 import { Navigate, Route, useLocation } from "react-router-dom";
 import Duty from "@/pages/duty/Duty"; //担当ページ
+import DutyWork from "@/pages/duty/DutyWork"; //その他の担当（米茶ポレなど）の作業内容のページ
 import HostMeeting from "@/pages/duty/HostMeeting"; //訓読会・祈祷会のページ
 import MealSchedule from "@/pages/duty/MealSchedule"; //食当の日のページ
-import TeaWork from "@/pages/duty/TeaWork"; //米茶ポレの作業内容のページ
 import GoingOut from "@/pages/schedule/GoingOut"; //行ってきます・ただいまの人のページ
 import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
 import MySchedule from "@/pages/schedule/MySchedule"; //自分のスケホのページ
@@ -23,6 +23,7 @@ import NoticeTalk from "@/pages/schedule/NoticeTalk"; //全体の連絡履歴の
 import PublicSchedule from "@/pages/schedule/PublicSchedule"; //公的な予定表のページ
 import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ
+import DutyTemplateEdit from "@/pages/settings/DutyTemplateEdit"; //担当テンプレの編集ページ
 import HostTemplateEdit from "@/pages/settings/HostTemplateEdit"; //司会テンプレの編集ページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
 import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
@@ -62,7 +63,7 @@ const MainTabs = () => {
 				{/* 担当から開く画面 */}
 				<Route path="duty/meal-schedule" element={<MealSchedule />} />
 				<Route path="duty/host/:meeting" element={<HostMeeting />} />
-				<Route path="duty/tea-work" element={<TeaWork />} />
+				<Route path="duty/work/:templateId" element={<DutyWork />} />
 				{/* スケホから開く画面 */}
 				<Route path="schedule/member/:memberId" element={<MemberDetail />} />
 				<Route
@@ -78,6 +79,10 @@ const MainTabs = () => {
 				<Route
 					path="settings/host-template/:templateId"
 					element={<HostTemplateEdit />}
+				/>
+				<Route
+					path="settings/duty-template/:templateId"
+					element={<DutyTemplateEdit />}
 				/>
 
 				{/* /tabs を開いたら担当タブを表示する */}

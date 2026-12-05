@@ -1,6 +1,6 @@
 //ホームの設定（ホーム名・メンバー・担当の共有・テンプレ・公的予定の編集権限・代表権限・代表者の交代・ホームを抜ける・ホームの削除）
 // ホームの設定は代表者だけが変えられる。代表者ではない人には、見るだけにする（ホームを抜けるだけはできる）
-// 司会テンプレの編集は別のページで行う。担当テンプレの編集画面はまだない（押すと「準備中」と出す）
+// 司会テンプレ・担当テンプレの編集は、それぞれ別のページで行う
 import {
 	IonButton,
 	IonIcon,
@@ -47,16 +47,18 @@ type Props = {
 	onChange: (settings: Settings) => void; // 画面の中身を変えたいとき
 	// API を呼んで、成功・失敗のメッセージを出す（成功したら true）
 	run: (task: () => Promise<void>, successMessage: string) => Promise<boolean>;
-	onNotReady: () => void; // まだない画面のボタンを押したとき
 };
 
 //関数
-const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
+const HomeSettings = ({ settings, onChange, run }: Props) => {
 	const [presentActionSheet] = useIonActionSheet();
 	const router = useIonRouter();
 	// 司会テンプレの編集ページを開く
 	const openHostTemplate = (id: string) =>
 		router.push(`/tabs/settings/host-template/${encodeURIComponent(id)}`);
+	// 担当テンプレの編集ページを開く（id が new なら新しく作る）
+	const openDutyTemplate = (id: string) =>
+		router.push(`/tabs/settings/duty-template/${encodeURIComponent(id)}`);
 	// 一時メンバーの滞在期間（最初は今日から今日まで）
 	const today = toDateKey(new Date());
 	const [stay, setStay] = useState({ startDate: today, endDate: today });
@@ -245,7 +247,7 @@ const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
 						<TemplateRow
 							title={`${template.title}担当`}
 							disabled={locked}
-							onEdit={onNotReady}
+							onEdit={() => openDutyTemplate(template.id)}
 							onDelete={() =>
 								confirm(
 									`「${template.title}担当」を削除しますか？`,
@@ -293,7 +295,7 @@ const HomeSettings = ({ settings, onChange, run, onNotReady }: Props) => {
 					fill="outline"
 					className={styles.addButton}
 					disabled={locked}
-					onClick={onNotReady}
+					onClick={() => openDutyTemplate("new")}
 				>
 					<IonIcon slot="start" icon={add} aria-hidden="true" />
 					その他の担当を作る

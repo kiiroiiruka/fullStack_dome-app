@@ -124,7 +124,7 @@ export const inviteMember = async (
 
 /**
  * 担当テンプレの「共有の有無」を変える
- * PUT /api/settings/duty-templates/{id}　本文：{ shared: true }
+ * PUT /api/settings/duty-templates/{id}/shared　本文：{ shared: true }
  */
 export const updateDutyTemplateShared = async (
 	id: string,
@@ -132,7 +132,7 @@ export const updateDutyTemplateShared = async (
 ): Promise<DutyTemplateSummary> =>
 	sendJson(
 		"PUT",
-		`/api/settings/duty-templates/${encodeURIComponent(id)}`,
+		`/api/settings/duty-templates/${encodeURIComponent(id)}/shared`,
 		{ shared },
 		"共有の変更に失敗しました",
 	);
