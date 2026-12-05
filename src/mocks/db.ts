@@ -23,6 +23,8 @@ export type MockDb = {
 	teaStatus: TeaStatus; // 今日の米茶ポレの作業状況
 	members: string[]; // ホームのメンバー（担当表を作るのに使う）
 	scheduleEditors: Record<DutyKind, string | null>; // それぞれの担当表を今編集している人（いなければ null）
+	readNoticeIds: string[]; // 自分がもう読んだ追加の連絡の ID
+	seenScheduleMemberIds: string[]; // 自分がもう見た「今日の予定」の、メンバーの ID
 };
 
 // 最初のデータ。担当者の名前を myName と同じ「あなた」にすると、自分が担当のときの表示を試せる
@@ -43,6 +45,9 @@ const initialDb: MockDb = {
 	// 試しやすいように、食当の担当表は「猫さん」が編集中にしておく（仮）
 	// 誰も編集していないときの表示を試すときは、meal を null にする
 	scheduleEditors: { meal: "猫さん", host: null, tea: null },
+	// 試しやすいように、今日の連絡のうち高塚の連絡（n7）だけまだ読んでいないことにしておく（「新着」が1件付く）
+	readNoticeIds: ["n1", "n2", "n3", "n4", "n5", "n6"],
+	seenScheduleMemberIds: [], // まだ誰の予定も見ていない（新着の印は scheduleData.ts の isNew が true の人に付く）
 };
 
 // 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）

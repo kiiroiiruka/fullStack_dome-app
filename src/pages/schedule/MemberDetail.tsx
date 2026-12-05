@@ -7,6 +7,7 @@ import {
 	IonIcon,
 	IonLabel,
 	IonSearchbar,
+	useIonViewWillLeave,
 } from "@ionic/react";
 import { calendar, close } from "ionicons/icons";
 import { Fragment, useCallback, useEffect, useState } from "react";
@@ -15,6 +16,8 @@ import {
 	fetchMemberNotices,
 	fetchMemberSchedule,
 	type MemberSchedule,
+	markNoticesRead,
+	markSchedulesSeen,
 	type Notice,
 } from "@/api/schedule"; //スケホに関する API
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
@@ -26,6 +29,7 @@ import EventList from "@/components/schedule/common/EventList"; //予定の一�
 import TimeBar from "@/components/schedule/common/TimeBar"; //時間の帯
 import NoticeCard from "@/components/schedule/notice/NoticeCard"; //連絡1つ分のカード
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
+import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
 import { formatDayLabel, minutesOfDay, toDateKey } from "@/utils/time"; //時刻と日付の計算
 import styles from "./MemberDetail.module.css";
@@ -78,6 +82,26 @@ const MemberDetail = () => {
 	useEffect(() => {
 		load();
 	}, [load]);
+
+	// この人の「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
+	useMarkSeen(
+		data?.member.isNew ? [data.member.memberId] : [],
+		markSchedulesSeen,
+	);
+	useMarkSeen(
+		(data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id),
+		markNoticesRead,
+	);
+	// 画面を離れるときに「新着」の印を消す
+	useIonViewWillLeave(() =>
+		setData(
+			(prev) =>
+				prev && {
+					member: { ...prev.member, isNew: false },
+					notices: prev.notices.map((n) => ({ ...n, isRead: true })),
+				},
+		),
+	);
 
 	if (data === null) {
 		return (
@@ -186,7 +210,15 @@ const MemberDetail = () => {
 			)}
 
 			{/* 追加の連絡履歴（日付ごと） */}
-			<FoldSection title="追加の連絡履歴">
+			{/* 文字や日付で絞り込んでいるときは「2件 / 5件」、いないときは「5件」 */}
+			<FoldSection
+				title="追加の連絡履歴"
+				count={
+					keyword || date
+						? `${shownNotices.length}件 / ${notices.length}件`
+						: `${notices.length}件`
+				}
+			>
 				<div className={styles.history}>
 					{groups.map((group) => (
 						<Fragment key={group.dateKey}>

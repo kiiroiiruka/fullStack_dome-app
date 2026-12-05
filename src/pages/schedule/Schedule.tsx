@@ -1,12 +1,14 @@
 //スケホページ（寮生みんなの予定と連絡）
 // ※上のメニュー4つの先の画面と、連絡に「反応する」を押したあとの処理はまだ作っていない
-import { IonSearchbar, useIonToast } from "@ionic/react";
+import { IonSearchbar, useIonToast, useIonViewWillLeave } from "@ionic/react";
 import { useCallback, useEffect, useState } from "react";
 import {
 	fetchScheduleMenuBadges,
 	fetchTodayNotices,
 	fetchTodaySchedules,
 	type MemberSchedule,
+	markNoticesRead,
+	markSchedulesSeen,
 	type Notice,
 	type ScheduleMenuBadges,
 } from "@/api/schedule"; //スケホに関する API
@@ -16,6 +18,7 @@ import MemberScheduleCard from "@/components/schedule/member/MemberScheduleCard"
 import ScheduleMenu from "@/components/schedule/menu/ScheduleMenu"; //上のメニュー4つ
 import NoticeCard from "@/components/schedule/notice/NoticeCard"; //連絡1つ分のカード
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
+import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
 import { minutesOfDay } from "@/utils/time"; //時刻の計算
 import styles from "./Schedule.module.css";
@@ -57,6 +60,27 @@ const Schedule = () => {
 		load();
 	}, [load]);
 
+	// 「新着」の予定と連絡が画面に出たら、見たことをバックエンドに知らせる
+	useMarkSeen(
+		(data?.members ?? []).filter((m) => m.isNew).map((m) => m.memberId),
+		markSchedulesSeen,
+	);
+	useMarkSeen(
+		(data?.notices ?? []).filter((n) => !n.isRead).map((n) => n.id),
+		markNoticesRead,
+	);
+	// 画面を離れるときに「新着」の印を消す（次に開いたときは付いていない）
+	useIonViewWillLeave(() =>
+		setData(
+			(prev) =>
+				prev && {
+					...prev,
+					members: prev.members.map((m) => ({ ...m, isNew: false })),
+					notices: prev.notices.map((n) => ({ ...n, isRead: true })),
+				},
+		),
+	);
+
 	// まだ作っていない機能を押したとき
 	const showComingSoon = () => {
 		presentToast({
@@ -94,7 +118,15 @@ const Schedule = () => {
 			/>
 
 			{/* 今日のみんなの予定 */}
-			<FoldSection title="今日のみんなの予定">
+			{/* 検索で絞り込んでいるときは「3人 / 8人」、いないときは「8人」 */}
+			<FoldSection
+				title="今日のみんなの予定"
+				count={
+					keyword
+						? `${shownMembers.length}人 / ${data.members.length}人`
+						: `${data.members.length}人`
+				}
+			>
 				{shownMembers.map((member) => (
 					<MemberScheduleCard
 						key={member.memberId}
@@ -107,11 +139,13 @@ const Schedule = () => {
 						「{keyword}」さんは見つかりませんでした
 					</p>
 				)}
-				<p className={styles.count}>{shownMembers.length}件</p>
 			</FoldSection>
 
-			{/* 追加の連絡集（今日の、全員への連絡） */}
-			<FoldSection title="追加の連絡集">
+			{/* 今日の追加の連絡集（今日の、全員への連絡。まだ読んでいないものには「新着」の印） */}
+			<FoldSection
+				title="今日の追加の連絡集"
+				count={`${data.notices.length}件`}
+			>
 				{data.notices.map((notice) => (
 					<NoticeCard
 						key={notice.id}

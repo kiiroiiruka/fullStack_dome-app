@@ -90,7 +90,10 @@ export const memberSchedules: MemberSchedule[] = [
 ];
 
 // 追加の連絡のもと（日時は「何日前の何時」で書き、返すときに本当の日時にする）
-type NoticeSeed = Omit<Notice, "postedAt" | "memberName" | "iconUrl"> & {
+type NoticeSeed = Omit<
+	Notice,
+	"postedAt" | "memberName" | "iconUrl" | "isRead"
+> & {
 	daysAgo: number; // 何日前か（0：今日）
 	time: string; // 何時か（「10:30」）
 };
@@ -154,8 +157,8 @@ const noticeSeeds: NoticeSeed[] = [
 	},
 ];
 
-// 連絡のもとを、返事の形（本当の日時・名前・アイコンつき）にする。古い順に並べる
-export const buildNotices = (now: Date): Notice[] =>
+// 連絡のもとを、返事の形（本当の日時・名前・アイコン・読んだかどうかつき）にする。古い順に並べる
+export const buildNotices = (now: Date, readIds: string[]): Notice[] =>
 	noticeSeeds
 		.map(({ daysAgo, time, ...seed }) => {
 			const member = memberSchedules.find((m) => m.memberId === seed.memberId);
@@ -168,6 +171,7 @@ export const buildNotices = (now: Date): Notice[] =>
 				memberName: member?.name ?? "不明",
 				iconUrl: member?.iconUrl ?? null,
 				postedAt: postedAt.toISOString(),
+				isRead: readIds.includes(seed.id),
 			};
 		})
 		.sort((a, b) => a.postedAt.localeCompare(b.postedAt));

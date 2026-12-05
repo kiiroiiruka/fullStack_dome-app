@@ -4,6 +4,9 @@ import { IonCard } from "@ionic/react";
 import type { MemberSchedule } from "@/api/schedule"; //1人分の予定の型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //メンバーの丸いアイコン
 import DinnerBadge from "@/components/schedule/common/DinnerBadge"; //夕飯の有り／無し
+import NewBadge, {
+	newBadgeStyles,
+} from "@/components/schedule/common/NewBadge"; //「新着」の赤い丸
 import TimeBar from "@/components/schedule/common/TimeBar"; //時間の帯
 import styles from "./MemberScheduleCard.module.css";
 
@@ -33,7 +36,7 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 
 	return (
 		// 「新着」の印はカードの外にはみ出して表示したいので、カード（中身がはみ出すと切れる）の外に置く
-		<div className={styles.wrapper}>
+		<div className={newBadgeStyles.wrapper}>
 			<IonCard
 				button
 				routerLink={`/tabs/schedule/member/${member.memberId}`}
@@ -63,7 +66,7 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 				</div>
 			</IonCard>
 			{/* 今日の予定が新しく登録されたときの印 */}
-			{member.isNew && <span className={styles.new}>新着</span>}
+			{member.isNew && <NewBadge />}
 		</div>
 	);
 };

@@ -130,9 +130,11 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 | GET      | `/api/duties/tea/work-guide`                | 米茶ポレの作業内容の画像（`{ "images": [{ "url": "…", "caption": "…" }] }`。今は `src/assets/duty/tea/` の仮の画像）     |
 | GET      | `/api/schedules/menu-badges`                | スケホの上のメニュー4つの、右上の印（自分のスケホを入力したか・ほかの3つは新着の件数）                                   |
 | GET      | `/api/schedules/today`                      | 今日のみんなの予定（名前・夕飯の有り／無し・新着／一部編集の印・予定の一覧。予定は始まる時刻・名前と、任意で終わる時刻） |
-| GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答）                                                                             |
+| POST     | `/api/schedules/seen`                       | 予定を見たことにする（`{ "memberIds": ["neko"] }`。その人の予定に「新着」の印が付かなくなる。人ごとに覚える）            |
+| GET      | `/api/notices/today`                        | 今日の追加の連絡（全員への連絡と、その返答。自分が読んだかどうか `isRead` 付き。まだなら「新着」の印）                   |
+| POST     | `/api/notices/read`                         | 連絡を読んだことにする（`{ "noticeIds": ["n6", "n7"] }`。読んだかどうかは人ごとに覚える）                                |
 | GET      | `/api/members/{memberId}/schedule/today`    | 1人分の今日の予定（知らない ID なら 404）                                                                                |
-| GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順）                                                                                  |
+| GET      | `/api/members/{memberId}/notices`           | 1人分の、これまでの追加の連絡（古い順。`isRead` 付き）                                                                   |
 
 ## UI（Ionic）の使い方
 

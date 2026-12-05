@@ -1,9 +1,3 @@
-/* カードと「新着」の印をまとめる枠（印の位置の基準） */
-.wrapper {
-	position: relative;
-	padding-top: 10px; /* 「新着」の印をカードの上に少し出すぶんの余白（開閉の枠の外にはみ出すと切れるため） */
-}
-
 /* 黄色い、黒い線で囲んだカード */
 .card {
 	margin: 0;
@@ -58,23 +52,4 @@
 
 .spacer {
 	flex: 1;
-}
-
-/* 新着：右上の赤い丸 */
-.new {
-	position: absolute;
-	top: 0;
-	right: 0; /* 右へはみ出すと切れるので、カードの右端にそろえる */
-	z-index: 1;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 34px;
-	height: 34px;
-	border: 2px solid #ffffff;
-	border-radius: 50%;
-	background: #f05a5a;
-	color: #ffffff;
-	font-size: 11px;
-	font-weight: 700;
 }
