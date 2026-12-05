@@ -88,7 +88,10 @@ npm run dev
 │   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
 │   ├── mocks/          # 仮のバックエンド（MSW の返事と、ローカルストレージの仮のデータベース。使い方は mocks/README.md）
 │   ├── hooks/          # 自分で作った React のフック（useNow：今の時刻）
-│   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）
+│   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）。タブごとにフォルダを分ける
+│   │   ├── duty/       # 担当タブと、そこから開く画面（食当の日・訓読会と祈祷会・米茶ポレの作業内容）
+│   │   ├── schedule/   # スケホタブと、そこから開く画面（1人分の予定と連絡）
+│   │   └── settings/   # 設定タブと、初期設定
 │   ├── utils/          # 計算などの関数（time.ts：時刻と日付の計算）
 │   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
 │   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定、MSW の起動）
@@ -101,7 +104,7 @@ npm run dev
 `src/` 配下のファイルは、`@/` から始まるパスで import できます。
 
 ```ts
-import InitialSettings from "@/pages/InitialSettings.tsx";
+import InitialSettings from "@/pages/settings/InitialSettings";
 ```
 
 ## 仮のバックエンド（MSW）
@@ -216,8 +219,10 @@ import { trashOutline } from "ionicons/icons";
 
 ### 1. `src/pages/` にページを作る
 
+ページは、どのタブから開く画面かで、`duty/`・`schedule/`・`settings/` のフォルダに分けて置きます。
+
 ```tsx
-// src/pages/Stock.tsx
+// src/pages/schedule/Stock.tsx（スケホから開く画面なので schedule/ に置く）
 import PageLayout from "@/components/layout/PageLayout";
 
 const Stock = () => {

@@ -3,11 +3,11 @@ import { IonReactRouter } from "@ionic/react-router";
 import { useEffect, useState } from "react";
 import { Navigate, Route } from "react-router-dom";
 import MainTabs from "@/components/layout/MainTabs"; //画面下のタブ
-import HostMeeting from "@/pages/HostMeeting"; //訓読会・祈祷会のページ
-import InitialSettings from "@/pages/InitialSettings.tsx"; //初期設定ページ
-import MealSchedule from "@/pages/MealSchedule"; //食当の日のページ
-import MemberDetail from "@/pages/MemberDetail"; //1人分の予定と連絡のページ
-import TeaWork from "@/pages/TeaWork"; //米茶ポレの作業内容のページ
+import HostMeeting from "@/pages/duty/HostMeeting"; //訓読会・祈祷会のページ
+import MealSchedule from "@/pages/duty/MealSchedule"; //食当の日のページ
+import TeaWork from "@/pages/duty/TeaWork"; //米茶ポレの作業内容のページ
+import MemberDetail from "@/pages/schedule/MemberDetail"; //1人分の予定と連絡のページ
+import InitialSettings from "@/pages/settings/InitialSettings"; //初期設定ページ
 
 function App() {
 	const [isLoggedIn, setIsLoggedIn] = useState(false);

@@ -9,9 +9,9 @@ import {
 } from "@ionic/react";
 import { mail, people, settings } from "ionicons/icons";
 import { Navigate, Route, useLocation } from "react-router-dom";
-import Duty from "@/pages/Duty"; //担当ページ
-import Schedule from "@/pages/Schedule"; //スケホページ
-import Settings from "@/pages/Settings"; //設定ページ
+import Duty from "@/pages/duty/Duty"; //担当ページ
+import Schedule from "@/pages/schedule/Schedule"; //スケホページ
+import Settings from "@/pages/settings/Settings"; //設定ページ
 
 // タブの一覧（ここに書いた順に左から並ぶ）
 const tabs = [
