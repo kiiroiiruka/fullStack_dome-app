@@ -7,10 +7,10 @@ import {
 	fetchDutySchedule,
 	fetchDutyScheduleEditor,
 } from "@/api/duty"; //担当に関する API
-import DutyCalendar from "@/components/duty/common/DutyCalendar"; //担当表のカレンダー
-import DutySubPage from "@/components/duty/common/DutySubPage"; //担当ページから開く画面の枠
-import EditLock from "@/components/duty/common/EditLock"; //今編集している人と編集ボタン
-import LoadStatus from "@/components/duty/common/LoadStatus"; //読み込み中・読み込み失敗の表示
+import DutyCalendar from "@/components/duty/common/page/DutyCalendar"; //担当表のカレンダー
+import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
+import EditLock from "@/components/duty/common/page/EditLock"; //今編集している人と編集ボタン
+import LoadStatus from "@/components/duty/common/page/LoadStatus"; //読み込み中・読み込み失敗の表示
 
 const MealSchedule = () => {
 	// 表示している年と月（最初は今月）

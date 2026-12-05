@@ -4,10 +4,10 @@ import { documentText } from "ionicons/icons";
 import type { TeaStatus } from "@/api/duty"; //米茶ポレの作業状況の種類
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
-import ActionBox from "@/components/duty/common/ActionBox"; //ボタンをまとめる黄色い枠
-import Assignee from "@/components/duty/common/Assignee"; //担当者の表示
-import cardStyles from "@/components/duty/common/DutyCard.module.css"; //3つのカードで共通のレイアウト
-import StatusLine from "@/components/duty/common/StatusLine"; //作業の状況の表示
+import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
+import Assignee from "@/components/duty/common/card/Assignee"; //担当者の表示
+import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //3つのカードで共通のレイアウト
+import StatusLine from "@/components/duty/common/card/StatusLine"; //作業の状況の表示
 import TeaCompleteButton from "@/components/duty/tea/TeaCompleteButton"; //「完了」ボタンと確認シート
 
 //型

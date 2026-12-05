@@ -3,7 +3,7 @@
 import { IonIcon } from "@ionic/react";
 import { construct } from "ionicons/icons";
 import { Navigate, useParams } from "react-router-dom";
-import DutySubPage from "@/components/duty/common/DutySubPage"; //担当ページから開く画面の枠
+import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
 import { meetingFromSlug } from "@/components/duty/host/meeting"; //会の種類と URL
 import styles from "./HostMeeting.module.css";
 

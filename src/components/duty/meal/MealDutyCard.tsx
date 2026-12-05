@@ -3,13 +3,13 @@ import { IonButton, IonIcon } from "@ionic/react";
 import { calendar, restaurant } from "ionicons/icons";
 import type { MealStatus } from "@/api/duty"; //料理状況の種類
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
-import ActionBox from "@/components/duty/common/ActionBox"; //ボタンをまとめる黄色い枠
-import Assignee from "@/components/duty/common/Assignee"; //担当者の表示
-import ChangeRequestButton from "@/components/duty/common/ChangeRequestButton"; //「担当変更を求む」ボタンと確認シート
-import cardStyles from "@/components/duty/common/DutyCard.module.css"; //3つのカードで共通のレイアウト
-import StatusLine from "@/components/duty/common/StatusLine"; //作業の状況の表示
-import TakeOverButton from "@/components/duty/common/TakeOverButton"; //「代わりにやる」ボタンと確認シート
-import WantedNotice from "@/components/duty/common/WantedNotice"; //「代わりの人を募集中」の表示
+import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
+import Assignee from "@/components/duty/common/card/Assignee"; //担当者の表示
+import ChangeRequestButton from "@/components/duty/common/card/ChangeRequestButton"; //「担当変更を求む」ボタンと確認シート
+import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //3つのカードで共通のレイアウト
+import StatusLine from "@/components/duty/common/card/StatusLine"; //作業の状況の表示
+import TakeOverButton from "@/components/duty/common/card/TakeOverButton"; //「代わりにやる」ボタンと確認シート
+import WantedNotice from "@/components/duty/common/card/WantedNotice"; //「代わりの人を募集中」の表示
 import MealReportButton from "@/components/duty/meal/MealReportButton"; //「料理完成を報告」ボタンと報告シート
 
 //型

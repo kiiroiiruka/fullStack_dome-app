@@ -70,8 +70,9 @@ npm run dev
 │   │   ├── button/     # ボタン
 │   │   ├── card/       # カード（SectionCard：見出し付きのカード）
 │   │   ├── duty/       # 担当ページの部品（中身の案内は duty/README.md）
-│   │   │   ├── common/ # 3つのカードで共通の部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト、
-│   │   │   │           # 担当ページから開く画面の部品（DutySubPage：画面の枠、DutyCalendar：担当表のカレンダー、EditLock：今編集している人と編集ボタン、LoadStatus：読み込み中・失敗の表示）
+│   │   │   ├── common/ # 2つ以上の担当で使う部品
+│   │   │   │   ├── card/ # 担当カードの中で使う部品（黄色い枠・担当者・担当変更を求むボタンなど）と共通のレイアウト
+│   │   │   │   └── page/ # 担当ページから開く画面で使う部品（画面の枠・担当表のカレンダー・編集ボタンなど）
 │   │   │   ├── meal/   # 食当（カード・料理完成の報告）
 │   │   │   ├── host/   # 司会
 │   │   │   └── tea/    # 米茶ポレ
@@ -153,14 +154,14 @@ Ionic の部品だけでは足りない見た目は、コンポーネントと�
 クラス名はそのファイルの中だけで使われるので、ほかのコンポーネントの CSS とぶつかりません。
 
 ```tsx
-// src/components/duty/common/Assignee.tsx
+// src/components/duty/common/card/Assignee.tsx
 import styles from "./Assignee.module.css";
 
 <div className={styles.assignee}>…</div>;
 ```
 
 - 1 つのコンポーネントには、同じ名前の CSS を 1 つ置きます（`Assignee.tsx` のスタイルは `Assignee.module.css`）。
-- いくつかのコンポーネントで共通のスタイルだけは、共通の CSS にまとめます。例：担当カード 3 つで共通のレイアウトは `duty/common/DutyCard.module.css` にあり、`cardStyles` という名前で読み込んでいます。
+- いくつかのコンポーネントで共通のスタイルだけは、共通の CSS にまとめます。例：担当カード 3 つで共通のレイアウトは `duty/common/card/DutyCard.module.css` にあり、`cardStyles` という名前で読み込んでいます。
 
 - 全体で使う色は `src/index.css` に `--app-〇〇` という名前でまとめてあります（ヘッダーの黄色など）。CSS からは `var(--app-header-background)` のように使えます。
 - 見出し付きのカードが欲しいときは、`SectionCard`（`src/components/card/SectionCard.tsx`）を使い回してください。

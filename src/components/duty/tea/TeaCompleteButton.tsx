@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { TeaStatus } from "@/api/duty"; //米茶ポレの作業状況の種類
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import Confirmed from "@/components/button/Confirmed"; //処理中は押せなくなる確定ボタン
-import UndoLink from "@/components/duty/common/UndoLink"; //取り消し用の小さい文字のボタン
+import UndoLink from "@/components/duty/common/card/UndoLink"; //取り消し用の小さい文字のボタン
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
 

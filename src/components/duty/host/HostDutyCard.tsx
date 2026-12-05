@@ -6,9 +6,9 @@ import { useState } from "react";
 import foldedHands from "@/assets/icons/folded-hands.svg";
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
-import ActionBox from "@/components/duty/common/ActionBox"; //ボタンをまとめる黄色い枠
-import Assignee from "@/components/duty/common/Assignee"; //担当者の表示
-import cardStyles from "@/components/duty/common/DutyCard.module.css"; //3つのカードで共通のレイアウト
+import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
+import Assignee from "@/components/duty/common/card/Assignee"; //担当者の表示
+import cardStyles from "@/components/duty/common/card/DutyCard.module.css"; //3つのカードで共通のレイアウト
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
 import styles from "./HostDutyCard.module.css";

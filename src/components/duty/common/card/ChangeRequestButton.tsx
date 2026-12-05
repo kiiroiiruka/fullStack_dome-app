@@ -5,7 +5,7 @@ import { arrowUndo, swapHorizontal } from "ionicons/icons";
 import { useState } from "react";
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import Confirmed from "@/components/button/Confirmed"; //処理中は押せなくなる確定ボタン
-import WantedNotice from "@/components/duty/common/WantedNotice"; //「代わりの人を募集中」の表示
+import WantedNotice from "@/components/duty/common/card/WantedNotice"; //「代わりの人を募集中」の表示
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import Phrases from "@/components/text/Phrases"; //かたまりごとに改行する文字
 
