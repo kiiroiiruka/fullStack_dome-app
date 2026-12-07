@@ -1,0 +1,7 @@
+/* 中身のないツールバー（Ionic がステータスバーの分だけ上に余白を付けるので、その余白だけが黄色く見える） */
+.fill {
+	--min-height: 0;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	--border-width: 0;
+}

@@ -15,6 +15,7 @@ import type { Settings } from "@/api/settings";
 // 米茶ポレの作業内容の仮の画像（本物のバックエンドでは、サーバーにある画像の URL を返す）
 import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
 import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
+import { DEMO_ACCOUNT } from "@/utils/mockApi";
 import { toDateKey } from "@/utils/time";
 import { dateKeyFromToday, MY_ID } from "./utils";
 
@@ -91,7 +92,44 @@ export type MockDb = {
 	dutyTemplateDetails: Record<string, DutyTemplate>;
 	// その他の担当を完了にした日（ID ごと。今日の日付なら、今日は完了）
 	extraDutyDoneDates: Record<string, string>;
+	// アカウントとログイン（auth.ts の返事で使う）
+	auth: {
+		accounts: MockAccount[]; // 作ったアカウント
+		loggedInUserId: string | null; // ログインしているアカウントのユーザー ID（null：ログインしていない）
+		// メールに送った確認番号（メールアドレスごと）
+		emailCodes: Record<string, { code: string; sentAt: number }>;
+		// 番号を確かめたメールアドレス（アカウント作成の合言葉ごと）
+		signupTokens: Record<string, string>;
+		homeIconUrl: string | null; // ホームのアイコン（ホームを作るときに選んだもの）
+	};
 };
+
+// アカウント1つ分
+// 仮のバックエンドにはホームが1つ（大宮ホームのデータ）しかないので、
+// ホームを作ったり招待されたりしたら、そのホームに入ったことにする
+export type MockAccount = {
+	email: string;
+	password: string; // 仮なので、そのまま保存する（本物のサーバーでは必ずハッシュにする）
+	userId: string;
+	name: string; // 名前（入れていなければユーザー ID）
+	gender: "男性" | "女性" | null; // 性別（個人情報入力でまだ選んでいなければ null）
+	birthday: string | null; // 生年月日（「2000-04-01」。入れていなければ null）
+	iconUrl: string | null;
+	hasHome: boolean; // ホームに入っているか
+	isRepresentative: boolean; // ホームの代表者か
+};
+
+// ほかの人のユーザー ID（大宮ホームのメンバー。アカウント作成で同じ ID は使えない・ホーム作成で招待できる）
+export const OTHER_USER_IDS = [
+	"neko",
+	"shirokuma",
+	"tanuki",
+	"pen",
+	"takatsuka",
+];
+
+// ほかのホームのホーム ID（ホーム作成で同じ ID は使えない）
+export const TAKEN_HOME_IDS = ["omiya-home"];
 
 // 司会テンプレの最初の担当順序（曜日ごと。月〜日）
 const defaultRule = (): HostTemplate["rule"] => ({
@@ -453,6 +491,24 @@ const initialDb: MockDb = {
 		},
 	},
 	extraDutyDoneDates: {},
+	auth: {
+		accounts: [
+			{
+				...DEMO_ACCOUNT,
+				userId: "anata",
+				name: "あなた",
+				gender: "男性",
+				birthday: "2001-04-01",
+				iconUrl: null,
+				hasHome: true,
+				isRepresentative: true,
+			},
+		],
+		loggedInUserId: null, // 最初はログインしていない（スタート画面から始まる）
+		emailCodes: {},
+		signupTokens: {},
+		homeIconUrl: null,
+	},
 };
 
 // 仮のデータベースを読む（まだ保存されていなければ、最初のデータを使う）

@@ -1,0 +1,73 @@
+/* 完了の画面（真ん中にそろえる） */
+.done {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+/* 進み具合の線は、横いっぱいに出す */
+.done > ol {
+	align-self: stretch;
+}
+
+.title {
+	margin: 0 0 20px;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.name {
+	margin: 10px 0 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.idLabel {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.userId {
+	margin: 0 0 8px;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.invite {
+	margin: 16px 0 0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.6;
+	color: #2563eb;
+}
+
+/* 招待を待っている間の表示 */
+.waiting {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: 16px;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: var(--app-header-background, #fff3b0);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.waiting p {
+	margin: 0;
+}
+
+.logout {
+	margin: 24px 0 8px;
+	padding: 4px;
+	border: none;
+	background: none;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+	text-decoration: underline;
+	cursor: pointer;
+}

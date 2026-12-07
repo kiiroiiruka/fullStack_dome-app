@@ -1,0 +1,10 @@
+.picker {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.picker ion-button {
+	margin: 0;
+	font-weight: 700;
+}

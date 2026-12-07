@@ -1,0 +1,41 @@
+/* 番号の四角を横に並べる */
+.code {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+}
+
+.box {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 60px;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background: #e6e6e6;
+	font-size: 28px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* 次に入るところ */
+.active {
+	border-color: #6d28d9;
+	background: #ffffff;
+}
+
+/* 四角の上に、見えない入力欄を重ねる */
+.input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: none;
+	background: transparent;
+	color: transparent;
+	caret-color: transparent;
+	opacity: 0;
+	font-size: 16px; /* 16px より小さいと、iPhone で画面が拡大されてしまう */
+}

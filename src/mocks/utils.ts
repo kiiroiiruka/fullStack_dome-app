@@ -34,6 +34,10 @@ export const readIds = async (request: Request): Promise<string[] | null> => {
 		: null;
 };
 
+// ユーザー ID・ホーム ID として正しいか（英数字・ハイフン・下線の 3〜20 文字）
+export const isUserId = (value: unknown): value is string =>
+	typeof value === "string" && /^[A-Za-z0-9_-]{3,20}$/.test(value);
+
 // 「2026-12-05」の形の日付かどうか
 export const isDateKey = (value: unknown): value is string =>
 	typeof value === "string" &&

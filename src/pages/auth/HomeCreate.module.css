@@ -1,0 +1,36 @@
+/* 「あなたはこのホームの代表者になります」の説明 */
+.notice {
+	margin: 0;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--app-header-background, #fff3b0);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+/* 招待するメンバーの一覧 */
+.members {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.member {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.memberNumber {
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.addButton {
+	align-self: flex-start;
+	margin: 12px 0 0;
+	font-weight: 700;
+}

@@ -1,0 +1,18 @@
+.text {
+	margin: 6px 0 0;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.ok {
+	color: var(--ion-color-primary-shade, #2eaf4e);
+}
+
+.ng {
+	color: var(--ion-color-danger, #dc2626);
+}
+
+.info {
+	font-weight: 400;
+	color: var(--ion-color-medium-shade, #555555);
+}

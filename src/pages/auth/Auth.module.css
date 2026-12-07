@@ -1,0 +1,150 @@
+/* スタート・ログイン・アカウント作成・ホーム作成のページで共通の見た目 */
+
+/* 本文の幅（タブレットでも広がりすぎないように） */
+.body {
+	max-width: 480px;
+	margin: 0 auto;
+}
+
+/* 画面の上の説明（「新しく作るホーム名と…を入力してください」など） */
+.lead {
+	margin: 0 0 20px;
+	font-size: 16px;
+	line-height: 1.6;
+	text-align: center;
+	white-space: pre-line;
+}
+
+/* 入力欄を縦に並べる */
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* 見出しと入力欄（と、その下の一言）1つ分 */
+.field {
+	display: flex;
+	flex-direction: column;
+}
+
+.label {
+	margin: 0 0 6px;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.required {
+	margin-left: 4px;
+	font-size: 13px;
+	color: var(--ion-color-danger, #dc2626);
+}
+
+/* 入力欄の下の、まちがいの一言 */
+.error {
+	margin: 6px 0 0;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-danger, #dc2626);
+}
+
+/* 入力欄の下の、小さな説明 */
+.note {
+	margin: 6px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+/* 真ん中にそろえる文 */
+.centerText {
+	text-align: center;
+}
+
+/* 「メールを送信」ボタン */
+.sendButton {
+	align-self: center;
+	min-width: 200px;
+	margin: 12px 0 0;
+	font-weight: 700;
+}
+
+/* 番号の四角のまわり */
+.codeArea {
+	margin-top: 12px;
+}
+
+/* 入力欄と、その横のボタン（メンバーの「削除」など） */
+.inputRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.inputRow ion-button {
+	flex: 0 0 auto;
+	margin: 0;
+	font-weight: 700;
+}
+
+/* 画面の下に固定する、大きな緑のボタン（次へ・完了・ホームを作成する） */
+.footer {
+	padding: 8px 16px calc(var(--ion-safe-area-bottom, 0px) + 8px);
+	background: #ffffff;
+}
+
+.footer ion-button,
+.bigButton {
+	width: 100%;
+	max-width: 480px;
+	min-height: 52px;
+	margin: 0 auto;
+	display: block;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+/* 文字だけのボタン（ログインはこちら・新しくホームを作成したい場合はこちら など） */
+.linkButton {
+	display: block;
+	margin: 16px auto 0;
+	padding: 4px;
+	border: none;
+	background: none;
+	font-size: 14px;
+	color: #2563eb;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* 仮のバックエンドのときだけ出す、試すためのもの（点線の枠） */
+.devBox {
+	margin: 16px 0 0;
+	padding: 10px 12px;
+	border: 2px dashed var(--ion-color-medium, #999999);
+	border-radius: 8px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.devBox strong {
+	font-size: 15px;
+	color: var(--ion-text-color, #222222);
+}
+
+.devBox ion-button {
+	margin: 6px 0 0;
+}
+
+/* 選ぶボタンを横に並べる（性別の 男・女） */
+.choices {
+	display: flex;
+	gap: 8px;
+}
+
+.choices ion-button {
+	min-width: 64px;
+	margin: 0;
+	font-weight: 700;
+}

@@ -64,9 +64,10 @@ npm run dev
 ├── .github/workflows/  # CI の設定（GitHub Actions）
 ├── public/             # そのまま配信される静的ファイル（favicon など）
 ├── src/
-│   ├── api/            # バックエンドとの通信（client.ts：fetch の共通部分、duty.ts：担当、schedule.ts：スケホ、goingOut.ts・stock.ts・publicSchedule.ts：スケホのメニューの先の画面）
+│   ├── api/            # バックエンドとの通信（client.ts：fetch の共通部分、auth.ts：アカウント作成・ログイン・ホーム作成、duty.ts：担当、schedule.ts：スケホ、goingOut.ts・stock.ts・publicSchedule.ts：スケホのメニューの先の画面）
 │   ├── assets/         # 画像などの素材
 │   ├── components/     # 部品単位のコンポーネント
+│   │   ├── auth/       # ログインしている自分を配る（SessionProvider）と、アカウント作成の部品（進み具合の線・5けたの番号の欄・アイコンを選ぶ・ID が使えるかの一言）
 │   │   ├── avatar/     # メンバーの丸いアイコン（MemberAvatar）
 │   │   ├── button/     # ボタン
 │   │   ├── calendar/   # 1か月のカレンダー（MonthCalendar。担当表・公的な予定表で使い回す）
@@ -92,13 +93,14 @@ npm run dev
 │   │   ├── status/     # 読み込み中・読み込み失敗の表示（LoadStatus）
 │   │   └── text/       # 文字の部品（Phrases：かたまりごとに改行する文字）
 │   ├── mocks/          # 仮のバックエンド（handlers/：画面ごとの MSW の返事、db.ts：ローカルストレージの仮のデータベース。使い方は mocks/README.md）
-│   ├── hooks/          # 自分で作った React のフック（useNow：今の時刻、useMarkSeen：「新着」を見たことにする、useLoad：画面を開くたびに読み込む）
+│   ├── hooks/          # 自分で作った React のフック（useNow：今の時刻、useMarkSeen：「新着」を見たことにする、useLoad：画面を開くたびに読み込む、useSession：ログインしている自分、useIdCheck：ユーザー ID・ホーム ID が使えるか）
 │   ├── pages/          # ページ単位のコンポーネント（1 ファイル = 1 画面）。タブごとにフォルダを分ける
+│   │   ├── auth/       # ホームに入る前の画面（スタート・ログイン・アカウント作成の4画面・ホーム作成）
 │   │   ├── duty/       # 担当タブと、そこから開く画面（食当の日・訓読会と祈祷会・米茶ポレの作業内容）
 │   │   ├── schedule/   # スケホタブと、そこから開く画面（1人分の予定・全体の連絡履歴・自分のスケホと、その編集・行ってきます・在庫・公的な予定表）
 │   │   └── settings/   # 設定タブと、初期設定
-│   ├── utils/          # 計算などの関数（time.ts：時刻と日付の計算、schedule.ts：予定の終わる時刻の計算）
-│   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表）
+│   ├── utils/          # 計算などの関数（time.ts：時刻と日付の計算、schedule.ts：予定の終わる時刻の計算、mockApi.ts：仮のバックエンドを使っているか、signupDraft.ts：アカウント作成の途中で次の画面に渡すもの）
+│   ├── App.tsx         # アプリのルートコンポーネント（URL とページの対応表と、ログインの状態ごとに開ける URL）
 │   ├── main.tsx        # エントリーポイント（Ionic の CSS 読み込みと初期設定、MSW の起動）
 │   └── index.css       # アプリ独自のテーマ（Ionic の色の上書き）
 ├── biome.json          # Biome の設定
@@ -166,6 +168,17 @@ import InitialSettings from "@/pages/settings/InitialSettings";
 | POST     | `/api/public-schedule/events`               | 公的な予定を入れる（`{ "title": "会議", "startDate": "…", "endDate": "…", "allDay": false, "startTime": "20:00", "endTime": "21:30" }`。終わりが始まりより前は 400、時刻のある予定と時間が重なるときは 409。自分が編集中のときだけ。そうでなければ 409） |
 | DELETE   | `/api/public-schedule/events/{id}`          | 公的な予定を消す（自分が編集中のときだけ）                                                                                                                                                                                                               |
 | POST     | `/api/public-schedule/seen`                 | 公的な予定を見たことにする（`{ "ids": ["p1"] }`）                                                                                                                                                                                                        |
+| GET      | `/api/auth/me`                              | ログインしている自分（`{ "userId": "anata", "name": "あなた", "iconUrl": null, "profileDone": true, "homeName": "大宮ホーム" }`。`homeName` はホームに入っていなければ `null`。ログインしていなければ 401）                                              |
+| POST     | `/api/auth/email-code`                      | メールアドレスに5けたの確認番号を送る（`{ "email": "…" }`。送り直しは30秒後から（それより早いと 429）。もうアカウントのあるアドレスは 409。仮のバックエンドだけ、返事に番号 `devCode` を入れる）                                                         |
+| POST     | `/api/auth/email-code/verify`               | 確認番号を確かめる（`{ "email": "…", "code": "12345" }`。合っていれば `{ "signupToken": "…" }`、違えば 400）                                                                                                                                             |
+| GET      | `/api/auth/user-ids/{userId}`               | ユーザー ID がまだ使われていないか（`{ "available": true }`。英数字・-・_ の3〜20文字でなければ 400）                                                                                                                                                    |
+| POST     | `/api/auth/signup`                          | アカウントを作る（`{ "signupToken": "…", "password": "…", "userId": "…" }`。パスワードは8文字以上。使われている ID なら 409。作ったらログインした状態になり、自分を返す）                                                                                |
+| PUT      | `/api/auth/profile`                         | アカウント作成の個人情報（`{ "name": "", "gender": "男性", "birthday": "2000-04-01", "iconUrl": null }`。性別は必須。名前が空ならユーザー ID を名前にする）                                                                                              |
+| POST     | `/api/auth/login`                           | ログインする（`{ "loginId": "メールアドレスかユーザー ID", "password": "…" }`。違えば 401）                                                                                                                                                              |
+| POST     | `/api/auth/logout`                          | ログアウトする                                                                                                                                                                                                                                           |
+| GET      | `/api/homes/ids/{homeId}`                   | ホーム ID がまだ使われていないか（`{ "available": true }`）                                                                                                                                                                                              |
+| POST     | `/api/homes`                                | 新しくホームを作る（`{ "name": "〇〇ホーム", "homeId": "…", "iconUrl": null, "memberUserIds": ["neko"] }`。作った人が代表者になり、`memberUserIds` の人を招待する。いない人の ID なら 400）                                                              |
+| POST     | `/api/dev/invite`                           | （仮のバックエンドだけ）ほかの人にホームへ招待されたことにする                                                                                                                                                                                           |
 
 ## UI（Ionic）の使い方
 
@@ -303,9 +316,25 @@ export default Stock;
 		element={<InitialSettings isLoggedIn={isLoggedIn} />}
 	/>
 	<Route path="/sign-up" element={<SignUp />} /> {/* ← 追加 */}
-	<Route path="/" element={<Navigate to="/tabs" replace />} />
 </IonRouterOutlet>;
 ```
+
+タブの外の画面を足したときは、`App.tsx` の `PLACE_PATHS` にも URL を足してください（下の「ログインの状態と画面の切り替え」）。足さないと、その URL を開いても別の画面に移されます。
+
+### ログインの状態と画面の切り替え
+
+ログインしているかどうかは `SessionProvider`（`src/components/auth/`）が確かめて、`useSession()` でどの画面からも使えます。
+`App.tsx` は、今の状態で開けない URL を開いたら、その状態の最初の画面に移します。
+
+| 状態（`placeOf`） | どんなとき                                   | 開ける URL                                             |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------ |
+| `guest`           | ログインしていない                           | `/start`・`/login`・`/signup/email`・`/signup/account` |
+| `profile`         | アカウントを作ったが、個人情報入力がまだ     | `/signup/profile`                                      |
+| `waiting`         | ホームにまだ入っていない（招待を待っている） | `/signup/done`・`/home/new`                            |
+| `home`            | ホームに入っている                           | `/tabs/〇〇`・`/initial-settings`                      |
+
+- ログイン・アカウント作成・ホーム作成・ログアウトのあとは、API の返事を `setMe()` に入れるだけで、合った画面に切り替わります（画面ごとに移動先を書かなくてよい）。
+- `waiting` の間は、`SessionProvider` が3秒ごとに `GET /api/auth/me` を聞き直します。ほかの人に招待されると `homeName` が入り、自動で担当の画面に切り替わります。本物のバックエンドで SSE や WebSocket を使うようになったら、`SessionProvider` の中だけ差し替えます。
 
 - タブを増やすときは、`MainTabs.tsx` の `<IonTabBar>` に `<IonTabButton>` も追加してください。
 - タブの切り替えは、ユーザーが下のタブを押したときだけにしてください（Ionic のルール）。コードから別のタブの画面へ移動させると、戻るボタンの履歴がおかしくなります。

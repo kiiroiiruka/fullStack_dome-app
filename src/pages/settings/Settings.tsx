@@ -1,8 +1,10 @@
 //設定ページ（個人アカウント設定・ホームの設定・通知設定）
 // 3つのまとまりは開いたり閉じたりできる（開け閉めは端末に覚えておく）
 // ホームの設定は代表者だけが変えられる（代表者ではない人には、見るだけにする）
-import { useIonToast } from "@ionic/react";
+import { IonButton, IonIcon, useIonToast } from "@ionic/react";
+import { logOutOutline } from "ionicons/icons";
 import { useCallback } from "react";
+import { logOut } from "@/api/auth"; //ログアウトの API
 import { fetchSettings } from "@/api/settings"; //設定ページの API
 import FoldSection from "@/components/card/FoldSection"; //開いたり閉じたりできる見出し付きの枠
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
@@ -11,7 +13,9 @@ import NotificationSettings from "@/components/settings/NotificationSettings"; /
 import ProfileCard from "@/components/settings/ProfileCard"; //個人アカウント設定
 import type { RunTask } from "@/components/settings/types"; //API を呼んでメッセージを出す関数の型
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
+import { useConfirmSheet } from "@/hooks/useConfirmSheet"; //取り消せない操作の前の確認
 import { useLoad } from "@/hooks/useLoad"; //画面を開くたびに読み込む
+import { useSession } from "@/hooks/useSession"; //ログインしている自分
 import { useStoredOpen } from "@/hooks/useStoredOpen"; //見出しが開いているかを端末に覚える
 
 const Settings = () => {
@@ -52,6 +56,17 @@ const Settings = () => {
 		},
 		[presentToast],
 	);
+
+	// ログアウトする（App.tsx がスタート画面に切り替える）
+	const { setMe } = useSession();
+	const confirm = useConfirmSheet();
+	const handleLogout = () =>
+		confirm("ログアウトしますか？", "ログアウトする", () =>
+			run(async () => {
+				await logOut();
+				setMe(null);
+			}, "ログアウトしました"),
+		);
 
 	// まだない画面のボタンを押したとき
 	const showNotReady = () =>
@@ -98,6 +113,16 @@ const Settings = () => {
 							run={run}
 						/>
 					</FoldSection>
+					<IonButton
+						expand="block"
+						fill="outline"
+						color="danger"
+						className="ion-margin-top"
+						onClick={handleLogout}
+					>
+						<IonIcon slot="start" icon={logOutOutline} aria-hidden="true" />
+						ログアウト
+					</IonButton>
 				</>
 			)}
 		</PageLayout>

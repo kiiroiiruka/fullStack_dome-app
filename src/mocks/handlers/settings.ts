@@ -17,6 +17,7 @@ import {
 	forbidUnlessRepresentative,
 	isDateKey,
 	isRepresentative,
+	isUserId,
 	readBody,
 } from "../utils";
 
@@ -58,10 +59,6 @@ const toSettings = (db: MockDb): Settings => {
 			.sort((a, b) => Number(b.isRepresentative) - Number(a.isRepresentative)),
 	};
 };
-
-// ユーザー ID として正しいか（英数字・ハイフン・下線の 3〜20 文字）
-const isUserId = (value: unknown): value is string =>
-	typeof value === "string" && /^[A-Za-z0-9_-]{3,20}$/.test(value);
 
 // テンプレを削除する（見つからなければ 404）
 const deleteTemplate = async (kind: "host" | "duty", id: unknown) => {

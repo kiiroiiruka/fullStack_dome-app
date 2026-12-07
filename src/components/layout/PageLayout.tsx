@@ -21,6 +21,7 @@ type Props = {
 	subHeader?: ReactNode; // ヘッダーのすぐ下に固定して出すもの（検索欄など）。スクロールしても動かない
 	contentClassName?: string; // 本文の枠に付けるクラス（背景の色を変えるときなど）
 	contentRef?: Ref<HTMLIonContentElement>; // 本文の枠（一番下までスクロールするときなどに使う）
+	showHeaderIcon?: boolean; // 右上のホームのアイコンを出すか（ホームに入る前の画面では false。省略すると出す）
 };
 
 //関数
@@ -32,6 +33,7 @@ const PageLayout = ({
 	subHeader,
 	contentClassName,
 	contentRef,
+	showHeaderIcon = true,
 }: Props) => {
 	return (
 		// IonPage：1画面分の枠。ページ切り替えのアニメーションはこの単位で動く
@@ -48,9 +50,11 @@ const PageLayout = ({
 						{title}
 					</IonTitle>
 					{/* 右上のアイコン */}
-					<IonButtons slot="end">
-						<HeaderIcon />
-					</IonButtons>
+					{showHeaderIcon && (
+						<IonButtons slot="end">
+							<HeaderIcon />
+						</IonButtons>
+					)}
 				</IonToolbar>
 				{subHeader && (
 					<IonToolbar className="app-subheader">{subHeader}</IonToolbar>
