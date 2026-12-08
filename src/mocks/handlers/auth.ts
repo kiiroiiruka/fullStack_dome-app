@@ -4,7 +4,7 @@
 // ・仮のバックエンドにはホームが1つ（大宮ホームのデータ）しかない。ホームを作ったり招待されたりしたら、
 //   そのホームに入ったことにする（ホームを作ったときは、名前と ID を作ったものに変える）
 // ・ログインしたアカウントの名前やアイコンは、設定ページのプロフィールやメンバーの「自分」にも写す
-// ・確認番号のメールは送らず、返事の devCode で番号を返す（画面に出して試せるようにする）
+// ・確認番号のメールは送らず、番号はいつも 12345。返事の devCode でも番号を返す（画面に出して試せるようにする）
 import { delay, HttpResponse, http } from "msw";
 import type { Gender, Me } from "@/api/auth";
 import {
@@ -21,10 +21,17 @@ const MIN_PASSWORD_LENGTH = 8; // パスワードの最低の長さ
 const MAX_NAME_LENGTH = 20; // 名前・ホーム名の最大の長さ
 const RESEND_AFTER_SECONDS = 30; // 確認番号を送り直せるまでの秒数
 const MAX_INVITES = 30; // ホーム作成のときに一度に招待できる人数
+// 確認番号（仮のバックエンドでは、試しやすいように、いつも同じ番号にする）
+const MOCK_EMAIL_CODE = "12345";
 
 // メールアドレスとして正しいか（だいたいの形だけ確かめる）
 const isEmail = (value: unknown): value is string =>
 	typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+// アカウント作成の合言葉を作る（仮なので、かんたんなランダムな文字）
+// crypto.randomUUID は、スマホから http の IP アドレスで開いたときに使えないため、使わない
+const makeToken = () =>
+	`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 // ログインしているアカウント（していなければ null）
 const loggedInAccount = (db: MockDb) =>
@@ -126,7 +133,7 @@ export const authHandlers = [
 		if (waitSeconds > 0) {
 			return errorJson(`あと ${waitSeconds} 秒たつと送り直せます`, 429);
 		}
-		const code = String(Math.floor(Math.random() * 100000)).padStart(5, "0");
+		const code = MOCK_EMAIL_CODE;
 		db.auth.emailCodes[key] = { code, sentAt: Date.now() };
 		writeDb(db);
 		console.info(`[仮のバックエンド] ${email} に番号 ${code} を送りました`);
@@ -151,7 +158,7 @@ export const authHandlers = [
 			return errorJson("番号が違います。メールの番号を確かめてください", 400);
 		}
 		delete db.auth.emailCodes[key];
-		const signupToken = crypto.randomUUID();
+		const signupToken = makeToken();
 		db.auth.signupTokens[signupToken] = key;
 		writeDb(db);
 		return HttpResponse.json({ signupToken });

@@ -18,6 +18,7 @@ import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコ�
 import StatusBarFill from "@/components/layout/StatusBarFill"; //いちばん上のステータスバーを黄色く塗る
 import { useConfirmSheet } from "@/hooks/useConfirmSheet"; //取り消せない操作の前の確認
 import { useSession } from "@/hooks/useSession"; //ログインしている自分
+import { copyText } from "@/utils/clipboard"; //文字をコピーする
 import { isMockApi } from "@/utils/mockApi"; //仮のバックエンドを使っているか
 import styles from "./Auth.module.css";
 import doneStyles from "./SignupDone.module.css";
@@ -35,10 +36,9 @@ const SignupDone = () => {
 		presentToast({ message, duration: 2000, color });
 
 	const copyUserId = async () => {
-		try {
-			await navigator.clipboard.writeText(me.userId);
+		if (await copyText(me.userId)) {
 			toast("ユーザーIDをコピーしました", "success");
-		} catch {
+		} else {
 			toast("コピーできませんでした", "danger");
 		}
 	};
