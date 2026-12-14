@@ -29,9 +29,17 @@ const isMealStatus = (value: unknown): value is MealStatus =>
 // 料理名の最大の長さ
 const MAX_DISH_NAME_LENGTH = 30;
 
+// 名前 → アイコン（自分なら設定ページのアイコン、ほかの人はホームのメンバーのアイコン。いなければ null）
+const iconOfName = (db: MockDb, name: string | null): string | null => {
+	if (name === null) return null;
+	if (name === db.myName) return db.settings.profile.iconUrl;
+	return db.settings.members.find((m) => m.name === name)?.iconUrl ?? null;
+};
+
 // 仮のデータベースの中身から、1つの担当の情報を作る
 const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => ({
 	assigneeName: db.assigneeNames[kind],
+	assigneeIconUrl: iconOfName(db, db.assigneeNames[kind]),
 	isMine: db.assigneeNames[kind] === db.myName,
 	changeRequested: db.changeRequested[kind],
 });
@@ -93,10 +101,14 @@ export const dutyHandlers = [
 				.filter((template) => template.shared)
 				.map((template): ExtraDuty => {
 					const ids = todayAssigneeIds(template.rule);
+					const names = memberNames(db, ids);
 					return {
 						id: template.id,
 						title: template.title,
-						assigneeNames: memberNames(db, ids),
+						assigneeNames: names,
+						// 担当者が1人のときだけアイコンを出す（2人以上のときに1人分のアイコンを出すと、まちがえるため）
+						assigneeIconUrl:
+							names.length === 1 ? iconOfName(db, names[0]) : null,
 						isMine: ids.includes(MY_ID),
 						status:
 							db.extraDutyDoneDates[template.id] === toDateKey(new Date())

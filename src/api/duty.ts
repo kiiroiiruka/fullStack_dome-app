@@ -19,6 +19,7 @@ export type ExtraDuty = {
 	id: string; // 担当テンプレの ID（米茶ポレは tea）
 	title: string; // 担当の名前（例：米茶ポレ）
 	assigneeNames: string[]; // 今日の担当者（担当順序から決まる。1日に何人でもいい。誰もいなければ空 ＝ 未定）
+	assigneeIconUrl: string | null; // 担当者のアイコン（担当者が1人のときだけ。2人以上・未定・アイコンなしのときは null）
 	isMine: boolean; // 自分が今日の担当の1人かどうか
 	status: ExtraDutyStatus; // 今日の作業状況
 };
@@ -26,6 +27,7 @@ export type ExtraDuty = {
 // 1つの担当の情報
 export type DutyAssignment = {
 	assigneeName: string | null; // 担当者の名前（まだ誰も担当していない日は null。画面では「未定」と出す）
+	assigneeIconUrl: string | null; // 担当者のアイコン（未定・アイコンなしのときは null）
 	isMine: boolean; // 自分が担当かどうか
 	changeRequested: boolean; // 担当の人が「担当変更を求む」で、代わりの人を募集しているかどうか
 };

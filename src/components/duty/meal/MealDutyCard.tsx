@@ -17,6 +17,7 @@ import styles from "./MealDutyCard.module.css";
 //型
 type Props = {
 	assigneeName: string | null; // 今日の食当の担当者（null：未定）
+	assigneeIconUrl: string | null; // 担当者のアイコン（なければ null。仮の人の絵を出す）
 	status: MealStatus; // 料理状況
 	dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの）
 	dinnerCount: number; // 今日寮で夕飯を食べる人数
@@ -32,6 +33,7 @@ type Props = {
 //関数
 const MealDutyCard = ({
 	assigneeName,
+	assigneeIconUrl,
 	status,
 	dishName,
 	dinnerCount,
@@ -78,7 +80,7 @@ const MealDutyCard = ({
 				<strong className={styles.dinnerCount}>{dinnerCount}人</strong>
 			</p>
 			<div className={cardStyles.row}>
-				<Assignee name={assigneeName} />
+				<Assignee name={assigneeName} iconSrc={assigneeIconUrl ?? undefined} />
 				{/* アイコンの右側：自分が担当かどうかで中身を切り替える */}
 				<div className={cardStyles.actions}>
 					{isMine ? (

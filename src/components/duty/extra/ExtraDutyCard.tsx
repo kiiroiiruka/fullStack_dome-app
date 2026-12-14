@@ -29,6 +29,7 @@ const ExtraDutyCard = ({ duty, onComplete, onUndo }: Props) => {
 					name={
 						duty.assigneeNames.length > 0 ? duty.assigneeNames.join("\n") : null
 					}
+					iconSrc={duty.assigneeIconUrl ?? undefined}
 				/>
 				<div className={cardStyles.actions}>
 					<ActionBox direction="column">

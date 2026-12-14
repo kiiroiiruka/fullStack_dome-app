@@ -19,6 +19,7 @@ const SEARCH_SECONDS = 5 * 60;
 //型
 type Props = {
 	assigneeName: string | null; // 今日の司会の担当者（null：未定）
+	assigneeIconUrl: string | null; // 担当者のアイコン（なければ null。仮の人の絵を出す）
 	homeName: string; // ホーム名（司会テンプレの見出しに使う）
 	isMine: boolean; // 自分が今日の司会かどうか
 	meetings: HostMeeting[]; // 始められる会（訓読会・祈祷会と、設定ページで作った司会テンプレ）
@@ -28,6 +29,7 @@ type Props = {
 //関数
 const HostDutyCard = ({
 	assigneeName,
+	assigneeIconUrl,
 	homeName,
 	isMine,
 	meetings,
@@ -57,7 +59,7 @@ const HostDutyCard = ({
 	return (
 		<SectionCard title="今日の司会" icon={mic}>
 			<div className={cardStyles.row}>
-				<Assignee name={assigneeName} />
+				<Assignee name={assigneeName} iconSrc={assigneeIconUrl ?? undefined} />
 				{/* アイコンの右側：自分が司会かどうかで中身を切り替える */}
 				<div className={cardStyles.actions}>
 					{isMine ? (
