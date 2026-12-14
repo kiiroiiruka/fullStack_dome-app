@@ -17,6 +17,7 @@ import teaWork1 from "@/assets/duty/tea/tea-work-1.svg";
 import teaWork2 from "@/assets/duty/tea/tea-work-2.svg";
 import { DEMO_ACCOUNT } from "@/utils/mockApi";
 import { toDateKey } from "@/utils/time";
+import { MEMBER_ICONS } from "./memberIcons";
 import { dateKeyFromToday, MY_ID } from "./utils";
 
 // ローカルストレージに保存するときの名前
@@ -391,35 +392,35 @@ const initialDb: MockDb = {
 			{
 				memberId: "neko",
 				name: "猫さん",
-				iconUrl: null,
+				iconUrl: MEMBER_ICONS.neko,
 				isTemporary: false,
 				canEditPublic: true,
 			},
 			{
 				memberId: "shirokuma",
 				name: "白熊君",
-				iconUrl: null,
+				iconUrl: MEMBER_ICONS.shirokuma,
 				isTemporary: false,
 				canEditPublic: false,
 			},
 			{
 				memberId: "tanuki",
 				name: "たぬき君",
-				iconUrl: null,
+				iconUrl: MEMBER_ICONS.tanuki,
 				isTemporary: false,
 				canEditPublic: false,
 			},
 			{
 				memberId: "pen",
 				name: "ペン君",
-				iconUrl: null,
+				iconUrl: MEMBER_ICONS.pen,
 				isTemporary: false,
 				canEditPublic: true,
 			},
 			{
 				memberId: "takatsuka",
 				name: "高塚",
-				iconUrl: null,
+				iconUrl: MEMBER_ICONS.takatsuka,
 				isTemporary: true,
 				canEditPublic: false,
 			},
@@ -536,6 +537,10 @@ export const readDb = (): MockDb => {
 	for (const template of Object.values(merged.dutyTemplateDetails)) {
 		template.sections ??= toSectionsFromOldImages(template);
 		delete (template as { workImages?: unknown }).workImages;
+	}
+	// 前はほかのメンバーのアイコンがなかった。アイコンがない人には、仮のアイコンを入れる
+	for (const member of merged.settings.members) {
+		member.iconUrl ??= MEMBER_ICONS[member.memberId] ?? null;
 	}
 	return merged;
 };

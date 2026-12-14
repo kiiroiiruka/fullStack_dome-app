@@ -1,5 +1,6 @@
 //スケホの仮のデータ（見るだけで書き換えないので、ローカルストレージには保存しない）
 import type { MemberSchedule, Notice } from "@/api/schedule";
+import { MEMBER_ICONS } from "./memberIcons";
 
 // みんなの今日の予定
 // 終わる時刻（end）は任意。書いていなければ次の予定が始まるまで続く（最後の予定は 24:00 まで）
@@ -8,7 +9,7 @@ export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "neko",
 		name: "猫さん",
-		iconUrl: null,
+		iconUrl: MEMBER_ICONS.neko,
 		hasDinner: false,
 		isNew: true,
 		events: [
@@ -25,7 +26,7 @@ export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "shirokuma",
 		name: "白熊君",
-		iconUrl: null,
+		iconUrl: MEMBER_ICONS.shirokuma,
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -41,7 +42,7 @@ export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "tanuki",
 		name: "たぬき君",
-		iconUrl: null,
+		iconUrl: MEMBER_ICONS.tanuki,
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -57,7 +58,7 @@ export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "pen",
 		name: "ペン君",
-		iconUrl: null,
+		iconUrl: MEMBER_ICONS.pen,
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -72,7 +73,7 @@ export const memberSchedules: MemberSchedule[] = [
 	{
 		memberId: "takatsuka",
 		name: "高塚",
-		iconUrl: null,
+		iconUrl: MEMBER_ICONS.takatsuka,
 		hasDinner: false,
 		isNew: false,
 		events: [
