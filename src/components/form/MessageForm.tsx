@@ -1,7 +1,9 @@
-//1行の入力欄と送信ボタン（画面の下に固定して使う。自分のスケホの「予定変更を全員に連絡」・在庫の「足りないものを書く」）
+//入力欄と送信ボタン（画面の下に固定して使う。自分のスケホの「予定変更を全員に連絡」・在庫の「足りないものを書く」）
 // title を渡すと、入力欄の上に「何を送る欄か」を小さく出す
-import { IonButton, IonIcon, IonInput } from "@ionic/react";
-import { useState } from "react";
+// 入力欄は LINE のように、文が長くなったり改行したりすると下に広がる（5行まで。それより長いと、入力欄の中で動かして見る）
+// 改行キーは改行になる（送るのは送信ボタン）
+import { IonButton, IonIcon } from "@ionic/react";
+import { useLayoutEffect, useRef, useState } from "react";
 import styles from "./MessageForm.module.css";
 
 //型
@@ -28,6 +30,17 @@ const MessageForm = ({
 	const [message, setMessage] = useState("");
 	const [isSending, setIsSending] = useState(false);
 	const trimmed = message.trim();
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+	// 文に合わせて入力欄の高さを変える（一番高くなるのは CSS の max-height まで。それより長いと中で動かせる）
+	// 送って空になったときも、1行の高さに戻す
+	// biome-ignore lint/correctness/useExhaustiveDependencies: 文が変わるたびに高さを測り直す
+	useLayoutEffect(() => {
+		const textarea = textareaRef.current;
+		if (!textarea) return;
+		textarea.style.height = "auto"; // 一度縮めてから、中身の高さを測る
+		textarea.style.height = `${textarea.scrollHeight + 2}px`; // 2px は上下の枠の分
+	}, [message]);
 
 	const send = async () => {
 		if (trimmed === "" || isSending) return;
@@ -52,13 +65,15 @@ const MessageForm = ({
 				</p>
 			)}
 			<div className={styles.form}>
-				<IonInput
+				<textarea
+					ref={textareaRef}
 					className={styles.input}
+					rows={1}
 					placeholder={placeholder}
 					aria-label={label}
-					maxlength={maxLength}
+					maxLength={maxLength}
 					value={message}
-					onIonInput={(event) => setMessage(event.detail.value ?? "")}
+					onChange={(event) => setMessage(event.target.value)}
 				/>
 				<IonButton
 					type="submit"

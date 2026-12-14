@@ -44,6 +44,7 @@
 	font-size: 15px;
 	line-height: 1.4;
 	color: var(--ion-text-color, #222222);
+	white-space: pre-wrap; /* 入力した改行をそのまま出す */
 	overflow-wrap: anywhere;
 }
 
