@@ -12,7 +12,7 @@ import {
 } from "@/api/schedule"; //スケホに関する API
 import MessageForm from "@/components/form/MessageForm"; //全員への連絡を送る入力欄
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
-import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「予定変更連絡の履歴を見る」のボタン
+import NoticeHistoryLink from "@/components/schedule/common/NoticeHistoryLink"; //「〇〇の予定変更連絡の履歴」のボタン
 import MyDayCard from "@/components/schedule/mine/MyDayCard"; //自分の今日／明日のスケホの箱
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
@@ -101,6 +101,7 @@ const MySchedule = () => {
 					<MyDayCard day="tomorrow" schedule={data.tomorrow} now={now} />
 					{/* 自分がこれまでに全体に送った連絡の履歴への入口 */}
 					<NoticeHistoryLink
+						ownerName="自分"
 						href="/tabs/schedule/mine/notices"
 						count={data.notices.length}
 					/>
