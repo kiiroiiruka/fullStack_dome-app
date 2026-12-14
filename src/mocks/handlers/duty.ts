@@ -78,9 +78,33 @@ const setHostAssignee = (db: MockDb, memberId: string) => {
 	}
 };
 
-// 担当者の名前（食当は保存している名前、司会は担当順序から決める）
+// 担当表（カレンダー）で、その日の担当の名前（誰も入っていなければ null）
+// 仮：メンバーを順番に1日ずつ入れ、1周に1日だけ誰も入っていない日を作る（各自が入れるので、空いている日もある）
+// 1970年1月1日からの日数で順番を決める（月をまたいでも順番が続く）
+const scheduledName = (
+	db: MockDb,
+	kind: DutyKind,
+	date: Date,
+): string | null => {
+	const serial = Math.floor(
+		Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000,
+	);
+	const kindOffset = { meal: 0, host: 2 }[kind]; // 担当ごとに順番をずらす
+	return db.members[(serial + kindOffset) % (db.members.length + 1)] ?? null;
+};
+
+// 今日の食当の名前（未定なら null）
+// 食当担当日の設定（カレンダー）で今日に入っている人。「代わりに食当をやる」で今日だけ変えていれば、その人
+const mealAssigneeName = (db: MockDb): string | null => {
+	const today = new Date();
+	const override = db.mealOverride;
+	if (override?.date === toDateKey(today)) return override.name;
+	return scheduledName(db, "meal", today);
+};
+
+// 担当者の名前（食当はカレンダー、司会は訓読会の司会テンプレの担当順序から決める）
 const assigneeNameOf = (db: MockDb, kind: DutyKind): string | null =>
-	kind === "meal" ? db.assigneeNames.meal : hostAssigneeName(db);
+	kind === "meal" ? mealAssigneeName(db) : hostAssigneeName(db);
 
 // 仮のデータベースの中身から、1つの担当の情報を作る
 const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => {
@@ -191,8 +215,12 @@ export const dutyHandlers = [
 			);
 		}
 		const db = readDb();
-		if (kind === "meal") db.assigneeNames.meal = db.myName;
-		else setHostAssignee(db, MY_ID);
+		// 食当は今日だけ自分にする（明日からは、またカレンダーの人になる）
+		if (kind === "meal") {
+			db.mealOverride = { date: toDateKey(new Date()), name: db.myName };
+		} else {
+			setHostAssignee(db, MY_ID);
+		}
 		db.changeRequested[kind] = false; // 引き受けたので、募集は終わり
 		writeDb(db);
 		console.info(
@@ -274,7 +302,7 @@ export const dutyHandlers = [
 			return new HttpResponse(null, { status: 204 });
 		},
 	),
-	// 1か月分の担当表を返す（仮：メンバーを順番に1日ずつ割り当てる）
+	// 1か月分の担当表を返す（仮：メンバーを順番に1日ずつ割り当てる。食当の今日は、担当ページと同じ人にする）
 	http.get("/api/duties/:kind/schedule", async ({ params, request }) => {
 		await delay(400);
 		const { kind } = params;
@@ -290,15 +318,16 @@ export const dutyHandlers = [
 		const year = Number(matched[1]);
 		const monthIndex = Number(matched[2]) - 1; // Date では 0〜11
 		const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-		const kindOffset = { meal: 0, host: 2 }[kind]; // 担当ごとに順番をずらす
+		const today = toDateKey(new Date());
 		const days: DutyScheduleDay[] = [];
 		for (let day = 1; day <= daysInMonth; day++) {
-			// 1970年1月1日からの日数で順番を決める（月をまたいでも順番が続く）
-			const serial = Math.floor(Date.UTC(year, monthIndex, day) / 86_400_000);
+			const date = `${matched[1]}-${matched[2]}-${String(day).padStart(2, "0")}`;
 			const assigneeName =
-				db.members[(serial + kindOffset) % db.members.length];
+				kind === "meal" && date === today
+					? mealAssigneeName(db)
+					: scheduledName(db, kind, new Date(year, monthIndex, day));
 			days.push({
-				date: `${matched[1]}-${matched[2]}-${String(day).padStart(2, "0")}`,
+				date,
 				assigneeName,
 				isMine: assigneeName === db.myName,
 			});

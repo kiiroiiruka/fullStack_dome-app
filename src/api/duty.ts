@@ -181,7 +181,7 @@ export const fetchRecentDishes = async (): Promise<string[]> => {
 // 担当表の1日分（カレンダーに表示する）
 export type DutyScheduleDay = {
 	date: string; // 日付（例：2026-12-05）
-	assigneeName: string; // その日の担当者の名前
+	assigneeName: string | null; // その日の担当者の名前（誰も入っていなければ null）
 	isMine: boolean; // 自分が担当の日かどうか
 };
 

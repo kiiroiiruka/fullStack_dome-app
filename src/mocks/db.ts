@@ -27,7 +27,9 @@ const STORAGE_KEY = "dormapp-mock-db";
 export type MockDb = {
 	homeName: string; // ホーム名
 	myName: string; // ログインしている自分の名前（ログインができるまでの仮）
-	assigneeNames: { meal: string | null }; // 食当の担当者の名前（null：未定）。司会は、訓読会の司会テンプレの担当順序から決める
+	// 食当は、食当担当日の設定（カレンダー）で今日の日付に入っている人。司会は、訓読会の司会テンプレの担当順序から決める
+	// 「代わりに食当をやる」で今日だけ変えた食当（その日が過ぎたら使わない）
+	mealOverride: { date: string; name: string } | null;
 	// 担当順序が「順番」のときの、今の担当のメンバー ID（"host"：司会、ほかは担当テンプレの ID）
 	// 日付では進まない。担当が終わったときに、次の人を選んで渡す（入っていなければ、並びの最初の人）
 	rotationHolders: Record<string, string>;
@@ -36,6 +38,8 @@ export type MockDb = {
 	changeRequested: Record<DutyKind, boolean>; // それぞれの担当で、担当変更を求めているかどうか
 	mealStatus: MealStatus; // 今日の食当の料理状況
 	dishName: string | null; // 今日の料理名（入れていなければ null）
+	// 料理状況・料理名・担当変更の募集が、どの日のものか（「2026-12-05」。日付が変わったら、読むときに最初に戻す）
+	dutyDay: string;
 	recentDishes: string[]; // 最近つくった料理名（新しい順）
 	members: string[]; // ホームのメンバー（担当表を作るのに使う）
 	scheduleEditors: Record<DutyKind, string | null>; // それぞれの担当表を今編集している人（いなければ null）
@@ -217,14 +221,13 @@ const hoursAgo = (hours: number): string =>
 const initialDb: MockDb = {
 	homeName: "大宮ホーム",
 	myName: "あなた",
-	assigneeNames: {
-		meal: null, // 食当の担当（試しやすいように、最初は未定にしておく。担当がいるときを試すときは名前を入れる）
-	},
+	mealOverride: null,
 	rotationHolders: {},
 	hostOverride: null,
 	changeRequested: { meal: false, host: false },
 	mealStatus: "notStarted",
 	dishName: null,
+	dutyDay: dateKeyFromToday(0),
 	recentDishes: ["カレー", "親子丼", "野菜炒め"], // 試しやすいように、最初から少し入れておく（仮）
 	// スケホの仮のデータ（scheduleData.ts）のメンバーと同じ人たち（前に保存したデータがあると、そちらが使われる）
 	members: ["猫さん", "白熊君", "たぬき君", "ペン君", "高塚", "あなた"],
@@ -547,6 +550,18 @@ export const readDb = (): MockDb => {
 	for (const template of Object.values(merged.dutyTemplateDetails)) {
 		template.sections ??= toSectionsFromOldImages(template);
 		delete (template as { workImages?: unknown }).workImages;
+	}
+	// 日付が変わったら、その日だけの担当の状態（料理状況・料理名・担当変更の募集）を最初に戻す
+	// 司会が「順番」のときの募集は、日をまたいでも続ける（次に渡すまで同じ人が担当のため）
+	const today = dateKeyFromToday(0);
+	if (merged.dutyDay !== today) {
+		merged.dutyDay = today;
+		merged.mealStatus = "notStarted";
+		merged.dishName = null;
+		merged.changeRequested.meal = false;
+		if (merged.hostTemplateDetails.kundoku?.rule.mode !== "rotation") {
+			merged.changeRequested.host = false;
+		}
 	}
 	// 前はほかのメンバーのアイコンがなかった。アイコンがない人には、仮のアイコンを入れる
 	for (const member of merged.settings.members) {
