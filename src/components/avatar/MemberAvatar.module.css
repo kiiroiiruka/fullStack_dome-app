@@ -12,7 +12,17 @@
 	color: #5b8def;
 }
 
-/* 大きさ */
+/* 大きさ（tiny はカレンダーのマスの中に入れる大きさ） */
+.tiny {
+	width: 20px;
+	height: 20px;
+	border-width: 1.5px;
+}
+
+.tiny .placeholder {
+	font-size: 12px;
+}
+
 .xsmall {
 	width: 30px;
 	height: 30px;

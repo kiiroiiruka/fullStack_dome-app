@@ -12,6 +12,7 @@ import {
 	MAX_WORK_IMAGES,
 } from "@/api/dutyTemplate";
 import { toMember } from "@/api/member";
+import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
 import {
 	errorJson,
@@ -27,7 +28,7 @@ const MAX_IMAGE_URL_LENGTH = 400_000;
 // 今日の担当者のメンバー ID（担当順序から決める。誰もいなければ空）
 // - 曜日：今日の曜日に選ばれている人
 // - 順番：1970年1月1日からの日数で、並びの何番目かを決める（毎日1人ずつ進む）
-// - カレンダー：カレンダーの編集画面がまだないので、いつも未定
+// - カレンダー：今日の日付に入っている人（設定画面で入れた人。各自が入れる画面ができたら、その人も同じところに入る）
 export const todayAssigneeIds = (
 	rule: AssignmentRule,
 	today = new Date(),
@@ -42,6 +43,9 @@ export const todayAssigneeIds = (
 				86_400_000,
 		);
 		return [rule.rotation[serial % rule.rotation.length]];
+	}
+	if (rule.mode === "calendar") {
+		return rule.calendarDays?.[toDateKey(today)] ?? [];
 	}
 	return [];
 };

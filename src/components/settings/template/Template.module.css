@@ -107,6 +107,89 @@
 	color: var(--ion-color-primary, #3880ff);
 }
 
+/* カレンダーのとき、誰が担当日をセットするかの切り替え（丸い枠の2択。横いっぱいに半分ずつ） */
+.byToggle {
+	position: relative; /* 緑の丸（byThumb）の位置の基準 */
+	display: flex;
+	min-width: 0;
+	margin: 12px 0 0;
+	padding: 3px;
+	border: none;
+	border-radius: 999px;
+	background: var(--ion-color-step-100, #ebebeb);
+}
+
+.byOption {
+	position: relative; /* 緑の丸より上に文字を出す */
+	z-index: 1;
+	flex: 1;
+	min-height: 34px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--ion-color-medium, #666666);
+	cursor: pointer;
+	transition: color 0.25s ease;
+}
+
+.byOption:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+/* 選んでいる方：文字を白にする（緑は下の byThumb が塗る） */
+.byOptionOn {
+	color: var(--ion-color-primary-contrast, #ffffff);
+}
+
+/* 選んでいる方の後ろの緑の丸。切り替えると、スッと横に滑って動く */
+.byThumb {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 3px;
+	width: calc(50% - 3px);
+	border-radius: 999px;
+	background: var(--ion-color-primary);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+	transition: transform 0.25s ease;
+}
+
+/* 「この場でセット」のとき：右半分へ */
+.byThumbRight {
+	transform: translateX(100%);
+}
+
+/* 動きを減らす設定にしている人には、滑らせない */
+@media (prefers-reduced-motion: reduce) {
+	.byThumb,
+	.byOption {
+		transition: none;
+	}
+}
+
+/* カレンダーのマスに出す担当の人のアイコン（少し重ねて並べる） */
+.dayIcons {
+	display: flex;
+	align-items: center;
+}
+
+.dayIcons > * + * {
+	margin-left: -6px;
+}
+
+/* アイコンに入りきらない人数（+2 など） */
+.dayIconsMore {
+	margin-left: 1px;
+	font-size: 10px;
+	font-weight: 700;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
 /* メンバーを選ぶシートの一覧 */
 .pickList {
 	display: flex;

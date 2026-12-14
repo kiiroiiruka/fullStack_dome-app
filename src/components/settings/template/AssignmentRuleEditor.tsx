@@ -1,7 +1,7 @@
 //担当順序の設定（曜日ごと・人の順番・カレンダーのどれで担当を決めるか）
 // - 曜日：月〜日の曜日ごとに担当を選ぶ（1日に何人でもいい）。その曜日になると、選んだ人が担当になる
 // - 順番：選んだ人を並べ替えて、その順番で1日ずつ担当が回る
-// - カレンダー：食当と同じように、カレンダーで日にちごとに決める（カレンダーの編集画面はまだない）
+// - カレンダー：カレンダーで日にちごとに決める。各自が決めるか、この画面で決めるかを選べる（CalendarRuleEditor）
 import {
 	IonButton,
 	IonIcon,
@@ -12,11 +12,12 @@ import {
 	IonSegment,
 	IonSegmentButton,
 } from "@ionic/react";
-import { calendar, chevronForward, people } from "ionicons/icons";
+import { chevronForward, people } from "ionicons/icons";
 import { useState } from "react";
 import type { AssignmentMode, AssignmentRule } from "@/api/assignment"; //担当順序の型
 import type { Member } from "@/api/member"; //メンバーの型
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
+import CalendarRuleEditor from "./CalendarRuleEditor"; //カレンダーのときの設定
 import MemberPickSheet from "./MemberPickSheet"; //メンバーを選ぶシート
 import styles from "./Template.module.css";
 
@@ -153,10 +154,12 @@ const AssignmentRuleEditor = ({ rule, members, disabled, onChange }: Props) => {
 			)}
 
 			{rule.mode === "calendar" && (
-				<p className={styles.calendarHint}>
-					<IonIcon icon={calendar} aria-hidden="true" />
-					食当と同じように、カレンダーで日にちごとに担当を決めます（カレンダーの編集画面は準備中です）
-				</p>
+				<CalendarRuleEditor
+					rule={rule}
+					members={members}
+					disabled={disabled}
+					onChange={onChange}
+				/>
 			)}
 
 			<MemberPickSheet

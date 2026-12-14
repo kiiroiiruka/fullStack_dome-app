@@ -33,12 +33,25 @@ export const isRule = (
 	const rule = value as Partial<AssignmentRule>;
 	const isIds = (ids: unknown) =>
 		Array.isArray(ids) && ids.every((id) => memberIds.includes(id));
+	// カレンダーの日にちごとの担当（なくてもいい。日付は「2026-12-05」の形）
+	const isCalendarDays = (days: unknown) =>
+		days === undefined ||
+		(typeof days === "object" &&
+			days !== null &&
+			!Array.isArray(days) &&
+			Object.entries(days).every(
+				([date, ids]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && isIds(ids),
+			));
 	return (
 		MODES.includes(rule.mode as AssignmentRule["mode"]) &&
 		Array.isArray(rule.weekdays) &&
 		rule.weekdays.length === 7 &&
 		rule.weekdays.every(isIds) &&
-		isIds(rule.rotation)
+		isIds(rule.rotation) &&
+		(rule.calendarBy === undefined ||
+			rule.calendarBy === "self" ||
+			rule.calendarBy === "settings") &&
+		isCalendarDays(rule.calendarDays)
 	);
 };
 
