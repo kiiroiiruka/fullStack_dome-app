@@ -101,6 +101,24 @@ export const cancelDutyChangeRequest = async (
 };
 
 /**
+ * 司会担当を、指定した人に渡す（会が終わったあとに、次の司会を決める）
+ * POST /api/duties/host/hand-over
+ * memberId はホームのメンバーの ID。渡したことは、ホームの全員に通知される
+ * 返事は、変わったあとの司会の情報
+ */
+export const handOverHost = async (
+	memberId: string,
+): Promise<DutyAssignment> => {
+	const response = await fetch("/api/duties/host/hand-over", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ memberId }),
+	});
+	if (!response.ok) throw new Error("司会担当の変更に失敗しました");
+	return (await response.json()) as DutyAssignment;
+};
+
+/**
  * 今日の食当の料理状況を更新する
  * PUT /api/duties/today/meal/status
  * - 料理完成を報告するとき：status は "done"。dishName は料理名（料理名なしで報告するときは null）

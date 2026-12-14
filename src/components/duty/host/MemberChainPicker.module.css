@@ -1,0 +1,91 @@
+/* 横に1列に並べる（長いときは横に動かせる） */
+.chain {
+	position: relative; /* 選んだ人の位置（offsetLeft）の基準 */
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-width: 0;
+	margin: 0;
+	padding: 4px 12px 8px;
+	border: none;
+	overflow-x: auto;
+	scrollbar-width: none; /* 横のスクロールバーは出さない */
+}
+
+.chain::-webkit-scrollbar {
+	display: none;
+}
+
+/* 人と人のあいだの矢印 */
+.arrow {
+	flex-shrink: 0;
+	font-size: 18px;
+	color: var(--app-border-dark, #333333);
+}
+
+/* 1人分（上に印、真ん中にアイコン、下に名前） */
+.item {
+	display: flex;
+	flex-shrink: 0;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	width: 76px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* 「今の司会」「自分」の印（ないときも高さをそろえる） */
+.tag {
+	min-height: 15px;
+	font-size: 10px;
+	font-weight: 700;
+	color: var(--ion-color-medium, #666666);
+}
+
+/* アイコン：選んでいない人は小さくしておき、選んだ人を大きくする */
+.avatar {
+	display: flex;
+	transform: scale(0.75);
+	transition: transform 0.2s ease;
+}
+
+.itemOn .avatar {
+	transform: scale(1.15);
+}
+
+/* 選んだ人のアイコンの枠は緑にする */
+.itemOn ion-avatar {
+	border-color: var(--ion-color-primary);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.name {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
+.itemOn .name {
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* キーボードで選んでいるとき */
+.item:focus-visible {
+	outline: 2px solid var(--ion-color-primary);
+	outline-offset: 2px;
+	border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.avatar {
+		transition: none;
+	}
+}

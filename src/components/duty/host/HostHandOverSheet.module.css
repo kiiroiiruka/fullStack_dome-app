@@ -1,0 +1,70 @@
+/* 今の司会（説明の文の下に小さく出す） */
+.current {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 4px;
+	font-size: 14px;
+	color: var(--ion-color-medium, #666666);
+}
+
+.spinner {
+	width: 20px;
+	height: 16px;
+}
+
+/* 3つの選び方（白い角丸の箱に並べる） */
+.options {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid #dddddd;
+	border-radius: 12px;
+	background: #ffffff;
+	overflow: hidden;
+}
+
+.option {
+	width: 100%;
+	min-height: 52px;
+	padding: 0 14px;
+	border-bottom: 1px solid #eeeeee;
+}
+
+/* 選び方の最後（人を選んでセット）は、一覧を開いていないときは下の線を消す */
+.options > ion-radio-group:last-child .option:last-child {
+	border-bottom: none;
+}
+
+.optionText {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ion-text-color, #222222);
+}
+
+/* アイコンと名前 */
+.member {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 400;
+}
+
+/* 「人を選んでセット」のときの、順番に並べたアイコン（横に長いときは、横に動かせる） */
+.memberList {
+	display: flex;
+	flex-direction: column;
+	background: var(--ion-color-step-50, #f7f7f7);
+}
+
+/* 一覧の上の説明 */
+.memberHint {
+	margin: 0;
+	padding: 10px 14px 0;
+	font-size: 13px;
+	color: var(--ion-color-medium, #666666);
+}

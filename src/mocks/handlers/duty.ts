@@ -127,6 +127,24 @@ export const dutyHandlers = [
 		return HttpResponse.json<DutyAssignment>(toAssignment(db, kind));
 	}),
 
+	// 司会担当を、指定した人に渡す（会が終わったあとに、次の司会を決める）
+	http.post("/api/duties/host/hand-over", async ({ request }) => {
+		await delay(400);
+		const body = (await request.json()) as { memberId?: unknown };
+		const db = readDb();
+		const member = db.settings.members.find(
+			(m) => m.memberId === body.memberId,
+		);
+		if (!member) return errorJson("ホームのメンバーを選んでください", 400);
+		db.assigneeNames.host = member.name;
+		db.changeRequested.host = false; // 次の人が決まったので、募集は終わり
+		writeDb(db);
+		console.info(
+			`[仮のバックエンド] 司会担当を ${member.name} に渡し、全員に通知しました`,
+		);
+		return HttpResponse.json<DutyAssignment>(toAssignment(db, "host"));
+	}),
+
 	// 担当変更を求める（代わりの人を募集する）
 	http.post("/api/duties/today/:kind/change-request", ({ params }) =>
 		setChangeRequested(params.kind, true),
