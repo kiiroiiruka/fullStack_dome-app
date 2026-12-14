@@ -4,6 +4,7 @@
 import { IonIcon, useIonToast } from "@ionic/react";
 import { camera } from "ionicons/icons";
 import { useRef } from "react";
+import type { Gender } from "@/api/auth";
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
 import { resizeImage } from "@/utils/image"; //画像を小さくする
 import styles from "./IconPicker.module.css";
@@ -14,11 +15,12 @@ const ICON_SIZE = 400; // アイコンの長い辺の大きさ（ピクセル）
 type Props = {
 	name: string; // 誰のアイコンか（画像の説明に使う）
 	iconUrl: string | null; // 今のアイコン（なければ null）
+	gender?: Gender | null; // 性別（枠の色に使う。ホームのアイコンなど、人でないときは省略）
 	onChange: (iconUrl: string) => void;
 };
 
 //関数
-const IconPicker = ({ name, iconUrl, onChange }: Props) => {
+const IconPicker = ({ name, iconUrl, gender = null, onChange }: Props) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [presentToast] = useIonToast();
 
@@ -44,7 +46,12 @@ const IconPicker = ({ name, iconUrl, onChange }: Props) => {
 				aria-label="アイコンの写真を変更"
 				onClick={() => inputRef.current?.click()}
 			>
-				<MemberAvatar name={name} iconUrl={iconUrl} size="large" />
+				<MemberAvatar
+					name={name}
+					iconUrl={iconUrl}
+					gender={gender}
+					size="large"
+				/>
 				<span className={styles.cameraBadge} aria-hidden="true">
 					<IonIcon icon={camera} />
 				</span>

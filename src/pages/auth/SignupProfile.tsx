@@ -120,6 +120,7 @@ const SignupProfile = () => {
 						<IconPicker
 							name={name.trim() || (me?.userId ?? "")}
 							iconUrl={iconUrl}
+							gender={gender}
 							onChange={setIconUrl}
 						/>
 					</div>

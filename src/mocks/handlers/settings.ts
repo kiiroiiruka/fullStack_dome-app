@@ -15,6 +15,7 @@ import { type MockDb, readDb, writeDb } from "../db";
 import {
 	errorJson,
 	forbidUnlessRepresentative,
+	genderOf,
 	isDateKey,
 	isRepresentative,
 	isUserId,
@@ -37,6 +38,7 @@ const toMember = (
 	const representative = member.memberId === db.settings.representativeId;
 	return {
 		...member,
+		gender: genderOf(db, member.memberId),
 		isRepresentative: representative,
 		canEditPublic: representative || member.canEditPublic,
 	};

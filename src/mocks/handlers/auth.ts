@@ -53,6 +53,7 @@ const toMe = (db: MockDb, account: MockAccount): Me => ({
 	userId: account.userId,
 	name: account.name,
 	iconUrl: account.iconUrl,
+	gender: account.gender,
 	profileDone: account.gender !== null,
 	homeName: account.hasHome ? db.settings.home.name : null,
 });

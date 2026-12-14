@@ -7,20 +7,20 @@
 	width: 80px;
 }
 
-/* 青い枠の丸いアイコン */
+/* 丸いアイコン（枠の色は性別で変える。色は MemberAvatar の male・female・unknown が決める） */
 .avatar {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 64px;
 	height: 64px;
-	border: 3px solid #5b8def;
-	background: #e8eefc;
+	border: 3px solid var(--avatar-color);
+	background: var(--avatar-background);
 }
 
 .placeholder {
 	font-size: 36px;
-	color: #5b8def;
+	color: var(--avatar-color);
 }
 
 .name {
@@ -33,12 +33,8 @@
 
 /* 未定のとき：灰色の枠と「？」 */
 .undecided {
-	border-color: #9e9e9e;
-	background: #f0f0f0;
-}
-
-.undecided .placeholder {
-	color: #9e9e9e;
+	--avatar-color: #9e9e9e;
+	--avatar-background: #f0f0f0;
 }
 
 .undecidedName {

@@ -244,6 +244,7 @@ const Duty = () => {
 						<MealDutyCard
 							assigneeName={todayDuty.meal.assigneeName}
 							assigneeIconUrl={todayDuty.meal.assigneeIconUrl}
+							assigneeGender={todayDuty.meal.assigneeGender}
 							status={todayDuty.meal.status}
 							dishName={todayDuty.meal.dishName}
 							dinnerCount={todayDuty.meal.dinnerCount}
@@ -265,6 +266,7 @@ const Duty = () => {
 						<HostDutyCard
 							assigneeName={todayDuty.host.assigneeName}
 							assigneeIconUrl={todayDuty.host.assigneeIconUrl}
+							assigneeGender={todayDuty.host.assigneeGender}
 							homeName={todayDuty.homeName}
 							isMine={todayDuty.host.isMine}
 							meetings={todayDuty.hostMeetings}

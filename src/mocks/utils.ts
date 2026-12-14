@@ -1,5 +1,6 @@
 //仮のバックエンドの返事を作るときに、どの返事でも使うもの
 import { HttpResponse } from "msw";
+import type { Gender } from "@/api/auth";
 import type { Member } from "@/api/member";
 import { toDateKey } from "@/utils/time";
 import { type MockDb, writeDb } from "./db";
@@ -64,15 +65,36 @@ export const dateKeyFromToday = (days: number): string => {
 	return toDateKey(date);
 };
 
-// メンバー ID → 名前とアイコン（自分は db.myName と、設定ページのアイコン）
+// メンバー ID → 性別（自分は設定ページの性別、ほかの人はスケホの仮のデータの性別。わからなければ null）
+export const genderOf = (db: MockDb, memberId: string): Gender | null => {
+	if (memberId === MY_ID) {
+		const { gender } = db.settings.profile;
+		return gender === "男性" || gender === "女性" ? gender : null;
+	}
+	return memberSchedules.find((m) => m.memberId === memberId)?.gender ?? null;
+};
+
+// メンバー ID → 名前とアイコンと性別（自分は db.myName と、設定ページのアイコン・性別）
 export const memberOf = (db: MockDb, memberId: string): Member => {
 	if (memberId === MY_ID) {
-		return { memberId, name: db.myName, iconUrl: db.settings.profile.iconUrl };
+		return {
+			memberId,
+			name: db.myName,
+			iconUrl: db.settings.profile.iconUrl,
+			gender: genderOf(db, MY_ID),
+		};
 	}
 	const member = memberSchedules.find((m) => m.memberId === memberId);
 	return {
 		memberId,
 		name: member?.name ?? "不明",
 		iconUrl: member?.iconUrl ?? null,
+		gender: member?.gender ?? null,
 	};
 };
+
+// ホームのメンバー（設定に保存しているもの）→ 名前とアイコンと性別
+export const homeMemberOf = (
+	db: MockDb,
+	{ memberId, name, iconUrl }: MockDb["settings"]["members"][number],
+): Member => ({ memberId, name, iconUrl, gender: genderOf(db, memberId) });

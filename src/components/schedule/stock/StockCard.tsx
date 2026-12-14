@@ -74,6 +74,7 @@ const StockCard = ({
 					<MemberAvatar
 						name={reporter.name}
 						iconUrl={reporter.iconUrl}
+						gender={reporter.gender}
 						size="small"
 					/>
 					<div className={styles.body}>
@@ -100,6 +101,7 @@ const StockCard = ({
 							<MemberAvatar
 								name={assignee.name}
 								iconUrl={assignee.iconUrl}
+								gender={assignee.gender}
 								size="xsmall"
 							/>
 							<span className={styles.replyBy}>by {assignee.name}</span>

@@ -61,6 +61,7 @@ const MemberPickSheet = ({
 								<MemberAvatar
 									name={member.name}
 									iconUrl={member.iconUrl}
+									gender={member.gender}
 									size="xsmall"
 								/>
 								{member.name}

@@ -128,6 +128,7 @@ const ProfileEdit = () => {
 						<IconPicker
 							name={draft.name.trim() || profile.userId}
 							iconUrl={draft.iconUrl}
+							gender={draft.gender}
 							onChange={(iconUrl) => change({ iconUrl })}
 						/>
 					</div>

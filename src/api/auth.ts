@@ -14,6 +14,7 @@ export type Me = {
 	userId: string; // ユーザー ID（招待してもらうときに伝える）
 	name: string; // 名前
 	iconUrl: string | null; // アイコン画像の URL（なければ null）
+	gender: Gender | null; // 性別（個人情報入力でまだ選んでいなければ null）
 	profileDone: boolean; // アカウント作成の「個人情報入力」を終えたか
 	homeName: string | null; // 入っているホームの名前（まだどのホームにも入っていなければ null）
 };

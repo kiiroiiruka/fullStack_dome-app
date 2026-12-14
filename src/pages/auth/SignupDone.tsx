@@ -76,7 +76,12 @@ const SignupDone = () => {
 						<br />
 						作成されました！
 					</h1>
-					<MemberAvatar name={me.name} iconUrl={me.iconUrl} size="large" />
+					<MemberAvatar
+						name={me.name}
+						iconUrl={me.iconUrl}
+						gender={me.gender}
+						size="large"
+					/>
 					<p className={doneStyles.name}>{me.name}</p>
 					<p className={doneStyles.idLabel}>ユーザーID</p>
 					<p className={doneStyles.userId}>{me.userId}</p>

@@ -46,6 +46,7 @@ const MembersSection = ({
 							<MemberAvatar
 								name={member.name}
 								iconUrl={member.iconUrl}
+								gender={member.gender}
 								size="small"
 							/>
 							{member.name}

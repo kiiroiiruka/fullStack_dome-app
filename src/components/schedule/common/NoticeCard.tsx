@@ -36,6 +36,7 @@ const NoticeCard = ({ notice, onReact, onRemoveReact, onDelete }: Props) => {
 					<MemberAvatar
 						name={notice.memberName}
 						iconUrl={notice.iconUrl}
+						gender={notice.gender}
 						size="small"
 					/>
 					<div className={styles.body}>

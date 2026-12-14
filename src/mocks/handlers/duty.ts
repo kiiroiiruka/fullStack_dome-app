@@ -4,6 +4,7 @@
 // 本物のバックエンド（Java）を作るときも、この URL と返事の形に合わせて作る。
 
 import { delay, HttpResponse, http } from "msw";
+import type { Gender } from "@/api/auth";
 import type {
 	DutyAssignment,
 	DutyKind,
@@ -14,7 +15,7 @@ import type {
 } from "@/api/duty";
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
-import { errorJson, MY_ID } from "../utils";
+import { errorJson, genderOf, MY_ID } from "../utils";
 import { memberNames, todayAssigneeIds } from "./dutyTemplate";
 import { countDinner } from "./schedule";
 
@@ -29,20 +30,36 @@ const isMealStatus = (value: unknown): value is MealStatus =>
 // 料理名の最大の長さ
 const MAX_DISH_NAME_LENGTH = 30;
 
-// 名前 → アイコン（自分なら設定ページのアイコン、ほかの人はホームのメンバーのアイコン。いなければ null）
-const iconOfName = (db: MockDb, name: string | null): string | null => {
-	if (name === null) return null;
-	if (name === db.myName) return db.settings.profile.iconUrl;
-	return db.settings.members.find((m) => m.name === name)?.iconUrl ?? null;
+// 名前 → アイコンと性別（自分なら設定ページのもの、ほかの人はホームのメンバーのもの。いなければ null）
+const lookOfName = (
+	db: MockDb,
+	name: string | null,
+): { iconUrl: string | null; gender: Gender | null } => {
+	if (name === null) return { iconUrl: null, gender: null };
+	if (name === db.myName) {
+		return {
+			iconUrl: db.settings.profile.iconUrl,
+			gender: genderOf(db, MY_ID),
+		};
+	}
+	const member = db.settings.members.find((m) => m.name === name);
+	return {
+		iconUrl: member?.iconUrl ?? null,
+		gender: member ? genderOf(db, member.memberId) : null,
+	};
 };
 
 // 仮のデータベースの中身から、1つの担当の情報を作る
-const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => ({
-	assigneeName: db.assigneeNames[kind],
-	assigneeIconUrl: iconOfName(db, db.assigneeNames[kind]),
-	isMine: db.assigneeNames[kind] === db.myName,
-	changeRequested: db.changeRequested[kind],
-});
+const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => {
+	const look = lookOfName(db, db.assigneeNames[kind]);
+	return {
+		assigneeName: db.assigneeNames[kind],
+		assigneeIconUrl: look.iconUrl,
+		assigneeGender: look.gender,
+		isMine: db.assigneeNames[kind] === db.myName,
+		changeRequested: db.changeRequested[kind],
+	};
+};
 
 // 担当変更の募集を始める（true）・やめる（false）
 const setChangeRequested = async (kind: unknown, requested: boolean) => {
@@ -102,13 +119,17 @@ export const dutyHandlers = [
 				.map((template): ExtraDuty => {
 					const ids = todayAssigneeIds(template.rule);
 					const names = memberNames(db, ids);
+					// 担当者が1人のときだけアイコンを出す（2人以上のときに1人分のアイコンを出すと、まちがえるため）
+					const look =
+						names.length === 1
+							? lookOfName(db, names[0])
+							: { iconUrl: null, gender: null };
 					return {
 						id: template.id,
 						title: template.title,
 						assigneeNames: names,
-						// 担当者が1人のときだけアイコンを出す（2人以上のときに1人分のアイコンを出すと、まちがえるため）
-						assigneeIconUrl:
-							names.length === 1 ? iconOfName(db, names[0]) : null,
+						assigneeIconUrl: look.iconUrl,
+						assigneeGender: look.gender,
 						isMine: ids.includes(MY_ID),
 						status:
 							db.extraDutyDoneDates[template.id] === toDateKey(new Date())

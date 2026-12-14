@@ -10,6 +10,7 @@ export const memberSchedules: MemberSchedule[] = [
 		memberId: "neko",
 		name: "猫さん",
 		iconUrl: MEMBER_ICONS.neko,
+		gender: "女性",
 		hasDinner: false,
 		isNew: true,
 		events: [
@@ -27,6 +28,7 @@ export const memberSchedules: MemberSchedule[] = [
 		memberId: "shirokuma",
 		name: "白熊君",
 		iconUrl: MEMBER_ICONS.shirokuma,
+		gender: "男性",
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -43,6 +45,7 @@ export const memberSchedules: MemberSchedule[] = [
 		memberId: "tanuki",
 		name: "たぬき君",
 		iconUrl: MEMBER_ICONS.tanuki,
+		gender: "男性",
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -59,6 +62,7 @@ export const memberSchedules: MemberSchedule[] = [
 		memberId: "pen",
 		name: "ペン君",
 		iconUrl: MEMBER_ICONS.pen,
+		gender: "男性",
 		hasDinner: true,
 		isNew: false,
 		events: [
@@ -74,6 +78,7 @@ export const memberSchedules: MemberSchedule[] = [
 		memberId: "takatsuka",
 		name: "高塚",
 		iconUrl: MEMBER_ICONS.takatsuka,
+		gender: "男性",
 		hasDinner: false,
 		isNew: false,
 		events: [
@@ -88,7 +93,7 @@ export const memberSchedules: MemberSchedule[] = [
 // 追加の連絡のもと（日時は「何日前の何時」で書き、返すときに本当の日時にする）
 type NoticeSeed = Omit<
 	Notice,
-	"postedAt" | "memberName" | "iconUrl" | "isRead" | "isMine"
+	"postedAt" | "memberName" | "iconUrl" | "gender" | "isRead" | "isMine"
 > & {
 	daysAgo: number; // 何日前か（0：今日）
 	time: string; // 何時か（「10:30」）
@@ -178,6 +183,7 @@ export const buildNotices = (now: Date, readIds: string[]): Notice[] =>
 				...seed,
 				memberName: member?.name ?? "不明",
 				iconUrl: member?.iconUrl ?? null,
+				gender: member?.gender ?? null,
 				postedAt: postedAt.toISOString(),
 				isRead: readIds.includes(seed.id),
 				isMine: false,

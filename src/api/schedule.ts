@@ -3,6 +3,7 @@
 // 担当の API（duty.ts）と同じく、本物のバックエンドと同じように fetch で通信する。
 // バックエンドができるまでは、MSW（src/mocks/）が仮の返事を返している。
 // fetch と失敗したときのメッセージの取り出しは、client.ts にまとめてある。
+import type { Gender } from "./auth";
 import { getJson, sendJson } from "./client";
 
 // 予定1つ分（時刻は「06:30」の形）
@@ -19,6 +20,7 @@ export type MemberSchedule = {
 	memberId: string; // メンバーの ID（その人の画面の URL に使う）
 	name: string; // 名前
 	iconUrl: string | null; // アイコン画像の URL（なければ null。仮のアイコンを出す）
+	gender: Gender | null; // 性別（アイコンの枠の色に使う）
 	hasDinner: boolean; // 寮で夕飯を食べるかどうか（食当が人数を把握するのに使う）
 	isNew: boolean; // 今日の予定が新しく登録・変更されて、自分がまだ見ていないかどうか（「新着」の印。見たかどうかは人ごとにバックエンドが覚える）
 	events: ScheduleEvent[]; // 今日の予定（時刻の早い順）
@@ -38,6 +40,7 @@ export type Notice = {
 	memberId: string; // 連絡した人の ID
 	memberName: string; // 連絡した人の名前
 	iconUrl: string | null; // 連絡した人のアイコン画像の URL
+	gender: Gender | null; // 連絡した人の性別（アイコンの枠の色に使う）
 	postedAt: string; // 連絡した日時（ISO 形式。例：2026-12-05T10:30:00.000Z）
 	message: string; // 連絡の内容
 	replies: NoticeReply[]; // この連絡への返答（古い順）

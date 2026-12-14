@@ -2,6 +2,7 @@
 import { IonButton, useIonRouter } from "@ionic/react";
 import { documentAttach, handRight, mic } from "ionicons/icons";
 import { useState } from "react";
+import type { Gender } from "@/api/auth"; //性別
 import ActionButton from "@/components/button/ActionButton"; //役割ごとに色とアイコンが決まるボタン
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
 import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
@@ -20,6 +21,7 @@ const SEARCH_SECONDS = 5 * 60;
 type Props = {
 	assigneeName: string | null; // 今日の司会の担当者（null：未定）
 	assigneeIconUrl: string | null; // 担当者のアイコン（なければ null。仮の人の絵を出す）
+	assigneeGender: Gender | null; // 担当者の性別（アイコンの枠の色に使う）
 	homeName: string; // ホーム名（司会テンプレの見出しに使う）
 	isMine: boolean; // 自分が今日の司会かどうか
 	meetings: HostMeeting[]; // 始められる会（訓読会・祈祷会と、設定ページで作った司会テンプレ）
@@ -30,6 +32,7 @@ type Props = {
 const HostDutyCard = ({
 	assigneeName,
 	assigneeIconUrl,
+	assigneeGender,
 	homeName,
 	isMine,
 	meetings,
@@ -59,7 +62,11 @@ const HostDutyCard = ({
 	return (
 		<SectionCard title="今日の司会" icon={mic}>
 			<div className={cardStyles.row}>
-				<Assignee name={assigneeName} iconSrc={assigneeIconUrl ?? undefined} />
+				<Assignee
+					name={assigneeName}
+					iconSrc={assigneeIconUrl ?? undefined}
+					gender={assigneeGender}
+				/>
 				{/* アイコンの右側：自分が司会かどうかで中身を切り替える */}
 				<div className={cardStyles.actions}>
 					{isMine ? (

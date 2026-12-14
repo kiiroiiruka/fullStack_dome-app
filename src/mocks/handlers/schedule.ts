@@ -11,7 +11,7 @@ import { countChars } from "@/utils/text";
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
 import { buildNotices, memberSchedules } from "../scheduleData";
-import { MY_ID, memberOf } from "../utils";
+import { genderOf, MY_ID, memberOf } from "../utils";
 import { countNewGoingOut } from "./goingOut";
 import { countNewPublicEvents } from "./publicSchedule";
 import { countNewStock } from "./stock";
@@ -62,6 +62,7 @@ const todayMembers = (db: MockDb): MemberSchedule[] => {
 			memberId: MY_ID,
 			name: db.myName,
 			iconUrl: db.settings.profile.iconUrl, // 設定ページで選んだ自分のアイコン
+			gender: genderOf(db, MY_ID),
 			hasDinner: mine.hasDinner,
 			isNew: false, // 自分の予定は、自分にとって新着ではない
 			events: mine.events,
@@ -84,6 +85,7 @@ const myNoticesOf = (db: MockDb): Notice[] =>
 		memberId: MY_ID,
 		memberName: db.myName,
 		iconUrl: db.settings.profile.iconUrl, // 設定ページで選んだ自分のアイコン
+		gender: genderOf(db, MY_ID),
 		replies: [],
 		isRead: true,
 		isMine: true,

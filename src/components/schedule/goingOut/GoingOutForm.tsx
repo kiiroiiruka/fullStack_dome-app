@@ -90,7 +90,12 @@ const GoingOutForm = ({ kind, me, onClose, onSubmit }: Props) => {
 					{/* 一覧に出るカードと同じ形のカード（自分のアイコンと名前、その下に一言を書く） */}
 					{/* おかえりなさいは「by 自分の名前」と、誰が来ることを伝える一言 */}
 					<div className={styles.card}>
-						<MemberAvatar name={me.name} iconUrl={me.iconUrl} size="small" />
+						<MemberAvatar
+							name={me.name}
+							iconUrl={me.iconUrl}
+							gender={me.gender}
+							size="small"
+						/>
 						<div className={styles.cardBody}>
 							<span className={styles.authorName}>
 								{kind === "arriving" ? `by ${me.name}` : me.name}

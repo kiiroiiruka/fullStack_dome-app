@@ -42,6 +42,7 @@ export type HomeMember = {
 	memberId: string;
 	name: string;
 	iconUrl: string | null;
+	gender: Gender | null; // 性別（アイコンの枠の色に使う）
 	isRepresentative: boolean; // 代表者かどうか
 	isTemporary: boolean; // 一時メンバーかどうか
 	canEditPublic: boolean; // 公的予定を編集できるかどうか（代表者はいつも true）

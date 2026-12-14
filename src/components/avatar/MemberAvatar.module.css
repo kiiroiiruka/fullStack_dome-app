@@ -1,15 +1,33 @@
-/* 青い枠の丸いアイコン */
+/* 丸いアイコン（枠の色は性別で変える） */
 .avatar {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
-	border: 3px solid #5b8def;
-	background: #e8eefc;
+	border: 3px solid var(--avatar-color);
+	background: var(--avatar-background);
 }
 
 .placeholder {
-	color: #5b8def;
+	color: var(--avatar-color);
+}
+
+/* 男性：青い枠 */
+.male {
+	--avatar-color: #5b8def;
+	--avatar-background: #e8eefc;
+}
+
+/* 女性：赤い枠 */
+.female {
+	--avatar-color: #e5484d;
+	--avatar-background: #fdebec;
+}
+
+/* 性別がわからないとき：灰色の枠 */
+.unknown {
+	--avatar-color: #9e9e9e;
+	--avatar-background: #f0f0f0;
 }
 
 /* 大きさ（tiny はカレンダーのマスの中に入れる大きさ） */

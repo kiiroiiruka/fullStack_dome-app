@@ -46,7 +46,11 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 				<div
 					className={`${styles.inner} ${member.isNew ? newBadgeStyles.newCard : ""}`}
 				>
-					<MemberAvatar name={member.name} iconUrl={member.iconUrl} />
+					<MemberAvatar
+						name={member.name}
+						iconUrl={member.iconUrl}
+						gender={member.gender}
+					/>
 					<div className={styles.body}>
 						<div
 							className={`${styles.top} ${member.isNew ? styles.withNew : ""}`}

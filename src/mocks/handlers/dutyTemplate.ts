@@ -9,12 +9,12 @@ import {
 	type DutyTemplateChanges,
 	MAX_DUTY_TITLE_LENGTH,
 } from "@/api/dutyTemplate";
-import { toMember } from "@/api/member";
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb } from "../db";
 import {
 	errorJson,
 	forbidUnlessRepresentative,
+	homeMemberOf,
 	isRepresentative,
 	readBody,
 	saveOrFail,
@@ -99,7 +99,7 @@ export const dutyTemplateHandlers = [
 		if (!template) return errorJson("担当テンプレが見つかりません", 404);
 		return HttpResponse.json({
 			template,
-			members: db.settings.members.map(toMember),
+			members: db.settings.members.map((member) => homeMemberOf(db, member)),
 			canEdit: isRepresentative(db),
 		});
 	}),

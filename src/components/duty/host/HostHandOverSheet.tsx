@@ -35,7 +35,12 @@ type Props = {
 // メンバー1人分（アイコンと名前）
 const MemberName = ({ member }: { member: Member }) => (
 	<span className={styles.member}>
-		<MemberAvatar name={member.name} iconUrl={member.iconUrl} size="xsmall" />
+		<MemberAvatar
+			name={member.name}
+			iconUrl={member.iconUrl}
+			gender={member.gender}
+			size="xsmall"
+		/>
 		{member.name}
 	</span>
 );

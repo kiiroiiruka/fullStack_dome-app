@@ -71,6 +71,7 @@ const MemberChainPicker = ({
 								<MemberAvatar
 									name={member.name}
 									iconUrl={member.iconUrl}
+									gender={member.gender}
 									size="medium"
 								/>
 							</span>

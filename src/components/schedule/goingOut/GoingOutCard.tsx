@@ -28,6 +28,7 @@ const GoingOutCard = ({ entry, onDelete }: Props) => {
 				<MemberAvatar
 					name={member.name}
 					iconUrl={member.iconUrl}
+					gender={member.gender}
 					size="small"
 				/>
 				<div className={styles.body}>

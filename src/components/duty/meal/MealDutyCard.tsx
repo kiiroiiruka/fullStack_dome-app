@@ -2,6 +2,7 @@
 // まだ誰も担当していない日は、担当者のところに「未定」、右側に「今日の食当は未定です」と「食当をやる」を出す
 import { IonButton, IonIcon } from "@ionic/react";
 import { calendar, people, restaurant } from "ionicons/icons";
+import type { Gender } from "@/api/auth"; //性別
 import type { MealStatus } from "@/api/duty"; //料理状況の種類
 import SectionCard from "@/components/card/SectionCard"; //見出し付きのカード
 import ActionBox from "@/components/duty/common/card/ActionBox"; //ボタンをまとめる黄色い枠
@@ -18,6 +19,7 @@ import styles from "./MealDutyCard.module.css";
 type Props = {
 	assigneeName: string | null; // 今日の食当の担当者（null：未定）
 	assigneeIconUrl: string | null; // 担当者のアイコン（なければ null。仮の人の絵を出す）
+	assigneeGender: Gender | null; // 担当者の性別（アイコンの枠の色に使う）
 	status: MealStatus; // 料理状況
 	dishName: string | null; // 今日の料理名（完成を報告したときに入れたもの）
 	dinnerCount: number; // 今日寮で夕飯を食べる人数
@@ -34,6 +36,7 @@ type Props = {
 const MealDutyCard = ({
 	assigneeName,
 	assigneeIconUrl,
+	assigneeGender,
 	status,
 	dishName,
 	dinnerCount,
@@ -80,7 +83,11 @@ const MealDutyCard = ({
 				<strong className={styles.dinnerCount}>{dinnerCount}人</strong>
 			</p>
 			<div className={cardStyles.row}>
-				<Assignee name={assigneeName} iconSrc={assigneeIconUrl ?? undefined} />
+				<Assignee
+					name={assigneeName}
+					iconSrc={assigneeIconUrl ?? undefined}
+					gender={assigneeGender}
+				/>
 				{/* アイコンの右側：自分が担当かどうかで中身を切り替える */}
 				<div className={cardStyles.actions}>
 					{isMine ? (

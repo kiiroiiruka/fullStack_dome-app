@@ -85,7 +85,8 @@ export type MockDb = {
 		"canEditHome" | "isRepresentative" | "members" | "dutyTemplates"
 	> & {
 		representativeId: string; // 代表者のメンバー ID（自分は "me"）
-		members: Omit<Settings["members"][number], "isRepresentative">[];
+		// 性別は保存しない（返すときに、自分は設定のプロフィール、ほかの人は仮のデータから入れる）
+		members: Omit<Settings["members"][number], "isRepresentative" | "gender">[];
 	};
 	// 司会テンプレの中身（ID ごと。kundoku・prayer は最初からあるもの）
 	hostTemplateDetails: Record<string, HostTemplate>;

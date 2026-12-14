@@ -80,6 +80,7 @@ const MemberDetail = () => {
 				<MemberAvatar
 					name={member.name}
 					iconUrl={member.iconUrl}
+					gender={member.gender}
 					size="large"
 				/>
 				<h1 className={styles.name}>{member.name}</h1>

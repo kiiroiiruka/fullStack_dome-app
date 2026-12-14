@@ -17,11 +17,11 @@ import {
 	MAX_TIMER_MINUTES,
 	type ManuscriptSection,
 } from "@/api/manuscript";
-import { toMember } from "@/api/member";
 import { type MockDb, readDb } from "../db";
 import {
 	errorJson,
 	forbidUnlessRepresentative,
+	homeMemberOf,
 	isRepresentative,
 	readBody,
 	saveOrFail,
@@ -161,7 +161,7 @@ export const hostTemplateHandlers = [
 		if (!template) return errorJson("テンプレが見つかりません", 404);
 		return HttpResponse.json({
 			template,
-			members: db.settings.members.map(toMember),
+			members: db.settings.members.map((member) => homeMemberOf(db, member)),
 			canEdit: isRepresentative(db),
 		});
 	}),

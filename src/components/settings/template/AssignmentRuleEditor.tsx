@@ -129,6 +129,7 @@ const AssignmentRuleEditor = ({ rule, members, disabled, onChange }: Props) => {
 										<MemberAvatar
 											name={member?.name ?? "不明"}
 											iconUrl={member?.iconUrl ?? null}
+											gender={member?.gender ?? null}
 											size="xsmall"
 										/>
 										{member?.name ?? "不明"}

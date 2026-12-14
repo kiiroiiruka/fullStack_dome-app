@@ -117,6 +117,7 @@ const CalendarRuleEditor = ({ rule, members, disabled, onChange }: Props) => {
 													key={id}
 													name={member?.name ?? "不明"}
 													iconUrl={member?.iconUrl ?? null}
+													gender={member?.gender ?? null}
 													size="tiny"
 												/>
 											);

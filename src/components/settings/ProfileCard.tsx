@@ -17,7 +17,15 @@ const ProfileCard = ({ profile, onEdit }: Props) => {
 	return (
 		<div>
 			<div className={styles.profileTop}>
-				<MemberAvatar name={profile.name} iconUrl={profile.iconUrl} />
+				<MemberAvatar
+					name={profile.name}
+					iconUrl={profile.iconUrl}
+					gender={
+						profile.gender === "男性" || profile.gender === "女性"
+							? profile.gender
+							: null
+					}
+				/>
 				<p className={styles.profileName}>{profile.name}</p>
 				<IonButton color="success" onClick={onEdit}>
 					<IonIcon slot="start" icon={create} aria-hidden="true" />
