@@ -64,10 +64,10 @@ export const dateKeyFromToday = (days: number): string => {
 	return toDateKey(date);
 };
 
-// メンバー ID → 名前とアイコン（自分は db.myName）
+// メンバー ID → 名前とアイコン（自分は db.myName と、設定ページのアイコン）
 export const memberOf = (db: MockDb, memberId: string): Member => {
 	if (memberId === MY_ID) {
-		return { memberId, name: db.myName, iconUrl: null };
+		return { memberId, name: db.myName, iconUrl: db.settings.profile.iconUrl };
 	}
 	const member = memberSchedules.find((m) => m.memberId === memberId);
 	return {

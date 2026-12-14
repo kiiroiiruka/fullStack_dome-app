@@ -61,7 +61,7 @@ const todayMembers = (db: MockDb): MemberSchedule[] => {
 		{
 			memberId: MY_ID,
 			name: db.myName,
-			iconUrl: null,
+			iconUrl: db.settings.profile.iconUrl, // 設定ページで選んだ自分のアイコン
 			hasDinner: mine.hasDinner,
 			isNew: false, // 自分の予定は、自分にとって新着ではない
 			events: mine.events,
@@ -83,7 +83,7 @@ const myNoticesOf = (db: MockDb): Notice[] =>
 		...notice,
 		memberId: MY_ID,
 		memberName: db.myName,
-		iconUrl: null,
+		iconUrl: db.settings.profile.iconUrl, // 設定ページで選んだ自分のアイコン
 		replies: [],
 		isRead: true,
 		isMine: true,
