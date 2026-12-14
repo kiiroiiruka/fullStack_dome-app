@@ -16,7 +16,7 @@ import type {
 import { toDateKey } from "@/utils/time";
 import { type MockDb, readDb, writeDb } from "../db";
 import { errorJson, genderOf, MY_ID } from "../utils";
-import { memberNames, todayAssigneeIds } from "./dutyTemplate";
+import { currentAssigneeIds, memberNames } from "./dutyTemplate";
 import { countDinner } from "./schedule";
 
 // 担当の種類として正しい値かどうか
@@ -49,15 +49,51 @@ const lookOfName = (
 	};
 };
 
+// 今日の司会は、訓読会の司会テンプレの担当順序で決める（ほかの会のテンプレは、原稿だけに使う）
+const HOST_RULE_TEMPLATE_ID = "kundoku";
+const hostRule = (db: MockDb) =>
+	db.hostTemplateDetails[HOST_RULE_TEMPLATE_ID]?.rule ?? null;
+
+// 今日の司会の名前（未定なら null）
+// 「曜日」「カレンダー」のときに、今日だけ変えた司会がいれば、その人にする
+const hostAssigneeName = (db: MockDb): string | null => {
+	const rule = hostRule(db);
+	if (!rule) return null;
+	const override = db.hostOverride;
+	const ids =
+		rule.mode !== "rotation" && override?.date === toDateKey(new Date())
+			? [override.memberId]
+			: currentAssigneeIds(db, "host", rule);
+	return memberNames(db, ids)[0] ?? null; // 1日に何人もいるときは、最初の人を司会にする
+};
+
+// 司会を、指定した人に変える
+// 「順番」なら今の担当を渡す（次に渡すまでその人のまま）。「曜日」「カレンダー」なら今日だけ変える
+const setHostAssignee = (db: MockDb, memberId: string) => {
+	if (hostRule(db)?.mode === "rotation") {
+		db.rotationHolders.host = memberId;
+		db.hostOverride = null;
+	} else {
+		db.hostOverride = { date: toDateKey(new Date()), memberId };
+	}
+};
+
+// 担当者の名前（食当は保存している名前、司会は担当順序から決める）
+const assigneeNameOf = (db: MockDb, kind: DutyKind): string | null =>
+	kind === "meal" ? db.assigneeNames.meal : hostAssigneeName(db);
+
 // 仮のデータベースの中身から、1つの担当の情報を作る
 const toAssignment = (db: MockDb, kind: DutyKind): DutyAssignment => {
-	const look = lookOfName(db, db.assigneeNames[kind]);
+	const name = assigneeNameOf(db, kind);
+	const look = lookOfName(db, name);
+	const rule = kind === "host" ? hostRule(db) : null;
 	return {
-		assigneeName: db.assigneeNames[kind],
+		assigneeName: name,
 		assigneeIconUrl: look.iconUrl,
 		assigneeGender: look.gender,
-		isMine: db.assigneeNames[kind] === db.myName,
+		isMine: name === db.myName,
 		changeRequested: db.changeRequested[kind],
+		rotation: rule?.mode === "rotation" ? rule.rotation : null,
 	};
 };
 
@@ -72,7 +108,7 @@ const setChangeRequested = async (kind: unknown, requested: boolean) => {
 	}
 	const db = readDb();
 	// 担当ではない人は、募集を始めることもやめることもできない（403：その操作は許可されていない）
-	if (db.assigneeNames[kind] !== db.myName) {
+	if (assigneeNameOf(db, kind) !== db.myName) {
 		return HttpResponse.json(
 			{ message: "自分が担当のときだけ、担当変更を求められます" },
 			{ status: 403 },
@@ -117,7 +153,12 @@ export const dutyHandlers = [
 			extraDuties: Object.values(db.dutyTemplateDetails)
 				.filter((template) => template.shared)
 				.map((template): ExtraDuty => {
-					const ids = todayAssigneeIds(template.rule);
+					// 今日完了にした担当は、次の人に渡したあとも、完了した人を出す（次の人は明日から出る）
+					const isDone =
+						db.extraDutyDoneDates[template.id] === toDateKey(new Date());
+					const ids =
+						(isDone ? db.extraDutyDoneBy[template.id] : undefined) ??
+						currentAssigneeIds(db, template.id, template.rule);
 					const names = memberNames(db, ids);
 					// 担当者が1人のときだけアイコンを出す（2人以上のときに1人分のアイコンを出すと、まちがえるため）
 					const look =
@@ -131,10 +172,9 @@ export const dutyHandlers = [
 						assigneeIconUrl: look.iconUrl,
 						assigneeGender: look.gender,
 						isMine: ids.includes(MY_ID),
-						status:
-							db.extraDutyDoneDates[template.id] === toDateKey(new Date())
-								? "done"
-								: "notStarted",
+						status: isDone ? "done" : "notStarted",
+						rotation:
+							template.rule.mode === "rotation" ? template.rule.rotation : null,
 					};
 				}),
 		});
@@ -151,7 +191,8 @@ export const dutyHandlers = [
 			);
 		}
 		const db = readDb();
-		db.assigneeNames[kind] = db.myName;
+		if (kind === "meal") db.assigneeNames.meal = db.myName;
+		else setHostAssignee(db, MY_ID);
 		db.changeRequested[kind] = false; // 引き受けたので、募集は終わり
 		writeDb(db);
 		console.info(
@@ -169,7 +210,7 @@ export const dutyHandlers = [
 			(m) => m.memberId === body.memberId,
 		);
 		if (!member) return errorJson("ホームのメンバーを選んでください", 400);
-		db.assigneeNames.host = member.name;
+		setHostAssignee(db, member.memberId);
 		db.changeRequested.host = false; // 次の人が決まったので、募集は終わり
 		writeDb(db);
 		console.info(
@@ -189,12 +230,17 @@ export const dutyHandlers = [
 	),
 
 	// その他の担当（米茶ポレなど）の作業状況を更新する（誰でも完了にできる）
-	// 完了にした日を覚えておく（次の日になると、また未完了に戻る）
+	// 完了にした日と人を覚えておく（次の日になると、また未完了に戻る）
+	// 担当順序が「順番」のときは、完了と一緒に次の担当の人（nextMemberId）を受け取って渡す
+	// 完了を取り消したときは、渡した担当も完了した人に戻す
 	http.put(
 		"/api/duties/today/extra/:id/status",
 		async ({ params, request }) => {
 			await delay(300);
-			const body = (await request.json()) as { status?: unknown };
+			const body = (await request.json()) as {
+				status?: unknown;
+				nextMemberId?: unknown;
+			};
 			if (body.status !== "notStarted" && body.status !== "done") {
 				return errorJson("作業状況が正しくありません", 400);
 			}
@@ -202,10 +248,22 @@ export const dutyHandlers = [
 			const id = String(params.id);
 			const template = db.dutyTemplateDetails[id];
 			if (!template) return errorJson("担当が見つかりません", 404);
+			const isRotation = template.rule.mode === "rotation";
 			if (body.status === "done") {
+				const next = db.settings.members.find(
+					(m) => m.memberId === body.nextMemberId,
+				);
+				if (isRotation && !next) {
+					return errorJson("次の担当の人を選んでください", 400);
+				}
+				db.extraDutyDoneBy[id] = currentAssigneeIds(db, id, template.rule);
 				db.extraDutyDoneDates[id] = toDateKey(new Date());
+				if (isRotation && next) db.rotationHolders[id] = next.memberId;
 			} else {
+				const doneBy = db.extraDutyDoneBy[id]?.[0];
+				if (isRotation && doneBy) db.rotationHolders[id] = doneBy;
 				delete db.extraDutyDoneDates[id];
+				delete db.extraDutyDoneBy[id];
 			}
 			writeDb(db);
 			console.info(

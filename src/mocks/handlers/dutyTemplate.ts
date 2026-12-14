@@ -1,7 +1,7 @@
 //担当テンプレ（米茶ポレなど「その他の担当」）の仮のバックエンドの返事（MSW のハンドラー）
 //
 // 保存は代表者だけができる（ほかの人は 403）。
-// 今日の担当者は、担当順序から決める（todayAssigneeIds）。担当ページの返事でも使う。
+// 今の担当者は、担当順序から決める（currentAssigneeIds）。担当ページの返事でも使う。
 import { delay, HttpResponse, http } from "msw";
 import type { AssignmentRule } from "@/api/assignment";
 import {
@@ -21,11 +21,14 @@ import {
 } from "../utils";
 import { isRule, isSections, SECTIONS_ERROR, toSections } from "./hostTemplate";
 
-// 今日の担当者のメンバー ID（担当順序から決める。誰もいなければ空）
-// - 曜日：今日の曜日に選ばれている人
-// - 順番：1970年1月1日からの日数で、並びの何番目かを決める（毎日1人ずつ進む）
-// - カレンダー：今日の日付に入っている人（設定画面で入れた人。各自が入れる画面ができたら、その人も同じところに入る）
-export const todayAssigneeIds = (
+// 今の担当者のメンバー ID（担当順序から決める。誰もいなければ空）
+// - 曜日：今日の曜日に選ばれている人（日付が変わると、自動で変わる）
+// - カレンダー：今日の日付に入っている人（日付が変わると、自動で変わる）
+// - 順番：今の担当の人（rotationHolders。日付では進まず、担当が終わったときに次の人を選んで渡す。まだ誰にも渡していなければ並びの最初の人）
+// key は rotationHolders の名前（"host"：司会、ほかは担当テンプレの ID）
+export const currentAssigneeIds = (
+	db: MockDb,
+	key: string,
 	rule: AssignmentRule,
 	today = new Date(),
 ): string[] => {
@@ -33,12 +36,9 @@ export const todayAssigneeIds = (
 		const index = (today.getDay() + 6) % 7; // getDay は 0：日 〜 6：土。並びは 0：月 〜 6：日
 		return rule.weekdays[index] ?? [];
 	}
-	if (rule.mode === "rotation" && rule.rotation.length > 0) {
-		const serial = Math.floor(
-			Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) /
-				86_400_000,
-		);
-		return [rule.rotation[serial % rule.rotation.length]];
+	if (rule.mode === "rotation") {
+		const holder = db.rotationHolders[key] ?? rule.rotation[0];
+		return holder ? [holder] : [];
 	}
 	if (rule.mode === "calendar") {
 		return rule.calendarDays?.[toDateKey(today)] ?? [];

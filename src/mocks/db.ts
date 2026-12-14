@@ -27,7 +27,12 @@ const STORAGE_KEY = "dormapp-mock-db";
 export type MockDb = {
 	homeName: string; // ホーム名
 	myName: string; // ログインしている自分の名前（ログインができるまでの仮）
-	assigneeNames: Record<DutyKind, string | null>; // それぞれの担当者の名前（null：未定）
+	assigneeNames: { meal: string | null }; // 食当の担当者の名前（null：未定）。司会は、訓読会の司会テンプレの担当順序から決める
+	// 担当順序が「順番」のときの、今の担当のメンバー ID（"host"：司会、ほかは担当テンプレの ID）
+	// 日付では進まない。担当が終わったときに、次の人を選んで渡す（入っていなければ、並びの最初の人）
+	rotationHolders: Record<string, string>;
+	// 司会が「曜日」「カレンダー」のときに、「代わりに司会をやる」などで今日だけ変えた司会（その日が過ぎたら使わない）
+	hostOverride: { date: string; memberId: string } | null;
 	changeRequested: Record<DutyKind, boolean>; // それぞれの担当で、担当変更を求めているかどうか
 	mealStatus: MealStatus; // 今日の食当の料理状況
 	dishName: string | null; // 今日の料理名（入れていなければ null）
@@ -94,6 +99,8 @@ export type MockDb = {
 	dutyTemplateDetails: Record<string, DutyTemplate>;
 	// その他の担当を完了にした日（ID ごと。今日の日付なら、今日は完了）
 	extraDutyDoneDates: Record<string, string>;
+	// その他の担当を完了にした人（ID ごと。完了した日は、次の人に渡したあとも、この人を担当として出す）
+	extraDutyDoneBy: Record<string, string[]>;
 	// アカウントとログイン（auth.ts の返事で使う）
 	auth: {
 		accounts: MockAccount[]; // 作ったアカウント
@@ -212,8 +219,9 @@ const initialDb: MockDb = {
 	myName: "あなた",
 	assigneeNames: {
 		meal: null, // 食当の担当（試しやすいように、最初は未定にしておく。担当がいるときを試すときは名前を入れる）
-		host: "ペン君", // 司会の担当
 	},
+	rotationHolders: {},
+	hostOverride: null,
 	changeRequested: { meal: false, host: false },
 	mealStatus: "notStarted",
 	dishName: null,
@@ -507,6 +515,7 @@ const initialDb: MockDb = {
 		},
 	},
 	extraDutyDoneDates: {},
+	extraDutyDoneBy: {},
 	auth: {
 		accounts: [
 			{

@@ -14,7 +14,7 @@ import CompleteButton from "@/components/duty/extra/CompleteButton"; //「完了
 //型
 type Props = {
 	duty: ExtraDuty; // 今日のその他の担当
-	onComplete: () => Promise<boolean>; // 完了にする（成功したら true）
+	onComplete: (nextMemberId?: string) => Promise<boolean>; // 完了にする（「順番」のときは次の担当の人も渡す。成功したら true）
 	onUndo: () => Promise<boolean>; // 完了を取り消す（成功したら true）
 };
 
@@ -46,6 +46,8 @@ const ExtraDutyCard = ({ duty, onComplete, onUndo }: Props) => {
 						<CompleteButton
 							dutyName={duty.title}
 							status={duty.status}
+							assigneeName={duty.assigneeNames[0] ?? null}
+							rotation={duty.rotation}
 							onComplete={onComplete}
 							onUndo={onUndo}
 						/>

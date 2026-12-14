@@ -24,6 +24,7 @@ export type ExtraDuty = {
 	assigneeGender: Gender | null; // 担当者の性別（担当者が1人のときだけ。アイコンの枠の色に使う）
 	isMine: boolean; // 自分が今日の担当の1人かどうか
 	status: ExtraDutyStatus; // 今日の作業状況
+	rotation: string[] | null; // 担当順序が「順番」のときの並び（メンバー ID）。完了したら次の人を選ぶ。「曜日」「カレンダー」のときは null（日付で自動で変わる）
 };
 
 // 1つの担当の情報
@@ -33,6 +34,7 @@ export type DutyAssignment = {
 	assigneeGender: Gender | null; // 担当者の性別（未定のときは null。アイコンの枠の色に使う）
 	isMine: boolean; // 自分が担当かどうか
 	changeRequested: boolean; // 担当の人が「担当変更を求む」で、代わりの人を募集しているかどうか
+	rotation: string[] | null; // 担当順序が「順番」のときの並び（メンバー ID）。終わったら次の人を選ぶ。「曜日」「カレンダー」・食当のときは null
 };
 
 // 今日の担当の情報（GET /api/duties/today の返事）
@@ -146,18 +148,20 @@ export const updateMealStatus = async (
  * 今日のその他の担当（米茶ポレなど）の作業状況を更新する（担当かどうかに関係なく、誰でも完了にできる）
  * PUT /api/duties/today/extra/{id}/status
  * - 完了にするとき：status は "done"
- * - 完了を取り消すとき：status は "notStarted"
+ * - 完了を取り消すとき：status は "notStarted"（担当順序が「順番」なら、渡した担当も完了した人に戻る）
+ * - 担当順序が「順番」のときは、完了と一緒に次の担当の人の ID（nextMemberId）を送る
  */
 export const updateExtraDutyStatus = async (
 	id: string,
 	status: ExtraDutyStatus,
+	nextMemberId?: string,
 ): Promise<void> => {
 	const response = await fetch(
 		`/api/duties/today/extra/${encodeURIComponent(id)}/status`,
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ status }),
+			body: JSON.stringify({ status, nextMemberId }),
 		},
 	);
 	if (!response.ok) throw new Error("作業状況の更新に失敗しました");

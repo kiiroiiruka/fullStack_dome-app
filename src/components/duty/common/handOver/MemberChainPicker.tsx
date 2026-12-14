@@ -1,6 +1,6 @@
-//メンバーを担当の順番に矢印でつないで並べ、タップで1人を選ぶ部品（次の司会を選ぶときに使う）
+//メンバーを担当の順番に矢印でつないで並べ、タップで1人を選ぶ部品（次の司会・次の米茶ポレなど、次の担当を選ぶときに使う）
 // ・選んでいる人のアイコンは大きくして緑の枠にし、名前を太字にする
-// ・今の司会には、名前の上に「今の司会」と小さく出す
+// ・今の担当の人には、名前の上に「今の司会」などと小さく出す
 // ・横に長いときは横に動かせる。選んだ人が見えるところまで自動で動かす
 import { IonIcon } from "@ionic/react";
 import { arrowForward } from "ionicons/icons";
@@ -13,7 +13,8 @@ import styles from "./MemberChainPicker.module.css";
 type Props = {
 	members: Member[]; // 並べるメンバー（担当の順番に並べたもの）
 	selectedId: string | null; // 選んでいる人
-	currentName?: string | null; // 今の司会の名前（「今の司会」と出す）
+	currentName?: string | null; // 今の担当の人の名前（currentTag を出す）
+	currentTag: string; // 今の担当の人に出す印（例：今の司会）
 	myId?: string | null; // 自分のメンバー ID（「自分」と出す）
 	label: string; // 読み上げ用の説明（例：次の司会）
 	onSelect: (memberId: string) => void;
@@ -24,6 +25,7 @@ const MemberChainPicker = ({
 	members,
 	selectedId,
 	currentName,
+	currentTag,
 	myId,
 	label,
 	onSelect,
@@ -62,7 +64,7 @@ const MemberChainPicker = ({
 						>
 							<span className={styles.tag}>
 								{member.name === currentName
-									? "今の司会"
+									? currentTag
 									: member.memberId === myId
 										? "自分"
 										: ""}

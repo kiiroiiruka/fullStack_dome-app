@@ -190,9 +190,10 @@ const Duty = () => {
 	const handleExtraStatus = async (
 		duty: ExtraDuty,
 		status: ExtraDutyStatus,
+		nextMemberId?: string, // 「順番」のときの、次の担当の人
 	): Promise<boolean> => {
 		try {
-			await updateExtraDutyStatus(duty.id, status); // 先にサーバーへ伝えて、成功したら画面に反映する
+			await updateExtraDutyStatus(duty.id, status, nextMemberId); // 先にサーバーへ伝えて、成功したら画面に反映する
 			setTodayDuty(
 				(prev) =>
 					prev && {
@@ -283,7 +284,9 @@ const Duty = () => {
 						<ExtraDutyCard
 							key={duty.id}
 							duty={duty}
-							onComplete={() => handleExtraStatus(duty, "done")}
+							onComplete={(nextMemberId) =>
+								handleExtraStatus(duty, "done", nextMemberId)
+							}
 							onUndo={() => handleExtraStatus(duty, "notStarted")}
 						/>
 					))}

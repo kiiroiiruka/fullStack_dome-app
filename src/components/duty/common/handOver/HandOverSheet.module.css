@@ -1,4 +1,4 @@
-/* 今の司会（説明の文の下に小さく出す） */
+/* 今の担当（説明の文の下に小さく出す） */
 .current {
 	display: flex;
 	align-items: center;

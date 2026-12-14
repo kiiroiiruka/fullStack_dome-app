@@ -1,8 +1,9 @@
-//会の「終了」を押したときに出すシート（次の司会をどうするかを選ぶ）
-// - 自分の次の人にセット：テンプレの「順番」の並びで、今の司会の次の人に渡す
-// - 自分のまま：次の司会も自分にする（もう自分が司会なら、何も変えない）
+//担当が終わったときに出すシート（次の担当をどうするかを選ぶ）
+// 担当順序が「順番」の担当（司会・米茶ポレなど）で使う。「曜日」「カレンダー」の担当は日付で自動で変わるので出さない
+// - 自分の次の人にセット：「順番」の並びで、今の担当の次の人に渡す
+// - 自分のまま：次の担当も自分にする
 // - 人を選んでセット：「順番」の並びで矢印でつないだアイコンから、1人をタップして渡す（最初は自分）
-// 「決定」で決めたら、担当ページに戻る（onDone）
+// 「決定」を押すと onDecide を呼ぶ（渡す・完了にするなどは、使う側でする）
 import {
 	IonButton,
 	IonRadio,
@@ -12,13 +13,13 @@ import {
 } from "@ionic/react";
 import { people } from "ionicons/icons";
 import { useEffect, useState } from "react";
-import { fetchTodayDuty, handOverHost } from "@/api/duty"; //担当に関する API
-import { fetchMe, type Member } from "@/api/member"; //メンバーの型と、自分の情報の API
+import { fetchMe, type Member, toMember } from "@/api/member"; //メンバーの型と、自分の情報の API
+import { fetchSettings } from "@/api/settings"; //ホームのメンバーを取ってくる
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
-import MemberChainPicker from "@/components/duty/host/MemberChainPicker"; //順番に並べたアイコンから1人を選ぶ
 import BottomSheet from "@/components/modal/BottomSheet"; //下から出てくるシート
 import { useOnOpen } from "@/hooks/useOnOpen"; //シートが開いた瞬間に中身を入れ直す
-import styles from "./HostHandOverSheet.module.css";
+import styles from "./HandOverSheet.module.css";
+import MemberChainPicker from "./MemberChainPicker"; //順番に並べたアイコンから1人を選ぶ
 
 // 選び方（next：自分の次の人 / self：自分のまま / pick：人を選ぶ）
 type Choice = "next" | "self" | "pick";
@@ -26,10 +27,14 @@ type Choice = "next" | "self" | "pick";
 //型
 type Props = {
 	isOpen: boolean;
-	members: Member[]; // ホームのメンバー
-	order: string[]; // テンプレの「順番」で決めたメンバー ID の並び（この並びで出し、「次の人」を決める）
-	onClose: () => void; // 「原稿に戻る」・シートの外を押したとき（会の画面に戻る）
-	onDone: () => void; // 決めたあと（担当ページに戻る）
+	dutyName: string; // 担当の名前（例：司会・米茶ポレ。シートの文に使う）
+	currentName: string | null; // 今の担当の人の名前（未定なら null）
+	order: string[]; // 「順番」で決めたメンバー ID の並び（この並びで出し、「次の人」を決める）
+	decideLabel: string; // 決めるボタンの文字（例：決定して終わる）
+	backLabel: string; // 戻るボタンの文字（例：原稿に戻る）
+	onClose: () => void; // 戻るボタン・シートの外を押したとき
+	// 決めたとき（memberId：次の担当の人、isSame：今の担当の人のままか）。成功したら true を返す
+	onDecide: (memberId: string, isSame: boolean) => Promise<boolean>;
 };
 
 // メンバー1人分（アイコンと名前）
@@ -46,17 +51,18 @@ const MemberName = ({ member }: { member: Member }) => (
 );
 
 //関数
-const HostHandOverSheet = ({
+const HandOverSheet = ({
 	isOpen,
-	members,
+	dutyName,
+	currentName,
 	order,
+	decideLabel,
+	backLabel,
 	onClose,
-	onDone,
+	onDecide,
 }: Props) => {
-	// 今の司会の名前（undefined：確認中、null：未定か確認できなかった）
-	const [hostName, setHostName] = useState<string | null | undefined>(
-		undefined,
-	);
+	// ホームのメンバー（null：読み込み中）
+	const [members, setMembers] = useState<Member[] | null>(null);
 	const [choice, setChoice] = useState<Choice>("next");
 	const [pickedId, setPickedId] = useState<string | null>(null); // 「人を選んでセット」で選んだ人（最初は自分）
 	const [myId, setMyId] = useState<string | null>(null); // 自分のメンバー ID（一覧で「自分」と出す）
@@ -67,19 +73,24 @@ const HostHandOverSheet = ({
 	useOnOpen(isOpen, () => {
 		setChoice("next");
 		setPickedId(null);
-		setHostName(undefined);
 	});
 
-	// 開いたら、今の司会と自分を確認する（通信は描く途中ではなく、ここでする）
+	// 開いたら、ホームのメンバーと自分を確認する（通信は描く途中ではなく、ここでする）
 	useEffect(() => {
 		if (!isOpen) return;
 		let ignore = false; // 確認中に閉じたら、古い結果は使わない
-		fetchTodayDuty()
-			.then((duty) => {
-				if (!ignore) setHostName(duty.host.assigneeName);
+		fetchSettings()
+			.then((settings) => {
+				if (!ignore) setMembers(settings.members.map(toMember));
 			})
 			.catch(() => {
-				if (!ignore) setHostName(null);
+				if (ignore) return;
+				setMembers([]);
+				presentToast({
+					message: "メンバーの読み込みに失敗しました",
+					duration: 2500,
+					color: "danger",
+				});
 			});
 		// 「人を選んでセット」は、最初は自分を選んでおく（もう誰かを選んでいたら、そのまま）
 		fetchMe()
@@ -92,29 +103,30 @@ const HostHandOverSheet = ({
 		return () => {
 			ignore = true;
 		};
-	}, [isOpen]);
+	}, [isOpen, presentToast]);
 
+	const homeMembers = members ?? [];
 	// 「順番」に入っている人（その並びのまま。もうホームにいない人は飛ばす）
 	const rotation = order.flatMap((id) => {
-		const member = members.find((m) => m.memberId === id);
+		const member = homeMembers.find((m) => m.memberId === id);
 		return member ? [member] : [];
 	});
 	// 出す並び：「順番」の人を先に、入っていない人はそのあとにホームの並びで足す
 	const orderedMembers = [
 		...rotation,
-		...members.filter((m) => !order.includes(m.memberId)),
+		...homeMembers.filter((m) => !order.includes(m.memberId)),
 	];
 
-	// 次の人：今の司会が「順番」に入っていれば、その並びで次の人（最後の人の次は最初の人）
-	// 入っていない・「順番」に誰もいないときは、ホームの並びで次の人（今の司会がわからないときは最初の人）
+	// 次の人：今の担当が「順番」に入っていれば、その並びで次の人（最後の人の次は最初の人）
+	// 入っていない・「順番」に誰もいないときは、ホームの並びで次の人（今の担当がいなければ最初の人）
 	const nextIn = (list: Member[]) => {
 		if (list.length === 0) return undefined;
-		const index = list.findIndex((m) => m.name === hostName);
+		const index = list.findIndex((m) => m.name === currentName);
 		return list[(index + 1) % list.length]; // 見つからない（-1）ときは 0 になる
 	};
-	const nextMember = rotation.some((m) => m.name === hostName)
+	const nextMember = rotation.some((m) => m.name === currentName)
 		? nextIn(rotation)
-		: nextIn(members);
+		: nextIn(homeMembers);
 
 	// 渡す人の ID（決まっていないときは null）
 	const targetId =
@@ -123,33 +135,15 @@ const HostHandOverSheet = ({
 			: choice === "self"
 				? myId
 				: pickedId;
-	// 「決定」を押せるか（今の司会・自分を確認中、人を選んでいない、保存中は押せない）
-	const canDecide = !isSaving && hostName !== undefined && targetId !== null;
+	// 「決定」を押せるか（メンバーを確認中、人を選んでいない、保存中は押せない）
+	const canDecide = !isSaving && members !== null && targetId !== null;
 
 	const decide = async () => {
 		if (targetId === null) return;
-		// もうその人が司会なら、変えずに終わる（「自分のまま」で、自分が司会のときなど）
-		const target = members.find((m) => m.memberId === targetId);
-		if (target && target.name === hostName) {
-			onDone();
-			return;
-		}
+		const target = homeMembers.find((m) => m.memberId === targetId);
 		setIsSaving(true);
 		try {
-			const result = await handOverHost(targetId);
-			presentToast({
-				message: `次の司会を${result.assigneeName}にしました`,
-				duration: 2000,
-				color: "success",
-			});
-			onDone();
-		} catch (e) {
-			presentToast({
-				message:
-					e instanceof Error ? e.message : "司会担当の変更に失敗しました",
-				duration: 2500,
-				color: "danger",
-			});
+			await onDecide(targetId, target?.name === currentName);
 		} finally {
 			setIsSaving(false);
 		}
@@ -163,14 +157,9 @@ const HostHandOverSheet = ({
 			icon={people}
 			message={
 				<>
-					次の司会担当をどうしますか？
+					次の{dutyName}担当をどうしますか？
 					<span className={styles.current}>
-						今の司会：
-						{hostName === undefined ? (
-							<IonSpinner name="dots" className={styles.spinner} />
-						) : (
-							(hostName ?? "未定")
-						)}
+						今の{dutyName}：{currentName ?? "未定"}
 					</span>
 				</>
 			}
@@ -187,8 +176,10 @@ const HostHandOverSheet = ({
 						>
 							<span className={styles.optionText}>
 								自分の次の人にセット
-								{hostName !== undefined && nextMember && (
-									<MemberName member={nextMember} />
+								{members === null ? (
+									<IonSpinner name="dots" className={styles.spinner} />
+								) : (
+									nextMember && <MemberName member={nextMember} />
 								)}
 							</span>
 						</IonRadio>
@@ -209,17 +200,18 @@ const HostHandOverSheet = ({
 					</IonRadioGroup>
 
 					{choice === "pick" && (
-						// 担当の順番に矢印でつないで並べる。タップした人が次の司会（大きく・緑の枠になる）
+						// 担当の順番に矢印でつないで並べる。タップした人が次の担当（大きく・緑の枠になる）
 						<div className={styles.memberList}>
 							<p className={styles.memberHint}>
-								次の司会にする人をタップしてください
+								次の{dutyName}にする人をタップしてください
 							</p>
 							<MemberChainPicker
 								members={orderedMembers}
 								selectedId={pickedId}
-								currentName={hostName}
+								currentName={currentName}
+								currentTag={`今の${dutyName}`}
 								myId={myId}
-								label="次の司会"
+								label={`次の${dutyName}`}
 								onSelect={setPickedId}
 							/>
 						</div>
@@ -228,13 +220,13 @@ const HostHandOverSheet = ({
 			}
 		>
 			<IonButton disabled={!canDecide} onClick={decide}>
-				{isSaving ? <IonSpinner name="dots" /> : "決定して終わる"}
+				{isSaving ? <IonSpinner name="dots" /> : decideLabel}
 			</IonButton>
 			<IonButton fill="outline" color="medium" onClick={onClose}>
-				原稿に戻る
+				{backLabel}
 			</IonButton>
 		</BottomSheet>
 	);
 };
 
-export default HostHandOverSheet;
+export default HandOverSheet;
