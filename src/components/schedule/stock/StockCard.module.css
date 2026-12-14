@@ -52,11 +52,13 @@
 	color: var(--ion-color-medium-shade, #555555);
 }
 
+/* 返答の箱（上の段：アイコンと「by 名前」、下の段：メッセージ） */
 .replyCard {
 	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 6px 12px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 6px 12px 8px;
 	border: 2px solid var(--app-border-dark);
 	border-radius: 6px;
 	background: var(--app-header-background);
@@ -64,6 +66,20 @@
 	color: var(--ion-text-color, #222222);
 }
 
+.replyFrom {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.replyBy {
+	font-size: 13px;
+	color: var(--ion-color-medium-shade, #555555);
+}
+
 .replyMessage {
+	margin: 0;
 	font-weight: 700;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }

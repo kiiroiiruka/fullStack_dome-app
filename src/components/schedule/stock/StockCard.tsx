@@ -85,7 +85,8 @@ const StockCard = ({
 				{item.isNew && !task && <NewBadge />}
 			</div>
 
-			{/* 担当している人の返答（右に寄せて、矢印で返答だとわかるようにする） */}
+			{/* 担当している人の返答（右に寄せて、矢印で返答だとわかるようにする）
+			    上の段にアイコンと「by 名前」、下の段にメッセージの2段にする */}
 			{assignee && !task && (
 				<div className={styles.reply}>
 					<IonIcon
@@ -95,15 +96,15 @@ const StockCard = ({
 					/>
 					<span className={styles.replyLabel}>返答</span>
 					<div className={styles.replyCard}>
-						<MemberAvatar
-							name={assignee.name}
-							iconUrl={assignee.iconUrl}
-							size="xsmall"
-						/>
-						<span>
-							<strong>{assignee.name}</strong> から
-						</span>
-						<span className={styles.replyMessage}>{item.assigneeMessage}</span>
+						<div className={styles.replyFrom}>
+							<MemberAvatar
+								name={assignee.name}
+								iconUrl={assignee.iconUrl}
+								size="xsmall"
+							/>
+							<span className={styles.replyBy}>by {assignee.name}</span>
+						</div>
+						<p className={styles.replyMessage}>{item.assigneeMessage}</p>
 					</div>
 				</div>
 			)}
