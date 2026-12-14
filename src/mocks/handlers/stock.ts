@@ -101,7 +101,7 @@ export const stockHandlers = [
 		return HttpResponse.json(toItem(db, record));
 	}),
 
-	// 担当をやめる（自分が担当のときだけ）
+	// 担当を解除する（自分が担当のときだけ）
 	http.delete("/api/stock/:id/assignee", async ({ params }) => {
 		await delay(400);
 		const db = readDb();

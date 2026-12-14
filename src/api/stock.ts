@@ -53,7 +53,7 @@ export const takeStockItem = async (
 	);
 
 /**
- * 担当をやめる（自分が担当のときだけ）
+ * 担当を解除する（自分が担当のときだけ）
  * DELETE /api/stock/{id}/assignee
  */
 export const releaseStockItem = async (id: string): Promise<StockItem> =>
@@ -61,7 +61,7 @@ export const releaseStockItem = async (id: string): Promise<StockItem> =>
 		"DELETE",
 		`/api/stock/${encodeURIComponent(id)}/assignee`,
 		undefined,
-		"担当をやめられませんでした",
+		"担当を解除できませんでした",
 	);
 
 /**

@@ -1,5 +1,5 @@
 //足りないもの1件分のカード（書いた人・何が足りないか・ボタン）
-// ボタンは、担当がいなければ「担当する」、自分が担当なら「担当をやめる」、
+// ボタンは、担当がいなければ「担当する」、自分が担当なら「担当しない」、
 // ほかの人が担当なら押せない「担当する」。担当がいれば、カードの下に「〇〇から 一言」を出す（一言は担当するときに書く）
 // 「担当中のタスク」では、ボタンを「補充した」にする（task）
 // ボタンは押しやすいよう、カードの右側に大きめの正方形で出す。「新着」の印は、その右上の角に少し重ねて出す
@@ -24,7 +24,7 @@ type Props = {
 	isBusy: boolean; // 通信中（ボタンを押せないようにする）
 	task?: boolean; // 「担当中のタスク」に出すか（ボタンを「補充した」にし、返答は出さない）
 	onTake: (item: StockItem) => void; // 「担当する」を押したとき
-	onRelease: (item: StockItem) => void; // 「担当をやめる」を押したとき
+	onRelease: (item: StockItem) => void; // 「担当しない」を押したとき
 	onComplete: (item: StockItem) => void; // 「補充した」を押したとき
 };
 
@@ -50,7 +50,7 @@ const StockCard = ({
 	) : item.isMine ? (
 		<SquareButton
 			icon={closeCircle}
-			label="担当をやめる"
+			label="担当しない"
 			color="danger"
 			disabled={isBusy}
 			onClick={() => onRelease(item)}

@@ -88,18 +88,23 @@ const Stock = () => {
 	const take = (item: StockItem, message: string) =>
 		update(item, () => takeStockItem(item.id, message), "担当しました");
 
-	// 担当をやめるときは、押しまちがいでないか確かめる
+	// 「担当しない」のときは、押しまちがいでないか確かめる
+	// 補充し終わったときに押してしまわないように、そのときは「補充した」を押すことも知らせる
 	const release = (item: StockItem) =>
 		presentAlert({
-			header: "担当をやめますか？",
-			message: `「${item.message}」の担当をやめます`,
+			header: "担当しないにしますか？",
+			message: `「${item.message}」の担当から外れて、ほかの人が担当できるようにします。もし補充が完了している場合は、このページの下にある「担当中のタスク」の「補充した」ボタンを押してください`,
 			buttons: [
-				{ text: "やめない", role: "cancel" },
+				{ text: "担当を続ける", role: "cancel" },
 				{
-					text: "担当をやめる",
+					text: "担当しない",
 					role: "destructive",
 					handler: () => {
-						update(item, () => releaseStockItem(item.id), "担当をやめました");
+						update(
+							item,
+							() => releaseStockItem(item.id),
+							"担当しないにしました",
+						);
 					},
 				},
 			],
