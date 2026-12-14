@@ -1,10 +1,54 @@
+/* 真ん中に丸いアイコン、その下に「写真を変更」 */
 .picker {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 16px;
+	gap: 8px;
 }
 
-.picker ion-button {
-	margin: 0;
+/* アイコンのボタン（ボタンの見た目を消す。右下のカメラの印の位置の基準） */
+.avatarButton {
+	position: relative;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	cursor: pointer;
+}
+
+/* 右下のカメラの印（緑の丸に白いカメラ） */
+.cameraBadge {
+	position: absolute;
+	right: 0;
+	bottom: 2px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 3px solid #ffffff;
+	border-radius: 50%;
+	background: var(--ion-color-success, #2dd36f);
+	font-size: 17px;
+	color: #ffffff;
+	box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+}
+
+/* 「写真を変更」の文字のボタン */
+.changeText {
+	padding: 4px 8px;
+	border: none;
+	background: none;
+	font: inherit;
+	font-size: 14px;
 	font-weight: 700;
+	color: var(--ion-color-success-shade, #28ba62);
+	cursor: pointer;
+}
+
+/* キーボードで選んでいるとき */
+.avatarButton:focus-visible,
+.changeText:focus-visible {
+	outline: 2px solid var(--ion-color-primary);
+	outline-offset: 2px;
 }

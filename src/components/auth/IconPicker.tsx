@@ -1,6 +1,8 @@
-//アイコンを選ぶ（丸いアイコンと「変更する」ボタン。押すと端末の写真を選べる）
+//アイコンを選ぶ（真ん中に丸いアイコン、右下にカメラの印、下に「写真を変更」。どちらを押しても端末の写真を選べる）
+// アカウント作成・ホーム作成・個人アカウントの編集で使う
 // 選んだ写真は小さくしてから渡す（送る量を減らすため）
-import { IonButton, useIonToast } from "@ionic/react";
+import { IonIcon, useIonToast } from "@ionic/react";
+import { camera } from "ionicons/icons";
 import { useRef } from "react";
 import MemberAvatar from "@/components/avatar/MemberAvatar"; //丸いアイコン
 import { resizeImage } from "@/utils/image"; //画像を小さくする
@@ -35,14 +37,25 @@ const IconPicker = ({ name, iconUrl, onChange }: Props) => {
 
 	return (
 		<div className={styles.picker}>
-			<MemberAvatar name={name} iconUrl={iconUrl} size="large" />
-			<IonButton
-				color="success"
-				size="small"
+			{/* アイコンそのものも押せる（右下のカメラの印で、押すと写真を選べるとわかるようにする） */}
+			<button
+				type="button"
+				className={styles.avatarButton}
+				aria-label="アイコンの写真を変更"
 				onClick={() => inputRef.current?.click()}
 			>
-				変更する
-			</IonButton>
+				<MemberAvatar name={name} iconUrl={iconUrl} size="large" />
+				<span className={styles.cameraBadge} aria-hidden="true">
+					<IonIcon icon={camera} />
+				</span>
+			</button>
+			<button
+				type="button"
+				className={styles.changeText}
+				onClick={() => inputRef.current?.click()}
+			>
+				写真を変更
+			</button>
 			<input
 				ref={inputRef}
 				type="file"
