@@ -32,18 +32,35 @@
 	font-weight: 700;
 }
 
-/* まだ入力していないとき：点線の箱 */
+/* まだ入力していないとき：点線の箱（案内と「予定を入力する」ボタン） */
 .empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding: 18px 16px;
+	border: 2px dashed #bbbbbb;
+	border-radius: 6px;
+}
+
+.emptyText {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
 	margin: 0;
-	padding: 18px 8px;
-	border: 2px dashed #bbbbbb;
-	border-radius: 6px;
 	color: var(--ion-color-medium-shade, #555555);
 	font-size: 14px;
+}
+
+/* 「予定を入力する」：押しやすいように大きく、横に広くする */
+.enter {
+	width: 100%;
+	max-width: 280px;
+	height: 48px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
 }
 
 /* 「未」の赤い丸（スケホの上のメニューの印と同じ見た目） */

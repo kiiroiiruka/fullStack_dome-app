@@ -1,6 +1,8 @@
 //自分の今日／明日のスケホの箱（自分のスケホの画面で使う）
-// 見出し（「今日の予定」と日付）と「編集する」ボタン、その下に1日の帯。まだ入力していなければ、その案内を出す
-import { IonButton } from "@ionic/react";
+// 見出し（「今日の予定」と日付）と「編集する」ボタン、その下に1日の帯
+// まだ入力していなければ、点線の箱に案内と大きい「予定を入力する」ボタンを出す（右上の「編集する」は出さない）
+import { IonButton, IonIcon } from "@ionic/react";
+import { create } from "ionicons/icons";
 import type { MyDaySchedule, ScheduleDay } from "@/api/schedule"; //自分のスケホの型
 import DaySchedule from "@/components/schedule/common/DaySchedule"; //1日のスケジュール
 import styles from "./MyDayCard.module.css";
@@ -27,6 +29,7 @@ const formatDate = (dateKey: string) => {
 
 //関数
 const MyDayCard = ({ day, schedule, now }: Props) => {
+	const editPath = `/tabs/schedule/mine/${day}`; // 入力・編集の画面
 	return (
 		<section className={styles.card}>
 			<div className={styles.header}>
@@ -34,13 +37,11 @@ const MyDayCard = ({ day, schedule, now }: Props) => {
 					{LABELS[day]}
 					<span className={styles.date}>{formatDate(schedule.date)}</span>
 				</h2>
-				<IonButton
-					size="small"
-					className={styles.edit}
-					routerLink={`/tabs/schedule/mine/${day}`}
-				>
-					{schedule.isEntered ? "編集する" : "入力する"}
-				</IonButton>
+				{schedule.isEntered && (
+					<IonButton size="small" className={styles.edit} routerLink={editPath}>
+						編集する
+					</IonButton>
+				)}
 			</div>
 			{schedule.isEntered ? (
 				<DaySchedule
@@ -50,11 +51,17 @@ const MyDayCard = ({ day, schedule, now }: Props) => {
 					showList={false}
 				/>
 			) : (
-				// まだ入力していないとき
-				<p className={styles.empty}>
-					<span className={styles.mark}>未</span>
-					まだ入力していません
-				</p>
+				// まだ入力していないとき：案内のすぐ下に、押しやすい大きいボタンを出す
+				<div className={styles.empty}>
+					<p className={styles.emptyText}>
+						<span className={styles.mark}>未</span>
+						まだ入力していません
+					</p>
+					<IonButton className={styles.enter} routerLink={editPath}>
+						<IonIcon slot="start" icon={create} aria-hidden="true" />
+						予定を入力する
+					</IonButton>
+				</div>
 			)}
 		</section>
 	);
