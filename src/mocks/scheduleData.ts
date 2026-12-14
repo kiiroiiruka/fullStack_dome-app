@@ -11,7 +11,6 @@ export const memberSchedules: MemberSchedule[] = [
 		iconUrl: null,
 		hasDinner: false,
 		isNew: true,
-		isEdited: false,
 		events: [
 			{ start: "00:00", title: "睡眠" },
 			{ start: "06:30", title: "訓読会" },
@@ -29,7 +28,6 @@ export const memberSchedules: MemberSchedule[] = [
 		iconUrl: null,
 		hasDinner: true,
 		isNew: false,
-		isEdited: false,
 		events: [
 			{ start: "00:00", title: "睡眠" },
 			{ start: "07:00", title: "朝の散歩" },
@@ -46,7 +44,6 @@ export const memberSchedules: MemberSchedule[] = [
 		iconUrl: null,
 		hasDinner: true,
 		isNew: false,
-		isEdited: true,
 		events: [
 			{ start: "00:00", title: "睡眠" },
 			{ start: "06:30", title: "訓読会" },
@@ -63,7 +60,6 @@ export const memberSchedules: MemberSchedule[] = [
 		iconUrl: null,
 		hasDinner: true,
 		isNew: false,
-		isEdited: false,
 		events: [
 			{ start: "00:00", title: "睡眠" },
 			{ start: "06:30", title: "訓読会" },
@@ -79,7 +75,6 @@ export const memberSchedules: MemberSchedule[] = [
 		iconUrl: null,
 		hasDinner: false,
 		isNew: false,
-		isEdited: true,
 		events: [
 			{ start: "00:00", title: "睡眠" },
 			{ start: "08:30", title: "仕事" },

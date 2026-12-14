@@ -64,7 +64,6 @@ const todayMembers = (db: MockDb): MemberSchedule[] => {
 			iconUrl: null,
 			hasDinner: mine.hasDinner,
 			isNew: false, // 自分の予定は、自分にとって新着ではない
-			isEdited: false,
 			events: mine.events,
 		},
 	];

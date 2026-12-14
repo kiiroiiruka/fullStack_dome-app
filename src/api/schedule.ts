@@ -21,7 +21,6 @@ export type MemberSchedule = {
 	iconUrl: string | null; // アイコン画像の URL（なければ null。仮のアイコンを出す）
 	hasDinner: boolean; // 寮で夕飯を食べるかどうか（食当が人数を把握するのに使う）
 	isNew: boolean; // 今日の予定が新しく登録・変更されて、自分がまだ見ていないかどうか（「新着」の印。見たかどうかは人ごとにバックエンドが覚える）
-	isEdited: boolean; // 今日の予定が当日に一部変更されたかどうか（「※一部編集」の印）
 	events: ScheduleEvent[]; // 今日の予定（時刻の早い順）
 };
 

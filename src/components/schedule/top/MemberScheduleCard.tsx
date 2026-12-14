@@ -52,9 +52,6 @@ const MemberScheduleCard = ({ member, now }: Props) => {
 							className={`${styles.top} ${member.isNew ? styles.withNew : ""}`}
 						>
 							<span className={styles.name}>{member.name}</span>
-							{member.isEdited && (
-								<span className={styles.edited}>※一部編集</span>
-							)}
 							<span className={styles.spacer} />
 							<DinnerBadge hasDinner={member.hasDinner} />
 						</div>
