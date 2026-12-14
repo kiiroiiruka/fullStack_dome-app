@@ -52,6 +52,5 @@
 | `TemplateSection`      | 見出し付きのまとまり（右にスイッチ、下に説明も出せる） | 司会テンプレ・担当テンプレ |
 | `AssignmentRuleEditor` | 担当順序（曜日・順番・カレンダー）                     | 司会テンプレ・担当テンプレ |
 | `MemberPickSheet`      | メンバーを選ぶシート                                   | 担当順序                   |
-| `ManuscriptEditor`     | 原稿の項目の一覧（追加・編集・削除・並べ替え）         | 司会テンプレ               |
-| `SectionEditSheet`     | 原稿の項目を編集するシート                             | 原稿                       |
-| `WorkImagesEditor`     | 作業内容の画像（追加・説明・並べ替え・削除）           | 担当テンプレ               |
+| `ManuscriptEditor`     | 原稿の項目の一覧（追加・編集・削除・並べ替え）         | 司会テンプレ・担当テンプレ |
+| `SectionEditSheet`     | 原稿の項目を編集するシート（名前・文・画像・タイマー） | 原稿                       |

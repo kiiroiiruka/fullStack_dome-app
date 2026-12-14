@@ -5,15 +5,8 @@
 // 変えられるのは代表者だけ（ほかの人が保存しようとすると 403 が返る）。
 import type { AssignmentRule } from "./assignment";
 import { getJson, sendJson } from "./client";
+import type { ManuscriptSection } from "./manuscript";
 import type { Member } from "./member";
-
-// 原稿の項目1つ分（黙祷・家庭盟誓など）
-export type ManuscriptSection = {
-	id: string;
-	title: string; // 項目の名前
-	body: string; // 司会が読む文
-	timers?: number[]; // この項目で使うタイマー（分。例：[1, 3]。会の画面で項目の下にボタンが出る）
-};
 
 // 司会テンプレ1つ分
 export type HostTemplate = {
@@ -21,7 +14,7 @@ export type HostTemplate = {
 	title: string; // テンプレの名前（訓読会・祈祷会・自分で付けた名前）
 	isBuiltIn: boolean; // 最初からあるテンプレか（名前を変えられない・削除できない）
 	rule: AssignmentRule;
-	sections: ManuscriptSection[];
+	sections: ManuscriptSection[]; // 原稿（項目の型は担当テンプレの作業内容と同じ）
 	shareManuscript: boolean; // 会の最中に通信を申し込んだメンバーにも、原稿を見せるか
 };
 
@@ -31,13 +24,8 @@ export type HostTemplateChanges = Pick<
 	"title" | "rule" | "sections" | "shareManuscript"
 >;
 
-// 原稿の項目の名前・文の最大の長さ
-export const MAX_SECTION_TITLE_LENGTH = 20;
-export const MAX_SECTION_BODY_LENGTH = 1000;
+// テンプレの名前の最大の長さ（原稿の項目の上限は manuscript.ts）
 export const MAX_TEMPLATE_TITLE_LENGTH = 15;
-// 1つの項目に付けられるタイマーの数と、1つのタイマーの最大の分
-export const MAX_SECTION_TIMERS = 3;
-export const MAX_TIMER_MINUTES = 60;
 
 /**
  * 司会テンプレ1つ分と、担当にできるホームのメンバーを取得する

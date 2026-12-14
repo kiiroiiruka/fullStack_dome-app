@@ -3,6 +3,7 @@
 // ここでは本物のバックエンドと同じように fetch で通信する。
 // バックエンドができるまでは、MSW（src/mocks/）が通信を途中で受け止めて、仮の返事を返している。
 // バックエンドができたら MSW を止めるだけで、このファイルはそのまま使える。
+import type { ManuscriptSection } from "./manuscript";
 
 // 担当の種類（食当・司会）。米茶ポレなどは「その他の担当」（ExtraDuty）
 export type DutyKind = "meal" | "host";
@@ -206,23 +207,20 @@ export const fetchDutyScheduleEditor = async (
 	return ((await response.json()) as { editorName: string | null }).editorName;
 };
 
-// 作業内容の画像1枚分
-export type WorkImage = {
-	id: string;
-	url: string; // 画像の場所（本物のバックエンドでは、サーバーにある画像の URL）
-	caption: string; // 画像の説明（画像の下に出す。読み上げにも使う）
-};
-
 /**
- * その他の担当の作業内容を取得する（「作業内容を見る」の画面に出す、担当の名前と画像）
+ * その他の担当の作業内容を取得する（「作業内容を見る」の画面に出す、担当の名前と項目）
  * GET /api/duties/extra/{id}/work-guide
+ * 項目の形は、司会の原稿と同じ（名前・文・画像・タイマー）
  */
 export const fetchWorkGuide = async (
 	id: string,
-): Promise<{ title: string; images: WorkImage[] }> => {
+): Promise<{ title: string; sections: ManuscriptSection[] }> => {
 	const response = await fetch(
 		`/api/duties/extra/${encodeURIComponent(id)}/work-guide`,
 	);
 	if (!response.ok) throw new Error("作業内容の取得に失敗しました");
-	return (await response.json()) as { title: string; images: WorkImage[] };
+	return (await response.json()) as {
+		title: string;
+		sections: ManuscriptSection[];
+	};
 };

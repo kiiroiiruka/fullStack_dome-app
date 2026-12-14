@@ -315,20 +315,14 @@
 	color: var(--ion-text-color, #222222);
 }
 
-/* 作業内容の画像の一覧（左に小さな画像、右に説明と並べ替え・削除） */
-.workImages {
+/* 項目を編集するシートの画像（左に小さな画像、右に「画像を消す」） */
+.sectionImageRow {
 	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-.workImage {
-	display: flex;
+	align-items: center;
 	gap: 10px;
-	align-items: flex-start;
 }
 
-.workThumb {
+.sectionThumb {
 	flex-shrink: 0;
 	width: 96px;
 	height: 96px;
@@ -338,14 +332,28 @@
 	background: #ffffff;
 }
 
-.workImageBody {
-	flex: 1;
-	min-width: 0;
+/* シートの中のボタンは横幅いっぱいになるので、文字の幅にする */
+.field .sectionImageRow ion-button.inlineButton {
+	flex: 0 0 auto;
+	width: auto;
+	margin: 0;
 }
 
-/* 原稿の項目の名前の下に出す、タイマーの分 */
+/* 原稿の設定で、開いた項目に出す画像 */
+.stepImage {
+	display: block;
+	max-width: 100%;
+	max-height: 200px;
+	margin-top: 6px;
+	border: 1px solid #dddddd;
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+/* 原稿の項目の名前の下に出す、タイマーの分と画像の有無 */
 .stepTimers {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px;
 	margin: -4px 0 2px;

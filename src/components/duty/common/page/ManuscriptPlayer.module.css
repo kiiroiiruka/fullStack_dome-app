@@ -1,4 +1,4 @@
-/* 司会がする会のページ */
+/* 原稿を「次へ」で1項目ずつ出していく画面（司会がする会・その他の担当の作業内容） */
 
 .empty {
 	margin: 24px 0;
@@ -59,7 +59,7 @@
 	color: var(--ion-text-color, #222222);
 }
 
-/* 司会が読む文（黄色い箱。改行はそのまま出す） */
+/* 文（司会が読む文・作業の説明。黄色い箱。改行はそのまま出す） */
 .stepBody {
 	margin: 6px 0 0;
 	padding: 12px 14px;
@@ -70,6 +70,16 @@
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	color: var(--ion-text-color, #222222);
+}
+
+/* 項目の画像（画面の横幅に合わせて、縦横の比率はそのまま） */
+.stepImage {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 8px;
+	border: 1px solid var(--ion-color-step-150, #e0e0e0);
+	border-radius: 12px;
 }
 
 .spacer {

@@ -7,23 +7,19 @@ import type { AssignmentRule } from "@/api/assignment";
 import {
 	type DutyTemplate,
 	type DutyTemplateChanges,
-	MAX_CAPTION_LENGTH,
 	MAX_DUTY_TITLE_LENGTH,
-	MAX_WORK_IMAGES,
 } from "@/api/dutyTemplate";
 import { toMember } from "@/api/member";
 import { toDateKey } from "@/utils/time";
-import { type MockDb, readDb, writeDb } from "../db";
+import { type MockDb, readDb } from "../db";
 import {
 	errorJson,
 	forbidUnlessRepresentative,
 	isRepresentative,
 	readBody,
+	saveOrFail,
 } from "../utils";
-import { isRule } from "./hostTemplate";
-
-// 1枚の画像の大きさの上限（文字数。端末で小さくしてから送るので、ふつうは超えない）
-const MAX_IMAGE_URL_LENGTH = 400_000;
+import { isRule, isSections, SECTIONS_ERROR, toSections } from "./hostTemplate";
 
 // 今日の担当者のメンバー ID（担当順序から決める。誰もいなければ空）
 // - 曜日：今日の曜日に選ばれている人
@@ -80,24 +76,8 @@ const checkChanges = (
 	if (!isRule(body.rule, memberIds)) {
 		return errorJson("担当順序が正しくありません", 400);
 	}
-	const images = body.workImages;
-	if (
-		!Array.isArray(images) ||
-		images.length > MAX_WORK_IMAGES ||
-		!images.every(
-			(image) =>
-				typeof image?.id === "string" &&
-				typeof image.url === "string" &&
-				image.url !== "" &&
-				image.url.length <= MAX_IMAGE_URL_LENGTH &&
-				typeof image.caption === "string" &&
-				image.caption.length <= MAX_CAPTION_LENGTH,
-		)
-	) {
-		return errorJson(
-			`作業内容の画像は${MAX_WORK_IMAGES}枚まで、説明は${MAX_CAPTION_LENGTH}文字までにしてください`,
-			400,
-		);
+	if (!isSections(body.sections)) {
+		return errorJson(SECTIONS_ERROR, 400);
 	}
 	if (typeof body.shared !== "boolean") {
 		return errorJson("共有の有無は true か false にしてください", 400);
@@ -105,26 +85,9 @@ const checkChanges = (
 	return {
 		title,
 		rule: body.rule,
-		workImages: images.map(({ id, url, caption }) => ({
-			id,
-			url,
-			caption: caption.trim(),
-		})),
+		sections: toSections(body.sections),
 		shared: body.shared,
 	};
-};
-
-// ローカルストレージに入りきらなかったとき（画像が大きすぎるとき）の返事
-const saveOrFail = (db: MockDb) => {
-	try {
-		writeDb(db);
-		return null;
-	} catch {
-		return errorJson(
-			"保存できる量を超えました。画像を減らしてください（仮のバックエンドの制限）",
-			413,
-		);
-	}
 };
 
 export const dutyTemplateHandlers = [

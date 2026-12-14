@@ -229,14 +229,14 @@ export const dutyHandlers = [
 	}),
 
 	// 最近つくった料理名を返す
-	// その他の担当の作業内容（担当テンプレの名前と画像）
+	// その他の担当の作業内容（担当テンプレの名前と項目）
 	http.get("/api/duties/extra/:id/work-guide", async ({ params }) => {
 		await delay(300);
 		const template = readDb().dutyTemplateDetails[String(params.id)];
 		if (!template) return errorJson("担当が見つかりません", 404);
 		return HttpResponse.json({
 			title: template.title,
-			images: template.workImages,
+			sections: template.sections,
 		});
 	}),
 	http.get("/api/meals/recent-dishes", async () => {

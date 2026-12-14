@@ -2,7 +2,7 @@
 import { HttpResponse } from "msw";
 import type { Member } from "@/api/member";
 import { toDateKey } from "@/utils/time";
-import type { MockDb } from "./db";
+import { type MockDb, writeDb } from "./db";
 import { memberSchedules } from "./scheduleData";
 
 // 自分のメンバー ID（ログインができるまでの仮）
@@ -21,6 +21,19 @@ export const forbidUnlessRepresentative = (db: MockDb) =>
 	isRepresentative(db)
 		? null
 		: errorJson("ホームの設定は代表者だけが変更できます", 403);
+
+// 仮のデータベースに書き込む。ローカルストレージに入りきらなかったとき（画像が大きすぎるとき）は、413 の返事を返す（書けたら null）
+export const saveOrFail = (db: MockDb) => {
+	try {
+		writeDb(db);
+		return null;
+	} catch {
+		return errorJson(
+			"保存できる量を超えました。画像を減らしてください（仮のバックエンドの制限）",
+			413,
+		);
+	}
+};
 
 // 送られてきた本文を読む（JSON でなければ null）
 export const readBody = async <T>(request: Request): Promise<Partial<T>> =>

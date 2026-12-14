@@ -1,22 +1,24 @@
-//その他の担当（米茶ポレなど）の作業内容のページ（「作業内容を見る」を押すと開く。作業内容の画像を並べて見せる）
+//その他の担当（米茶ポレなど）の作業内容のページ（「作業内容を見る」を押すと開く）
 // URL の ID（/tabs/duty/work/tea など）から、どの担当かを読み取る
-// 画像は設定ページの担当テンプレで登録したもの（米茶ポレは最初から assets の仮の画像が入っている）
+// 作業内容の項目（名前・説明・画像・タイマー）を、司会の会と同じように「次へ」で1つずつ出していく
+// 最後の項目で「終了」を押すと、担当ページに戻る
+import { useIonRouter } from "@ionic/react";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { fetchWorkGuide, type WorkImage } from "@/api/duty"; //担当に関する API
-import DutySubPage from "@/components/duty/common/page/DutySubPage"; //担当ページから開く画面の枠
-import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
-import styles from "./DutyWork.module.css";
+import { fetchWorkGuide } from "@/api/duty"; //担当に関する API
+import type { ManuscriptSection } from "@/api/manuscript"; //作業内容の項目の型
+import ManuscriptPlayer from "@/components/duty/common/page/ManuscriptPlayer"; //項目を1つずつ出す画面
 
 const DutyWork = () => {
 	const { templateId = "" } = useParams();
-	// 担当の名前と作業内容の画像（null：まだ読み込み中）
+	// 担当の名前と作業内容の項目（null：まだ読み込み中）
 	const [guide, setGuide] = useState<{
 		title: string;
-		images: WorkImage[];
+		sections: ManuscriptSection[];
 	} | null>(null);
 	// 読み込みに失敗したときのメッセージ
 	const [error, setError] = useState<string | null>(null);
+	const router = useIonRouter();
 
 	// 作業内容を取ってくる
 	const load = useCallback(async () => {
@@ -33,32 +35,21 @@ const DutyWork = () => {
 		load();
 	}, [load]);
 
+	// 「終了」：担当ページに戻る（URL を直接開いて、戻る先がないときは担当ページを開く）
+	const finish = () => {
+		if (router.canGoBack()) router.goBack();
+		else router.push("/tabs/duty", "back");
+	};
+
 	return (
-		<DutySubPage title={guide ? `${guide.title}の作業内容` : "作業内容"}>
-			{guide === null ? (
-				<LoadStatus error={error} onRetry={load} />
-			) : guide.images.length === 0 ? (
-				<p className={styles.empty}>作業内容はまだ登録されていません</p>
-			) : (
-				// 画像を上から順に並べる（画像の下に説明）
-				<div className={styles.list}>
-					{guide.images.map((image, index) => (
-						<figure key={image.id} className={styles.figure}>
-							<img
-								src={image.url}
-								alt={image.caption || `作業内容の画像 ${index + 1}`}
-								className={styles.image}
-							/>
-							{image.caption && (
-								<figcaption className={styles.caption}>
-									{image.caption}
-								</figcaption>
-							)}
-						</figure>
-					))}
-				</div>
-			)}
-		</DutySubPage>
+		<ManuscriptPlayer
+			title={guide ? `${guide.title}の作業内容` : "作業内容"}
+			sections={guide ? guide.sections : null}
+			error={error}
+			onRetry={load}
+			emptyMessage="作業内容はまだ登録されていません"
+			onFinish={finish}
+		/>
 	);
 };
 

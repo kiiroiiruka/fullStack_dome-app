@@ -483,9 +483,22 @@ const initialDb: MockDb = {
 				],
 				rotation: [MY_ID, "neko", "shirokuma", "tanuki", "pen"],
 			},
-			workImages: [
-				{ id: "w1", url: teaWork1, caption: "作業内容の画像 1（仮）" },
-				{ id: "w2", url: teaWork2, caption: "作業内容の画像 2（仮）" },
+			// 作業内容（司会の原稿と同じ形。画像は assets の仮の画像）
+			sections: [
+				{
+					id: "w1",
+					title: "手順1",
+					body: "作業内容の画像 1（仮）",
+					imageUrl: teaWork1,
+					timers: [],
+				},
+				{
+					id: "w2",
+					title: "手順2",
+					body: "作業内容の画像 2（仮）",
+					imageUrl: teaWork2,
+					timers: [],
+				},
 			],
 			shared: true,
 		},
@@ -516,7 +529,30 @@ const initialDb: MockDb = {
 export const readDb = (): MockDb => {
 	const saved = localStorage.getItem(STORAGE_KEY);
 	const db = structuredClone(initialDb);
-	return saved ? { ...db, ...(JSON.parse(saved) as Partial<MockDb>) } : db;
+	if (!saved) return db;
+	const merged = { ...db, ...(JSON.parse(saved) as Partial<MockDb>) };
+	// 前は作業内容を「画像と説明」の並び（workImages）で持っていた。今の形（項目の並び）に移す
+	for (const template of Object.values(merged.dutyTemplateDetails)) {
+		template.sections ??= toSectionsFromOldImages(template);
+		delete (template as { workImages?: unknown }).workImages;
+	}
+	return merged;
+};
+
+// 前の形の作業内容（画像と説明の並び）を、画像1枚ずつの項目にする（説明は項目の文にする）
+const toSectionsFromOldImages = (template: DutyTemplate) => {
+	const old = (
+		template as DutyTemplate & {
+			workImages?: { id: string; url: string; caption: string }[];
+		}
+	).workImages;
+	return (old ?? []).map((image, index) => ({
+		id: image.id,
+		title: `手順${index + 1}`,
+		body: image.caption,
+		imageUrl: image.url,
+		timers: [],
+	}));
 };
 
 // 仮のデータベースに書き込む

@@ -7,19 +7,24 @@ import type { AssignmentRule } from "@/api/assignment";
 import {
 	type HostTemplate,
 	type HostTemplateChanges,
+	MAX_TEMPLATE_TITLE_LENGTH,
+} from "@/api/hostTemplate";
+import {
+	MAX_IMAGE_URL_LENGTH,
 	MAX_SECTION_BODY_LENGTH,
 	MAX_SECTION_TIMERS,
 	MAX_SECTION_TITLE_LENGTH,
-	MAX_TEMPLATE_TITLE_LENGTH,
 	MAX_TIMER_MINUTES,
-} from "@/api/hostTemplate";
+	type ManuscriptSection,
+} from "@/api/manuscript";
 import { toMember } from "@/api/member";
-import { type MockDb, readDb, writeDb } from "../db";
+import { type MockDb, readDb } from "../db";
 import {
 	errorJson,
 	forbidUnlessRepresentative,
 	isRepresentative,
 	readBody,
+	saveOrFail,
 } from "../utils";
 
 const MODES: AssignmentRule["mode"][] = ["weekday", "rotation", "calendar"];
@@ -55,8 +60,8 @@ export const isRule = (
 	);
 };
 
-// 送られてきた原稿の項目が正しいか
-const isSections = (value: unknown): value is HostTemplate["sections"] =>
+// 送られてきた原稿の項目が正しいか（司会の原稿と、担当テンプレの作業内容で使う）
+export const isSections = (value: unknown): value is ManuscriptSection[] =>
 	Array.isArray(value) &&
 	value.every(
 		(section) =>
@@ -66,8 +71,32 @@ const isSections = (value: unknown): value is HostTemplate["sections"] =>
 			section.title.length <= MAX_SECTION_TITLE_LENGTH &&
 			typeof section.body === "string" &&
 			section.body.length <= MAX_SECTION_BODY_LENGTH &&
+			isImageUrl(section.imageUrl) &&
 			isTimers(section.timers),
 	);
+
+// 送られてきた画像が正しいか（なくてもいい。あるときは大きすぎないこと）
+const isImageUrl = (value: unknown) =>
+	value === undefined ||
+	value === null ||
+	(typeof value === "string" &&
+		value !== "" &&
+		value.length <= MAX_IMAGE_URL_LENGTH);
+
+// 送られてきた原稿の項目を整える（名前の前後の空白を消し、画像・タイマーがなければ空にする）
+export const toSections = (
+	sections: ManuscriptSection[],
+): ManuscriptSection[] =>
+	sections.map(({ id, title, body, imageUrl, timers }) => ({
+		id,
+		title: title.trim(),
+		body,
+		imageUrl: imageUrl ?? null,
+		timers: timers ?? [],
+	}));
+
+// 原稿の項目が正しくないときのメッセージ
+export const SECTIONS_ERROR = `項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字、画像を1枚、タイマーを1〜${MAX_TIMER_MINUTES}分で${MAX_SECTION_TIMERS}つまでにしてください`;
 
 // 送られてきたタイマーが正しいか（なくてもいい。1〜60 分の整数を3つまで）
 const isTimers = (value: unknown) =>
@@ -93,10 +122,7 @@ const checkChanges = (
 		return errorJson("担当順序が正しくありません", 400);
 	}
 	if (!isSections(body.sections)) {
-		return errorJson(
-			`原稿の項目は、名前を1〜${MAX_SECTION_TITLE_LENGTH}文字、文を${MAX_SECTION_BODY_LENGTH}文字、タイマーを1〜${MAX_TIMER_MINUTES}分で${MAX_SECTION_TIMERS}つまでにしてください`,
-			400,
-		);
+		return errorJson(SECTIONS_ERROR, 400);
 	}
 	if (typeof body.shareManuscript !== "boolean") {
 		return errorJson("原稿の共有は true か false にしてください", 400);
@@ -121,12 +147,7 @@ const checkChanges = (
 	return {
 		title,
 		rule: body.rule,
-		sections: body.sections.map(({ id, title, body, timers }) => ({
-			id,
-			title: title.trim(),
-			body,
-			timers: timers ?? [],
-		})),
+		sections: toSections(body.sections),
 		shareManuscript: body.shareManuscript,
 	};
 };
@@ -165,7 +186,8 @@ export const hostTemplateHandlers = [
 		};
 		db.hostTemplateDetails[template.id] = template;
 		db.settings.hostTemplates.push({ id: template.id, title: template.title });
-		writeDb(db);
+		const failed = saveOrFail(db);
+		if (failed) return failed;
 		return HttpResponse.json<HostTemplate>(template, { status: 201 });
 	}),
 
@@ -193,7 +215,8 @@ export const hostTemplateHandlers = [
 		template.rule = checked.rule;
 		template.sections = checked.sections;
 		template.shareManuscript = checked.shareManuscript;
-		writeDb(db);
+		const failed = saveOrFail(db);
+		if (failed) return failed;
 		return HttpResponse.json<HostTemplate>(template);
 	}),
 ];

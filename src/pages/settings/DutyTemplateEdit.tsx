@@ -1,5 +1,5 @@
 //担当テンプレの編集ページ（設定ページの「その他の担当」の編集ボタン・「その他の担当を作る」を押すと開く）
-// 名前・担当順序（誰がいつ担当か）・作業内容の画像・担当ページに出すか（共有の有無）を決める
+// 名前・担当順序（誰がいつ担当か）・作業内容（司会の原稿と同じ項目の並び）・担当ページに出すか（共有の有無）を決める
 // 変えた内容は、下の「確定する」を押すまで保存しない
 // URL が /tabs/settings/duty-template/new のときは、新しい担当テンプレを作る
 import { IonInput } from "@ionic/react";
@@ -15,10 +15,18 @@ import {
 } from "@/api/dutyTemplate"; //担当テンプレの API
 import InputBox from "@/components/form/InputBox"; //入力欄の枠
 import AssignmentRuleEditor from "@/components/settings/template/AssignmentRuleEditor"; //担当順序の設定
+import ManuscriptEditor from "@/components/settings/template/ManuscriptEditor"; //項目の並びの設定（司会の原稿と同じ部品）
+import type { SectionLabels } from "@/components/settings/template/SectionEditSheet"; //項目を編集するシートの言葉
 import TemplateEditPage from "@/components/settings/template/TemplateEditPage"; //テンプレの編集ページの枠
 import TemplateSection from "@/components/settings/template/TemplateSection"; //見出し付きのまとまり
-import WorkImagesEditor from "@/components/settings/template/WorkImagesEditor"; //作業内容の画像の設定
 import { NEW_TEMPLATE_ID, useTemplateEditor } from "@/hooks/useTemplateEditor"; //テンプレの編集の仕組み
+
+// 作業内容の項目を編集するシートの言葉（司会の原稿の「司会が読む文」の代わり）
+const WORK_LABELS: SectionLabels = {
+	titlePlaceholder: "例：お米を研ぐ",
+	body: "説明",
+	bodyPlaceholder: "例：お米を3合はかって、水が透明になるまで研ぎます。",
+};
 
 // 保存するときに送るもの（ID は送らない）
 const toChanges = ({ id: _, ...changes }: DutyTemplate): DutyTemplateChanges =>
@@ -35,7 +43,7 @@ const DutyTemplateEdit = () => {
 			id: NEW_TEMPLATE_ID,
 			title: "",
 			rule: emptyRule(members.map((m) => m.memberId)),
-			workImages: [],
+			sections: [],
 			shared: true,
 		}),
 		create: (draft) => createDutyTemplate(toChanges(draft)),
@@ -101,12 +109,13 @@ const DutyTemplateEdit = () => {
 
 					<TemplateSection
 						title="作業内容"
-						note="※カードの「作業内容を見る」を押すと、ここの画像が上から順に出ます"
+						note="※カードの「作業内容を見る」を押すと、ここの項目が「次へ」で1つずつ出ます（司会の原稿と同じ）"
 					>
-						<WorkImagesEditor
-							images={draft.workImages}
+						<ManuscriptEditor
+							sections={draft.sections}
+							labels={WORK_LABELS}
 							disabled={locked}
-							onChange={(workImages) => change({ workImages })}
+							onChange={(sections) => change({ sections })}
 						/>
 					</TemplateSection>
 				</>
