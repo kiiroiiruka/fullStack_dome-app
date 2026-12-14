@@ -365,6 +365,7 @@ const initialDb: MockDb = {
 			iconUrl: null,
 			role: "大宮ホーム（代表）",
 			gender: "男性",
+			birthday: "2001-04-01",
 			age: 25,
 			bio: "よろしくお願いします！",
 		},

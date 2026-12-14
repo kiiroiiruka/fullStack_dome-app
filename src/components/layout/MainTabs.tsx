@@ -25,6 +25,7 @@ import Schedule from "@/pages/schedule/Schedule"; //スケホページ
 import Stock from "@/pages/schedule/Stock"; //残りの在庫・材料のページ
 import DutyTemplateEdit from "@/pages/settings/DutyTemplateEdit"; //担当テンプレの編集ページ
 import HostTemplateEdit from "@/pages/settings/HostTemplateEdit"; //司会テンプレの編集ページ
+import ProfileEdit from "@/pages/settings/ProfileEdit"; //個人アカウントの編集ページ
 import Settings from "@/pages/settings/Settings"; //設定ページ
 import { pageTransition } from "@/utils/pageTransition"; //画面が切り替わるときの動き
 
@@ -76,6 +77,7 @@ const MainTabs = () => {
 				<Route path="schedule/going-out" element={<GoingOut />} />
 				<Route path="schedule/stock" element={<Stock />} />
 				<Route path="schedule/public" element={<PublicSchedule />} />
+				<Route path="settings/profile" element={<ProfileEdit />} />
 				<Route
 					path="settings/host-template/:templateId"
 					element={<HostTemplateEdit />}

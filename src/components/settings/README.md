@@ -19,13 +19,15 @@
 
 | 部品                   | 役割                                                   |
 | ---------------------- | ------------------------------------------------------ |
-| `ProfileCard`          | 個人アカウント設定                                     |
+| `ProfileCard`          | 個人アカウント設定（「編集する」で編集ページを開く）   |
 | `HomeSettings`         | ホームの設定（`home/` のまとまりを線で区切って並べる） |
 | `NotificationSettings` | 通知設定                                               |
 | `SettingGroup`         | 小見出しと中身のまとまり（中身は少し右から始める）     |
 | `TextFieldRow`         | 名前・入力欄・「変更」ボタンの行                       |
 | `ToggleRow`            | 名前と ON/OFF のスイッチの行                           |
 | `TemplateRow`          | テンプレ1つ分の行（編集・削除のボタン）                |
+
+個人アカウントの編集ページは `src/pages/settings/ProfileEdit.tsx`（URL：`/tabs/settings/profile`）です。アイコン・名前・性別・生年月日・自己紹介を変えて、`PUT /api/settings/profile` で保存します。アイコンを選ぶ部品（`components/auth/IconPicker`）は、アカウント作成の個人情報入力と同じものを使います。
 
 ## home/：ホームの設定のまとまり
 

@@ -1,5 +1,5 @@
 //個人アカウント設定（自分のアイコン・名前・ユーザー ID・役職・性別・年齢・自己紹介）
-// 「編集する」の画面はまだない（押すと「準備中」と出す）
+// 「編集する」を押すと、個人アカウントの編集ページ（pages/settings/ProfileEdit.tsx）を開く
 import { IonButton, IonIcon } from "@ionic/react";
 import { create } from "ionicons/icons";
 import type { Profile } from "@/api/settings"; //自分のアカウントの型

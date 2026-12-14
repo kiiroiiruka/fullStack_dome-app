@@ -1,7 +1,7 @@
 //設定ページ（個人アカウント設定・ホームの設定・通知設定）
 // 3つのまとまりは開いたり閉じたりできる（開け閉めは端末に覚えておく）
 // ホームの設定は代表者だけが変えられる（代表者ではない人には、見るだけにする）
-import { IonButton, IonIcon, useIonToast } from "@ionic/react";
+import { IonButton, IonIcon, useIonRouter, useIonToast } from "@ionic/react";
 import { logOutOutline } from "ionicons/icons";
 import { useCallback } from "react";
 import { logOut } from "@/api/auth"; //ログアウトの API
@@ -68,13 +68,9 @@ const Settings = () => {
 			}, "ログアウトしました"),
 		);
 
-	// まだない画面のボタンを押したとき
-	const showNotReady = () =>
-		presentToast({
-			message: "この画面は準備中です",
-			duration: 2000,
-			color: "medium",
-		});
+	// 「編集する」：個人アカウントの編集ページを開く
+	const router = useIonRouter();
+	const openProfileEdit = () => router.push("/tabs/settings/profile");
 
 	return (
 		<PageLayout title="設定">
@@ -87,7 +83,7 @@ const Settings = () => {
 						isOpen={isProfileOpen}
 						onOpenChange={setIsProfileOpen}
 					>
-						<ProfileCard profile={settings.profile} onEdit={showNotReady} />
+						<ProfileCard profile={settings.profile} onEdit={openProfileEdit} />
 					</FoldSection>
 					<FoldSection
 						title={`${settings.home.name}の設定`}

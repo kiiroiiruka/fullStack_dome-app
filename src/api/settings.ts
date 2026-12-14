@@ -2,6 +2,7 @@
 //
 // 設定ページは「個人アカウント設定」「ホームの設定」「通知設定」の3つに分かれる。
 // ホームの設定は、代表者だけが変更できる（canEditHome が false の人には、見るだけにする）。
+import type { Gender } from "./auth";
 import { getJson, sendJson } from "./client";
 
 // 代表権限（ホームの設定を誰が変えられるか）
@@ -18,9 +19,23 @@ export type Profile = {
 	iconUrl: string | null; // アイコン画像の URL（なければ null）
 	role: string; // 役職（例：大宮ホーム（代表））
 	gender: string; // 性別
-	age: number | null; // 年齢（入れていなければ null）
+	birthday: string | null; // 生年月日（「2000-04-01」。入れていなければ null。編集の画面で使う）
+	age: number | null; // 年齢（生年月日から出す。入れていなければ null）
 	bio: string; // 自己紹介
 };
+
+// 個人アカウントの編集で変えられるもの（ユーザー ID と役職は変えられない）
+export type ProfileChanges = {
+	name: string; // 空なら、ユーザー ID を名前にする
+	gender: Gender;
+	birthday: string | null;
+	iconUrl: string | null;
+	bio: string;
+};
+
+// 名前・自己紹介の最大の長さ
+export const MAX_PROFILE_NAME_LENGTH = 20;
+export const MAX_BIO_LENGTH = 100;
 
 // ホームのメンバー1人分
 export type HomeMember = {
@@ -82,6 +97,21 @@ export type HomeChanges = Partial<
  */
 export const fetchSettings = async (): Promise<Settings> =>
 	getJson("/api/settings", "設定の読み込みに失敗しました");
+
+/**
+ * 個人アカウントを変える（アイコン・名前・性別・生年月日・自己紹介）
+ * PUT /api/settings/profile
+ * 返事は、変わったあとの自分のアカウント
+ */
+export const updateProfile = async (
+	changes: ProfileChanges,
+): Promise<Profile> =>
+	sendJson(
+		"PUT",
+		"/api/settings/profile",
+		changes,
+		"個人アカウントの保存に失敗しました",
+	);
 
 /**
  * ホームの設定を変える（代表者だけ。送ったものだけ変わる）

@@ -7,6 +7,7 @@
 // ・確認番号のメールは送らず、番号はいつも 12345。返事の devCode でも番号を返す（画面に出して試せるようにする）
 import { delay, HttpResponse, http } from "msw";
 import type { Gender, Me } from "@/api/auth";
+import { MAX_BIO_LENGTH, type Profile } from "@/api/settings";
 import {
 	type MockAccount,
 	type MockDb,
@@ -15,7 +16,14 @@ import {
 	TAKEN_HOME_IDS,
 	writeDb,
 } from "../db";
-import { errorJson, isDateKey, isUserId, MY_ID, readBody } from "../utils";
+import {
+	errorJson,
+	isDateKey,
+	isUserId,
+	MY_ID,
+	readBody,
+	saveOrFail,
+} from "../utils";
 
 const MIN_PASSWORD_LENGTH = 8; // パスワードの最低の長さ
 const MAX_NAME_LENGTH = 20; // 名前・ホーム名の最大の長さ
@@ -61,6 +69,49 @@ const ageOf = (birthday: string | null) => {
 	return hadBirthday ? age : age - 1;
 };
 
+// 送られてきた個人情報（名前・性別・生年月日・アイコン）を確かめる（正しくなければ 400 の返事、正しければ整えた中身）
+// アカウント作成の個人情報入力と、設定ページの個人アカウントの編集で使う
+const checkProfile = (body: {
+	name?: unknown;
+	gender?: unknown;
+	birthday?: unknown;
+	iconUrl?: unknown;
+}) => {
+	const genders: Gender[] = ["男性", "女性"];
+	if (!genders.includes(body.gender as Gender)) {
+		return errorJson("性別を選んでください", 400);
+	}
+	if (
+		typeof body.name !== "string" ||
+		body.name.trim().length > MAX_NAME_LENGTH
+	) {
+		return errorJson(`名前は${MAX_NAME_LENGTH}文字までにしてください`, 400);
+	}
+	if (body.birthday !== null && !isDateKey(body.birthday)) {
+		return errorJson("生年月日が正しくありません", 400);
+	}
+	if (body.iconUrl !== null && typeof body.iconUrl !== "string") {
+		return errorJson("アイコンが正しくありません", 400);
+	}
+	return {
+		name: body.name.trim(),
+		gender: body.gender as Gender,
+		birthday: body.birthday as string | null,
+		iconUrl: body.iconUrl as string | null,
+	};
+};
+
+// 確かめた個人情報をアカウントに入れる（名前が空なら、ユーザー ID を名前にする）
+const setProfile = (
+	account: MockAccount,
+	profile: Exclude<ReturnType<typeof checkProfile>, Response>,
+) => {
+	account.name = profile.name || account.userId;
+	account.gender = profile.gender;
+	account.birthday = profile.birthday;
+	account.iconUrl = profile.iconUrl;
+};
+
 // ログインしたアカウントを、ほかの画面のデータ（設定のプロフィール・メンバーの自分・代表者）に写す
 const applyAccount = (db: MockDb, account: MockAccount) => {
 	db.myName = account.name;
@@ -70,6 +121,7 @@ const applyAccount = (db: MockDb, account: MockAccount) => {
 		userId: account.userId,
 		iconUrl: account.iconUrl,
 		gender: account.gender ?? "",
+		birthday: account.birthday,
 		age: ageOf(account.birthday),
 		role: account.hasHome
 			? `${db.settings.home.name}${account.isRepresentative ? "（代表）" : ""}`
@@ -233,35 +285,42 @@ export const authHandlers = [
 		const db = readDb();
 		const account = loggedInAccount(db);
 		if (!account) return unauthorized();
+		const checked = checkProfile(await readBody(request));
+		if (checked instanceof Response) return checked;
+		setProfile(account, checked);
+		applyAccount(db, account);
+		writeDb(db);
+		return HttpResponse.json<Me>(toMe(db, account));
+	}),
+
+	// 設定ページの個人アカウントを変える（アカウントの中身なので、ここに置く）
+	// アカウント作成の個人情報に、自己紹介を足したもの
+	http.put("/api/settings/profile", async ({ request }) => {
+		await delay(400);
+		const db = readDb();
+		const account = loggedInAccount(db);
+		if (!account) return unauthorized();
 		const body = await readBody<{
 			name: unknown;
 			gender: unknown;
 			birthday: unknown;
 			iconUrl: unknown;
+			bio: unknown;
 		}>(request);
-		const genders: Gender[] = ["男性", "女性"];
-		if (!genders.includes(body.gender as Gender)) {
-			return errorJson("性別を選んでください", 400);
+		const checked = checkProfile(body);
+		if (checked instanceof Response) return checked;
+		if (typeof body.bio !== "string" || body.bio.length > MAX_BIO_LENGTH) {
+			return errorJson(
+				`自己紹介は${MAX_BIO_LENGTH}文字までにしてください`,
+				400,
+			);
 		}
-		if (
-			typeof body.name !== "string" ||
-			body.name.trim().length > MAX_NAME_LENGTH
-		) {
-			return errorJson(`名前は${MAX_NAME_LENGTH}文字までにしてください`, 400);
-		}
-		if (body.birthday !== null && !isDateKey(body.birthday)) {
-			return errorJson("生年月日が正しくありません", 400);
-		}
-		if (body.iconUrl !== null && typeof body.iconUrl !== "string") {
-			return errorJson("アイコンが正しくありません", 400);
-		}
-		account.name = body.name.trim() || account.userId;
-		account.gender = body.gender as Gender;
-		account.birthday = body.birthday;
-		account.iconUrl = body.iconUrl;
+		setProfile(account, checked);
 		applyAccount(db, account);
-		writeDb(db);
-		return HttpResponse.json<Me>(toMe(db, account));
+		db.settings.profile.bio = body.bio.trim();
+		const failed = saveOrFail(db); // アイコンが大きすぎて入りきらないとき
+		if (failed) return failed;
+		return HttpResponse.json<Profile>(db.settings.profile);
 	}),
 
 	// ログインする（メールアドレスかユーザー ID と、パスワード）
