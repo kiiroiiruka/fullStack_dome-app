@@ -87,13 +87,13 @@
 
 画面そのものは `src/pages/schedule/` にあります。`<Route>` は `src/components/layout/MainTabs.tsx` に書きます（サブ画面では、下のタブバーは自動で隠れます）。
 
-| 押すところ                                     | URL                                        | ページ                                 |
-| ---------------------------------------------- | ------------------------------------------ | -------------------------------------- |
-| 今日のみんなの予定の1人分のカード              | `/tabs/schedule/member/{memberId}`         | `MemberDetail.tsx`                     |
-| メンバーの画面の「この人の予定変更連絡の履歴」 | `/tabs/schedule/member/{memberId}/notices` | `NoticeTalk.tsx`                       |
-| 上のメニューの「自分の明日/今日のスケホ」      | `/tabs/schedule/mine`                      | `MySchedule.tsx`                       |
-| 自分のスケホの「自分の予定変更連絡の履歴」     | `/tabs/schedule/mine/notices`              | `NoticeTalk.tsx`（下から連絡も送れる） |
-| 自分のスケホの「編集する」（「入力する」）     | `/tabs/schedule/mine/{today\|tomorrow}`    | `MyScheduleEdit.tsx`                   |
-| 上のメニューの「行ってきます・ただいまの人」   | `/tabs/schedule/going-out`                 | `GoingOut.tsx`                         |
-| 上のメニューの「残りの在庫・材料」             | `/tabs/schedule/stock`                     | `Stock.tsx`                            |
-| 上のメニューの「公的な予定表」                 | `/tabs/schedule/public`                    | `PublicSchedule.tsx`                   |
+| 押すところ                                     | URL                                        | ページ               |
+| ---------------------------------------------- | ------------------------------------------ | -------------------- |
+| 今日のみんなの予定の1人分のカード              | `/tabs/schedule/member/{memberId}`         | `MemberDetail.tsx`   |
+| メンバーの画面の「この人の予定変更連絡の履歴」 | `/tabs/schedule/member/{memberId}/notices` | `NoticeTalk.tsx`     |
+| 上のメニューの「自分の明日/今日のスケホ」      | `/tabs/schedule/mine`                      | `MySchedule.tsx`     |
+| 自分のスケホの「自分の予定変更連絡の履歴」     | `/tabs/schedule/mine/notices`              | `NoticeTalk.tsx`     |
+| 自分のスケホの「編集する」（「入力する」）     | `/tabs/schedule/mine/{today\|tomorrow}`    | `MyScheduleEdit.tsx` |
+| 上のメニューの「行ってきます・ただいまの人」   | `/tabs/schedule/going-out`                 | `GoingOut.tsx`       |
+| 上のメニューの「残りの在庫・材料」             | `/tabs/schedule/stock`                     | `Stock.tsx`          |
+| 上のメニューの「公的な予定表」                 | `/tabs/schedule/public`                    | `PublicSchedule.tsx` |

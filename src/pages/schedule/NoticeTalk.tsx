@@ -3,13 +3,8 @@
 //   ・上が古く、一番下が最新。開いたときは一番下（最新）から見える
 //   ・上へスクロールすると、前の連絡が見える
 //   ・ヘッダーの下の検索欄は、スクロールしても動かない
-//   ・自分の連絡のページでは、画面の下から全体に連絡を送れる（送ると一番下に足される）
-import {
-	useIonToast,
-	useIonViewDidEnter,
-	useIonViewWillLeave,
-} from "@ionic/react";
-import { megaphone } from "ionicons/icons";
+//   ・見るだけの画面。連絡を送るのは、自分のスケホの画面の下の入力欄からする
+import { useIonViewDidEnter, useIonViewWillLeave } from "@ionic/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -18,9 +13,7 @@ import {
 	fetchMyNotices,
 	markNoticesRead,
 	type Notice,
-	postNotice,
 } from "@/api/schedule"; //スケホに関する API
-import MessageForm from "@/components/form/MessageForm"; //全員への連絡を送る入力欄
 import PageLayout from "@/components/layout/PageLayout"; //画面の枠
 import NoticeSearch, {
 	filterNotices,
@@ -31,7 +24,7 @@ import NoticeTimeline from "@/components/schedule/common/NoticeTimeline"; //連�
 import LoadStatus from "@/components/status/LoadStatus"; //読み込み中・読み込み失敗の表示
 import { useMarkSeen } from "@/hooks/useMarkSeen"; //「新着」を見たことにする
 import { useNow } from "@/hooks/useNow"; //今の時刻（1分ごとに更新）
-import { oldestFirst, SENT_MESSAGE } from "@/utils/notice"; //連絡を古い順に並べる・連絡を送った直後に出す文
+import { oldestFirst } from "@/utils/notice"; //連絡を古い順に並べる
 import styles from "./NoticeTalk.module.css";
 
 //型
@@ -55,7 +48,6 @@ const NoticeTalk = ({ mine = false }: Props) => {
 		date: null,
 	});
 	const now = useNow();
-	const [presentToast] = useIonToast();
 	const contentRef = useRef<HTMLIonContentElement>(null);
 
 	const load = useCallback(async () => {
@@ -86,7 +78,7 @@ const NoticeTalk = ({ mine = false }: Props) => {
 	const scrollToLatest = useCallback(() => {
 		requestAnimationFrame(() => contentRef.current?.scrollToBottom(0));
 	}, []);
-	// 読み込んだとき・絞り込みを変えたとき・連絡を送ったときは、一番下から見せる
+	// 読み込んだとき・絞り込みを変えたときは、一番下から見せる
 	const scrollKey = `${data !== null}-${shownNotices.length}-${shownNotices.at(-1)?.id}`;
 	useEffect(() => {
 		if (scrollKey) scrollToLatest();
@@ -111,30 +103,6 @@ const NoticeTalk = ({ mine = false }: Props) => {
 		),
 	);
 
-	// 全員に連絡を送る（送れたら、一番下に足す）
-	const sendNotice = async (message: string): Promise<boolean> => {
-		try {
-			const notice = await postNotice(message);
-			setData(
-				(prev) => prev && { ...prev, notices: [...prev.notices, notice] },
-			);
-			// 送った直後に、消し方も知らせる（読めるよう、少し長めに出す）
-			presentToast({
-				message: SENT_MESSAGE,
-				duration: 4500,
-				color: "success",
-			});
-			return true;
-		} catch (e) {
-			presentToast({
-				message: e instanceof Error ? e.message : "送信に失敗しました",
-				duration: 2500,
-				color: "danger",
-			});
-			return false;
-		}
-	};
-
 	const backHref = mine
 		? "/tabs/schedule/mine"
 		: `/tabs/schedule/member/${memberId}`;
@@ -148,20 +116,6 @@ const NoticeTalk = ({ mine = false }: Props) => {
 			contentRef={contentRef}
 			subHeader={
 				<NoticeSearch filter={filter} onChange={setFilter} now={now} />
-			}
-			footer={
-				mine &&
-				data && (
-					<MessageForm
-						placeholder="例：今日は参加できません！"
-						label="全員に送る予定変更連絡"
-						title="予定が変わったら、全員に予定変更連絡を送る"
-						titleIcon={megaphone}
-						sendText="全員に送る"
-						maxLength={200}
-						onSend={sendNotice}
-					/>
-				)
 			}
 		>
 			{data === null ? (
